@@ -18,7 +18,7 @@ Browsers won't load the game straight from a file, so serve the folder:
 
 Then open http://localhost:8000/game/ (or `/scene/`).
 
-Arrows walk, Space jumps, E talks and Down drops off a ledge.
+Arrows walk, Space jumps (hold for higher), E talks and Down drops off a ledge. Gold edges can be climbed.
 
 ## Change things
 

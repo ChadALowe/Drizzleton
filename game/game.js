@@ -2,9 +2,9 @@
 // All numbers, words, people and jobs come from game.xml.
 const $=id=>document.getElementById(id), cv=$('game'), g=cv.getContext('2d'), img={};
 const mod=(a,n)=>((a%n)+n)%n;
-let C,X,TXT,ATLAS,jobs,actors,platforms,zones,spr={},VW=384,cam=0,T=0,last=0;
+let C,X,TXT,ATLAS,jobs,perks,actors,platforms,zones,spr={},hidden=0,VW=384,cam=0,T=0,last=0;
 const P={x:0,y:0,vy:0,ground:true,left:false,go:0,dist:0,coyote:0,buffer:0,drop:0};
-const S={done:[],time:0,intro:false,finished:false,job:null,talk:null,toast:0,sound:true,opening:{}};
+const S={done:[],time:0,intro:false,finished:false,job:null,talk:null,guard:0,toast:0,sound:true,opening:{}};
 const key={}, birds=[], parts=[], prevVeh={};
 
 const num=v=>v!==null&&v!==''&&!isNaN(v)?+v:v;
@@ -18,6 +18,7 @@ function read(){
   TXT=Object.fromEntries(Object.entries(TXT).map(([k,v])=>[k,String(v)]));
   platforms=all('platforms > p').map(attrs);zones=all('zone').map(e=>+e.getAttribute('x'));
   actors=Object.fromEntries(all('actors > a').map(e=>[e.getAttribute('id'),attrs(e)]));
+  perks=all('perks > perk').map(attrs);
   jobs=all('job').map(e=>({...attrs(e),items:all('item',e).map(attrs),perches:all('perch',e).map(attrs),
     visits:all('visit',e).map(attrs),requires:(e.getAttribute('requires')||'').split(' ').filter(Boolean),
     offer:lines(e.querySelector('offer')),remind:e.querySelector('remind').textContent,done:lines(e.querySelector('done'))}));
@@ -45,14 +46,17 @@ function showTalk(){const t=S.talk;$('talk').hidden=!t;if(t){$('who').textConten
 function advance(){
   const t=S.talk;if(!t)return;
   if(++t.i<t.list.length){showTalk();beep('talk');return}
-  S.talk=null;showTalk();if(t.after)t.after();
+  S.talk=null;S.guard=C.talkGuard;showTalk();if(t.after)t.after();
 }
 function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;S.toast=C.toastSecs}
 
 /* ---------- jobs ---------- */
-const jobFor=shop=>jobs.find(j=>j.shop===shop);
-const ready=j=>!S.done.includes(j.shop)&&j.requires.every(r=>S.done.includes(r));
-function start(j){S.job={j,got:new Set(),at:0,caught:false,flee:null,time:j.timer||0};hud()}
+const has=id=>S.done.includes(id);
+const perk=id=>perks.find(p=>p.id===id&&has(p.job));
+const ready=j=>!has(j.id)&&j.requires.every(has);
+const shops=()=>jobs.filter(j=>j.opens), again=()=>jobs.filter(j=>!j.opens&&!j.final);
+const day=()=>Math.floor(S.time/C.daySecs);
+function start(j){S.job={j,got:new Set(),at:0,caught:false,flee:null,time:j.timer?j.timer+(perk('crowd')?.secs||0):0};hud()}
 function remaining(){
   const q=S.job,j=q.j;
   if(j.type==='collect')return j.items.filter((_,i)=>!q.got.has(i)).length;
@@ -61,23 +65,24 @@ function remaining(){
 }
 function complete(){
   const j=S.job.j;S.job=null;
-  say(j.owner,j.done,()=>{S.done.push(j.shop);S.opening[j.shop]=0;beep('open');burst(40,actors[j.owner].x,130);save();hud()});
+  say(j.owner,j.done,()=>{
+    S.done.push(j.id);beep('open');
+    if(j.opens){S.opening[j.opens]=0;const p=perks.find(p=>p.job===j.id);if(p)toast(p.text)}
+    if(j.final){S.finished=true;burst(C.confetti,P.x,20)}else burst(40,actors[j.owner].x,130);
+    save();hud();
+  });
 }
 function failJob(msg){const n=actors[S.job.j.owner].name;S.job=null;toast(fill(msg,{name:n}));beep('fail');hud()}
 // Where the player should head next, in town coordinates.
 function targets(){
   const at=a=>({x:actors[a].x,y:C.ground-24,a});
-  if(!S.job){
-    if(S.done.length===jobs.length)return S.finished?[]:[at(finaleWho())];
-    return jobs.filter(ready).map(j=>at(j.owner));
-  }
+  if(!S.job)return S.finished?[]:[...new Set(jobs.filter(ready).map(j=>j.owner))].map(at);
   const {j,got}=S.job;
   if(!remaining())return [at(j.owner)];
   if(j.type==='collect')return j.items.filter((_,i)=>!got.has(i)).map(i=>({x:i.x,y:i.y-14}));
   if(j.type==='visit')return j.visits.filter(v=>!got.has(v.actor)).map(v=>at(v.actor));
   const p=S.job.flee||j.perches[S.job.at];return [{x:p.x,y:p.y-12}];
 }
-const finaleWho=()=>X.querySelector('finale').getAttribute('who');
 const gap=(a,b)=>mod(a-b+C.town/2,C.town)-C.town/2;
 const near=()=>Object.values(actors).filter(a=>Math.abs(gap(a.x,P.x+9))<=C.reach&&P.y>C.ground-8)
   .sort((a,b)=>Math.abs(gap(a.x,P.x+9))-Math.abs(gap(b.x,P.x+9)))[0];
@@ -90,24 +95,24 @@ function interact(){
     const j=q.j,v=j.visits.find(v=>v.actor===a.id&&!q.got.has(a.id));
     if(v){
       q.got.add(a.id);beep('pick');
-      const end=!remaining()&&!j.back;
-      if(j.timer||j.fragile){toast(a.name+': '+v.line);if(end)complete()}
+      const end=!remaining()&&String(j.back)!=='true';
+      if(j.timer||j.fragile||j.quick){toast(a.name+': '+v.line);if(end)complete()}
       else say(a.id,[v.line],()=>{if(end)complete();hud()});
       return hud();
     }
     if(a.id===j.owner)return !remaining()?complete():say(a.id,[j.remind]);
     return say(a.id,[a.idle]);
   }
-  if(a.id===finaleWho()&&S.done.length===jobs.length&&!S.finished){
-    return say(a.id,lines(X.querySelector('finale')),()=>{S.finished=true;burst(C.confetti,P.x,20);beep('open');save();hud()});
-  }
-  const j=jobs.find(j=>j.owner===a.id&&!S.done.includes(j.shop));
-  if(j)return ready(j)?say(a.id,j.offer,()=>start(j)):say(a.id,[TXT.closedOwner]);
-  say(a.id,[a.idle]);
+  const j=jobs.find(j=>j.owner===a.id&&ready(j));
+  if(j)return say(a.id,j.offer,()=>start(j));
+  say(a.id,[jobs.some(j=>j.owner===a.id&&j.opens&&!has(j.id))?TXT.closedOwner:a.idle]);
 }
 
 function hud(){
-  $('count').textContent=fill(TXT.count,{n:S.done.length,total:jobs.length});
+  const n=shops().filter(j=>has(j.id)).length,m2=again().filter(j=>has(j.id)).length,total=shops().length;
+  const days=TXT.days.split(','),d=days[day()]||TXT.lateDay;
+  const c=d+' · '+(n<total?fill(TXT.shops,{n,total}):m2<total?fill(TXT.busy,{n:m2,total}):S.finished?TXT.won:TXT.voteDay);
+  if($('count').textContent!==c)$('count').textContent=c;
   let s=TXT.noJob;const q=S.job;
   if(q){
     s=q.j.title;
@@ -115,8 +120,8 @@ function hud(){
     else if(remaining()>1)s+=' · '+fill(TXT.left,{n:remaining()});
     else if(!remaining())s+=' · '+actors[q.j.owner].name;
   }else if(S.finished){
-    const m=Math.floor(S.time/60),sec=String(Math.floor(S.time%60)).padStart(2,'0');s=fill(TXT.over,{time:m+':'+sec});
-  }else if(S.done.length===jobs.length)s=TXT.finale;
+    const m=Math.floor(S.time/60),sec=String(Math.floor(S.time%60)).padStart(2,'0');s=fill(day()<4?TXT.early:day()===4?TXT.friday:TXT.late,{time:m+':'+sec});
+  }
   if($('goal').textContent!==s)$('goal').textContent=s;
   $('hint').hidden=S.done.length>0;
   const b=near();$('act').textContent=S.talk?TXT.next:TXT.talk;$('act').style.opacity=S.talk||b?1:.55;
@@ -130,16 +135,18 @@ function burst(n,x,y){
 function splash(x){
   for(let i=0;i<26;i++)parts.push({x:x+(Math.random()-.5)*30,y:196,vx:(Math.random()-.5)*60,vy:-60-Math.random()*90,life:.8,c:i%3?'#b9d4ea':'#eef6ff',g:300});
 }
-const press=()=>{P.buffer=C.jumpBuffer};
+// Taps that carry on after a conversation closes are ignored, so they can't spill anything.
+const press=()=>{if(S.guard>0){S.guard=C.talkGuard;return}P.buffer=C.jumpBuffer};
+const release=()=>{const q=S.job,full=C.jump*(q&&q.j.jumpMul&&!remaining()?q.j.jumpMul:1);if(!P.ground&&P.vy<full*C.jumpCut)P.vy=full*C.jumpCut};
 function move(dt){
   const q=S.job,heavy=q&&q.j.speed&&!remaining();
   const d=S.talk?0:(key.right?1:0)-(key.left?1:0);
-  P.go=d;if(d){P.left=d<0;const v=C.walk*(heavy?q.j.speed:1);P.x+=d*v*dt;P.dist+=v*dt}
+  P.go=d;if(d){P.left=d<0;const v=C.walk*(perk('bun')?.walk||1)*(heavy?q.j.speed:1);P.x+=d*v*dt;P.dist+=v*dt}
   P.coyote=P.ground?C.coyote:P.coyote-dt;P.buffer-=dt;P.drop-=dt;
   if(S.talk)P.buffer=0;
   if(P.buffer>0&&P.coyote>0){
-    P.vy=C.jump*(heavy?q.j.jump:1);P.ground=false;P.coyote=P.buffer=0;beep('jumpUp');
-    if(q&&q.j.fragile)failJob(TXT.spilled);
+    P.vy=C.jump*(heavy?q.j.jumpMul:1);P.ground=false;P.coyote=P.buffer=0;beep('jumpUp');
+    if(q&&q.j.fragile&&!perk('flask'))failJob(TXT.spilled);
   }
   const cx=P.x+9,on=p=>mod(cx-p.x0+3,C.town)<=p.x1-p.x0+6;
   if(key.down&&P.ground&&P.y<C.ground){P.drop=.25;P.ground=false}
@@ -156,6 +163,7 @@ function move(dt){
 function step(dt){
   T+=dt;
   if(S.intro&&!S.finished&&!S.talk)S.time+=dt;
+  S.guard-=dt;
   move(dt);
   cam=P.x-VW*C.camLead;
   const q=S.job;
@@ -170,7 +178,7 @@ function step(dt){
         const f=q.flee,n=j.perches[q.at];f.t+=dt/f.dur;const k=Math.min(1,f.t);
         f.x=f.from.x+gap(n.x,f.from.x)*k;f.y=f.from.y+(n.y-f.from.y)*k-Math.sin(k*Math.PI)*50;
         if(k===1)q.flee=null;
-      }else if(Math.abs(gap(p.x,cx))<(last?12:30)&&Math.abs(p.y-P.y)<(last?20:34)){
+      }else if(P.ground&&Math.abs(gap(p.x,cx))<(last?14:C.gullNear)&&Math.abs(p.y-P.y)<=(perk('gull')?.reach||C.gullReach)){
         if(last){q.caught=true;beep('pick');burst(12,p.x,p.y-8)}
         else{q.at++;q.flee={from:p,x:p.x,y:p.y,t:0,dur:1.6};beep('fail')}
         hud();
@@ -184,7 +192,11 @@ function step(dt){
       const sx=near01(z,200);if(sx<-40||sx>VW+40)continue;
       splash(cam+sx);
       if(Math.abs(gap(z,P.x+9))<C.splashHalf&&P.y>C.ground-C.splashBelow&&!S.talk){
-        if(S.job&&S.job.j.fragile)failJob(TXT.spilled);else toast(TXT.splash);beep('splash');
+        beep('splash');
+        if(perk('wellies'))toast(TXT.dry);
+        else if(S.job&&S.job.j.fragile)failJob(TXT.spilled);
+        else if(S.job&&S.job.j.timer){S.job.time-=C.splashCost;toast(TXT.chilly)}
+        else toast(TXT.splash);
       }
     }
   }
@@ -223,6 +235,24 @@ function shutters(){
     for(let dx=near01(x,w);dx<VW;dx+=C.town)g.drawImage(img.closed,sx,sy+cutY,w,h-cutY,Math.round(dx),y,w,h-cutY);
   }
 }
+// Every climbable edge gets the same gold trim, drawn from the platform list.
+function ledges(){
+  for(const p of platforms){
+    const w=p.x1-p.x0;
+    for(let x=near01(p.x0,w);x<VW;x+=C.town){
+      const X0=Math.round(x);g.fillStyle=C.ledgeTop;g.fillRect(X0,p.y,w,1);g.fillStyle=C.ledgeEdge;g.fillRect(X0,p.y+1,w,1);
+      g.globalAlpha=.5;g.fillStyle=C.ledgeShade;g.fillRect(X0+1,p.y+2,w-2,1);
+      for(let b=3;b<w-1;b+=24){g.fillRect(X0+b,p.y+2,2,3)}g.globalAlpha=1;
+    }
+  }
+}
+// The town map from the bookshop: you, and where you're wanted.
+function townMap(list){
+  const w=Math.min(C.mapW,VW-24),x=Math.round((VW-w)/2),y=Math.round(hidden)+C.mapY,at=v=>x+Math.round(mod(v,C.town)/C.town*w);
+  g.globalAlpha=.7;g.fillStyle='#1d1a2e';g.fillRect(x-3,y-4,w+6,9);g.globalAlpha=1;g.fillStyle='#8b8aa5';g.fillRect(x,y,w,1);
+  g.fillStyle='#ffd24a';for(const t of list)g.fillRect(at(t.x)-1,y-2,3,5);
+  g.fillStyle='#9af07a';g.fillRect(at(P.x+9)-1,y-3,2,7);
+}
 function actorsDraw(){
   for(const a of Object.values(actors)){
     const x=near01(a.x-9,40);put(a.sprite,x,C.ground,gap(P.x+9,a.x)<0);
@@ -234,8 +264,8 @@ function draw(){
   tile(img.clouds,cam*C.clouds+T*C.cloudDrift);tile(img.far,cam*C.far);tile(img.mid,cam*C.mid);
   const tr=ATLAS.sprites.train,run=mod(T*95+330,900);
   for(let o=near01(1301,300);o<VW;o+=C.town){g.save();g.beginPath();g.rect(Math.round(o),0,111,109);g.clip();put('train',o-tr[2]+run,105);g.restore()}
-  tile(img.main,cam);shutters();
-  const count=S.finished?peds.length:Math.min(peds.length,C.basePeds+S.done.length*C.pedsPerShop);
+  tile(img.main,cam);shutters();ledges();
+  const count=S.finished?peds.length:Math.min(peds.length,C.basePeds+S.done.length);
   peds.slice(0,count).forEach(([k,x,s],i)=>put(k+Math.floor(T*Math.abs(s)/3.2+i)%6,near01(x+T*s,40),C.ground-3+i%2,s<0));
   actorsDraw();
   for(const b of birds){
@@ -247,16 +277,19 @@ function draw(){
     if(q.j.type==='collect')q.j.items.forEach((it,i)=>{if(!q.got.has(i))put(it.sprite,near01(it.x-5,40),it.y-1+Math.round(Math.sin(T*4+i)))});
     if(q.j.type==='chase'&&!q.caught){
       const p=q.flee||q.j.perches[q.at],x=near01(p.x-7,40),flap=q.flee?Math.floor(T*12)%2:Math.floor(T*2)%2;
-      put('gull'+flap,x,p.y);put('keys',x+2,p.y+3);
+      put('gull'+flap,x,p.y);put(q.j.loot,x+2,p.y+3);
     }
   }
   const px=Math.round(P.x-cam);
   put(!P.ground?'player0':P.go?'player'+Math.floor(P.dist/C.stride)%6:'playeri',px,P.y,P.left);
   if(q){
-    const c=q.j.carry||(q.j.speed&&!remaining()?'sack':q.caught?'keys':null);
+    const c=q.j.carry||(q.j.speed&&!remaining()?'sack':q.caught?q.j.loot:null);
     if(c){const s=ATLAS.sprites[c];put(c,px+(P.left?4-s[2]:13),P.y-6,P.left)}
   }
-  for(const v of vehicles(true))put(v.name,v.sx,C.laneFar+(v.k==='cyc'?-3:v.k==='bus'||v.k==='van'?1:0),false);
+  for(const v of vehicles(true)){
+    const hides=px+14>v.sx&&px+4<v.sx+ATLAS.sprites[v.name][2]&&P.y>C.laneFar-ATLAS.sprites[v.name][3];
+    g.globalAlpha=hides?C.seeThrough:1;put(v.name,v.sx,C.laneFar+(v.k==='cyc'?-3:v.k==='bus'||v.k==='van'?1:0),false);g.globalAlpha=1;
+  }
   for(const v of vehicles(false))put(v.name,v.sx,C.laneNear,true);
   // puddle warning while a vehicle is closing in
   if(vehicles(true).some(v=>zones.some(z=>{const d=near01(z,200)-v.centre;return d>0&&d<C.splashWarn&&Math.abs(gap(z,P.x+9))<80}))){
@@ -264,6 +297,7 @@ function draw(){
   }
   for(const p of parts){g.fillStyle=p.c;g.fillRect(Math.round(p.x-cam),Math.round(p.y),2,2)}
   const bob=Math.round(Math.sin(T*5)),list=targets();
+  if(perk('map'))townMap(list);
   for(const t of list){const x=near01(t.x-4,40);put('bang',x,t.y-2+bob)}
   const a=near();if(a&&!S.talk&&!list.some(t=>t.a===a.id))put('chat',near01(a.x-6,40),C.ground-26+bob);
   if(list.length){
@@ -278,7 +312,7 @@ function draw(){
 function size(){
   const d=devicePixelRatio||1,bar=innerWidth<=C.phoneW?C.padBar:0,W=Math.round(innerWidth*d),H=Math.round((innerHeight-bar)*d);
   const scale=Math.max(1,Math.min(Math.round(H/C.viewH),Math.floor(W/C.minViewW)));
-  VW=Math.ceil(W/scale);cv.width=VW;cv.height=C.viewH;
+  VW=Math.ceil(W/scale);hidden=Math.max(0,C.viewH-H/scale);cv.width=VW;cv.height=C.viewH;
   cv.style.bottom=bar+'px';cv.style.width=VW*scale/d+'px';cv.style.height=C.viewH*scale/d+'px';g.imageSmoothingEnabled=false;
 }
 function loop(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;step(dt);hud();draw();requestAnimationFrame(loop)}
@@ -287,12 +321,12 @@ function bind(){
   addEventListener('keydown',e=>{
     wake();const k=e.key.toLowerCase(),btn=e.target.tagName==='BUTTON';
     if(map[k]){key[map[k]]=1;e.preventDefault()}
+    else if((k===' '||k==='arrowup'||k==='w')&&!S.talk&&!(btn&&k===' ')){e.preventDefault();if(!e.repeat)press()}
     else if(btn&&(k===' '||k==='enter'))return;
     else if(S.talk&&(k===' '||k==='enter'||k==='e')){e.preventDefault();if(!e.repeat)advance()}
-    else if(k===' '||k==='arrowup'||k==='w'){e.preventDefault();if(!e.repeat)press()}
     else if((k==='e'||k==='enter')&&!e.repeat){interact();hud()}
   });
-  addEventListener('keyup',e=>{const k=map[e.key.toLowerCase()];if(k)key[k]=0});
+  addEventListener('keyup',e=>{const n=e.key.toLowerCase(),k=map[n];if(k)key[k]=0;if(n===' '||n==='arrowup'||n==='w')release()});
   addEventListener('blur',()=>{key.left=key.right=key.down=0});
   addEventListener('pointerdown',wake);
   for(const k of ['left','right']){
@@ -300,7 +334,8 @@ function bind(){
     b.addEventListener('pointerdown',e=>{key[k]=1;b.setPointerCapture(e.pointerId)});
     for(const n of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>key[k]=0);
   }
-  $('jump').addEventListener('pointerdown',()=>S.talk?advance():press());
+  $('jump').addEventListener('pointerdown',e=>{e.currentTarget.setPointerCapture(e.pointerId);S.talk?advance():press()});
+  for(const n of ['pointerup','pointercancel'])$('jump').addEventListener(n,release);
   $('act').addEventListener('click',()=>{interact();hud()});
   $('talk').addEventListener('click',advance);
   const label=()=>$('sound').textContent=S.sound?TXT.soundOn:TXT.soundOff;label();
@@ -317,7 +352,7 @@ const get=async(u,t)=>{const r=await fetch(u);if(!r.ok)throw Error(u);return r[t
 const pic=n=>new Promise((ok,no)=>{const i=img[n]=new Image();i.onload=ok;i.onerror=no;i.src=n+'.png'});
 Promise.all([get('game.xml','text'),get('atlas.json','json'),...['sky','clouds','far','mid','main','sprites','closed'].map(pic)]).then(([xml,atlas])=>{
   X=new DOMParser().parseFromString(xml,'application/xml');if(X.querySelector('parsererror'))throw Error('xml');
-  ATLAS=atlas;read();load();cut();size();bind();
+  ATLAS=atlas;read();load();S.finished=jobs.some(j=>j.final&&has(j.id));cut();size();bind();
   $('title').textContent=TXT.title;$('hint').textContent=matchMedia('(pointer: coarse)').matches?TXT.hintTouch:TXT.hintKeys;
   P.x=C.startX;P.y=C.ground;cam=P.x-VW*C.camLead;
   [674,684,694,1075,1086,306].forEach(x=>birds.push({x,t:0}));

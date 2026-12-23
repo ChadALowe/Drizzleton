@@ -55,7 +55,8 @@ def keys(l): l.el(0,0,6,6,'#ffd24a'); l.r(2,2,2,2,(0,0,0,0)); l.r(5,2,6,2,'#ffd2
 def chips(l): l.poly([(0,4),(8,4),(6,11),(2,11)],'#f4efe8'); [l.r(i,1+(i%3),1,4,'#ffd24a') for i in range(1,8)]; l.r(3,7,3,2,'#24609a')
 def bang(l): l.r(0,0,9,11,'#1d1a2e'); l.r(1,1,7,9,'#ffd24a'); l.r(4,2,1,5,'#1d1a2e'); l.r(4,8,1,1,'#1d1a2e'); l.r(3,11,3,1,'#1d1a2e')
 def chat(l): l.r(0,0,13,9,'#1d1a2e'); l.r(1,1,11,7,'#f4efe8'); [l.r(i,4,2,2,'#1d1a2e') for i in (2,6,10)]; l.r(5,9,3,1,'#1d1a2e')
-S.update({'sack':item(11,13,sack),'book':item(9,8,book),'cup':item(9,10,cup),'keys':item(11,6,keys),'chips':item(9,11,chips),'bang':item(9,12,bang),'chat':item(13,10,chat)})
+def flyer(l): l.r(0,0,9,11,'#1d1a2e'); l.r(1,1,7,9,'#f4efe8'); l.r(2,2,5,2,'#c8313c'); l.r(2,5,5,1,'#24415f'); l.r(2,7,4,1,'#24415f'); l.px(4,0,'#ffd24a')
+S.update({'flyer':item(9,11,flyer),'sack':item(11,13,sack),'book':item(9,8,book),'cup':item(9,10,cup),'keys':item(11,6,keys),'chips':item(9,11,chips),'bang':item(9,12,bang),'chat':item(13,10,chat)})
 x=y=rh=0; M={}; sh=Image.new('RGBA',(512,400))
 for k,o in sorted(S.items(),key=lambda q:-q[1].h):
     if x+o.w>512: x=0;y+=rh+1;rh=0
