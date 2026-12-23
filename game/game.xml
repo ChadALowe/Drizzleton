@@ -4,12 +4,13 @@
     walk="70" jump="-228" gravity="620" jumpCut="0.65" coyote="0.1" jumpBuffer="0.12" talkGuard="0.6" reach="18" stride="6"
     laneFar="195" laneNear="210" trafficLoop="2100" seeThrough="0.35" shutterSecs="1.6" toastSecs="3.4" daySecs="150"
     splashHalf="32" splashWarn="90" splashBelow="12" splashCost="3" gullNear="26" gullReach="4"
-    cloudDrift="2.2" clouds="0.05" far="0.15" mid="0.4" basePeds="1" confetti="160" camLead="0.42"
+    cloudDrift="2.2" beatDelay="2.2" leaveSecs="3" leaveSpeed="45" foeSpeed="22" bumpReach="9" bumpHeight="18" bumpCool="4" stunSecs="1.5"
+    diggerX="985" signX="1046" driveSecs="9" driveSpeed="30" clouds="0.05" far="0.15" mid="0.4" basePeds="1" confetti="160" camLead="0.42"
     mapW="180" mapY="12" ledgeTop="#eccb78" ledgeEdge="#96703a" ledgeShade="#1d1a2e"/>
   <save key="drizzleton-high-street-1"/>
   <text title="Save the High Street" shops="{n} of {total} shops open" busy="{n} of {total} shops busy" voteDay="Petition time" won="Vote won"
     days="Monday,Tuesday,Wednesday,Thursday,Friday" lateDay="Vote put back" talk="Talk" next="Next"
-    restart="Start over" restartSure="Tap again to reset" soundOn="Sound on" soundOff="Sound off"
+    restart="Start over" restartSure="Tap again to reset" soundOn="Sound on" soundOff="Sound off" musicOn="Music on" musicOff="Music off" stop="Stop Flatley"
     noJob="Find someone with a ! over them" early="The High Street is saved, with days to spare. You took {time}."
     friday="The High Street is saved, just in time. You took {time}." late="The High Street is saved, though the vote had to be put back. You took {time}."
     spilled="Spilled! Go back to {name} for another." cold="Out of time. Go back to {name} to try again." splash="Splash!"
@@ -53,9 +54,10 @@
     <a id="kev" name="Kev" sprite="kev" x="352" idle="Fancy a trim? You look like a hedge."/>
     <a id="ash" name="Ash" sprite="ash" x="722" idle="The 42 is late. The 42 is always late."/>
     <a id="sunil" name="Sunil" sprite="sunil" x="1440" idle="Paper? Crisps? Both? Both."/>
+    <a id="flatley" name="Gideon Flatley" sprite="flatley" x="332" hidden="true" idle="Alright. The chips are very good."/>
   </actors>
 
-  <intro who="bev"><l>Oh, you're back! Look at the state of the place. Shutters everywhere.</l><l>On Saturday the council votes on flattening the High Street for a car park.</l><l>Get six shops open, fill them up, and they won't dare.</l><l>Anything with a gold edge, you can climb. Priya at Crumbs, just along there, is the one to start with.</l></intro>
+  <intro who="bev"><l>Oh, you're back! Look at the state of the place. Shutters everywhere.</l><l>On Saturday the council votes on flattening the High Street for a car park.</l><l>That digger is Gideon Flatley's. He has the car park all drawn up already.</l><l>Get six shops open, fill them up, and the council won't dare.</l><l>Anything with a gold edge, you can climb. Priya at Crumbs, just along there, is the one to start with.</l></intro>
 
   <!-- type: collect (pick up items), chase (catch the gull), visit (reach people) -->
   <jobs>
@@ -99,7 +101,7 @@
       <remind>Mick's by the zebra crossing.</remind>
       <done><l>Boiler fixed already! Stewed is open.</l><l>Borrow a flask. You can leap about with a brew now.</l></done>
     </job>
-    <job id="duck" owner="raj" type="visit" opens="duck" requires="spine cod secondgo stewed" timer="11" carry="chips" title="Get hot chips to the quiz team">
+    <job id="duck" block="1220,1360" owner="raj" type="visit" opens="duck" requires="spine cod secondgo stewed" timer="11" carry="chips" title="Get hot chips to the quiz team">
       <visit actor="nan" line="Ooh, chips! Tell Raj I'm in."/>
       <visit actor="sunil" line="Still hot. I'll be there."/>
       <visit actor="bev" line="Count me in. I know all the capitals."/>
@@ -109,7 +111,7 @@
     </job>
 
     <!-- Week two: get people through the doors. -->
-    <job id="crumbs2" owner="priya" type="visit" requires="crumbs spine cod secondgo stewed duck" timer="11" carry="sack" back="false" title="Deliver the morning rolls">
+    <job id="crumbs2" block="150,260" week="2" owner="priya" type="visit" requires="crumbs spine cod secondgo stewed duck" timer="11" carry="sack" back="false" title="Deliver the morning rolls">
       <visit actor="mick" line="Put me down for two."/>
       <visit actor="ash" line="Better than the 42."/>
       <visit actor="kev" line="Crumbs in the clippers. Worth it."/>
@@ -118,7 +120,7 @@
       <remind>Mick, Ash, Kev and Sunil. Quick, while they're warm.</remind>
       <done><l>Orders for tomorrow already. You're a marvel.</l></done>
     </job>
-    <job id="spine2" owner="okafor" type="collect" requires="crumbs spine cod secondgo stewed duck" back="true" title="Bring in six overdue books">
+    <job id="spine2" week="2" owner="okafor" type="collect" requires="crumbs spine cod secondgo stewed duck" back="true" title="Bring in six overdue books">
       <item sprite="book" x="139" y="155"/>
       <item sprite="book" x="350" y="104"/>
       <item sprite="book" x="501" y="162"/>
@@ -129,7 +131,7 @@
       <remind>Six books. Some are up high.</remind>
       <done><l>Every one. Story time is back on Saturdays.</l></done>
     </job>
-    <job id="cod2" owner="terry" type="chase" requires="crumbs spine cod secondgo stewed duck" back="true" loot="chips" title="Rescue the prize chips from the gull">
+    <job id="cod2" week="2" owner="terry" type="chase" requires="crumbs spine cod secondgo stewed duck" back="true" loot="chips" title="Rescue the prize chips from the gull">
       <perch x="844" y="134"/>
       <perch x="402" y="94"/>
       <perch x="1236" y="86"/>
@@ -137,7 +139,7 @@
       <remind>After it!</remind>
       <done><l>Still edible. Don't tell the judges.</l></done>
     </job>
-    <job id="secondgo2" owner="dot" type="collect" requires="crumbs spine cod secondgo stewed duck" back="true" title="Put up five sale posters">
+    <job id="secondgo2" week="2" owner="dot" type="collect" requires="crumbs spine cod secondgo stewed duck" back="true" title="Put up five sale posters">
       <item sprite="flyer" x="300" y="133"/>
       <item sprite="flyer" x="450" y="102"/>
       <item sprite="flyer" x="771" y="146"/>
@@ -147,7 +149,7 @@
       <remind>Five spots. Follow the arrow.</remind>
       <done><l>There'll be a queue. There'll actually be a queue.</l></done>
     </job>
-    <job id="stewed2" owner="jo" type="collect" requires="crumbs spine cod secondgo stewed duck" back="true" title="Gather Jo's five missing cups">
+    <job id="stewed2" week="2" owner="jo" type="collect" requires="crumbs spine cod secondgo stewed duck" back="true" title="Gather Jo's five missing cups">
       <item sprite="cup" x="25" y="155"/>
       <item sprite="cup" x="402" y="133"/>
       <item sprite="cup" x="733" y="144"/>
@@ -157,7 +159,7 @@
       <remind>Five cups, left all over.</remind>
       <done><l>A full set. Sit down, have a scone.</l></done>
     </job>
-    <job id="duck2" owner="raj" type="visit" requires="crumbs spine cod secondgo stewed duck" timer="13" title="Tell everyone it is quiz night">
+    <job id="duck2" block="560,660" week="2" owner="raj" type="visit" requires="crumbs spine cod secondgo stewed duck" timer="13" title="Tell everyone it is quiz night">
       <visit actor="nan" line="I'll bring my glasses."/>
       <visit actor="kev" line="Only if there is a hair round."/>
       <visit actor="terry" line="I'll close early."/>
@@ -168,8 +170,22 @@
       <done><l>Full house. First time since the smoking ban.</l></done>
     </job>
 
+    <!-- Flatley fights back. -->
+    <job id="notices" owner="bev" type="collect" needShops="4" back="true" title="Tear down Flatley's notices">
+      <item sprite="notice" x="213" y="180"/><item sprite="notice" x="300" y="133"/><item sprite="notice" x="402" y="180"/><item sprite="notice" x="1193" y="145"/><item sprite="notice" x="1280" y="180"/>
+      <offer><l>He's stuck closing notices on our doors. The cheek of it.</l><l>Pull every one down and bring them here.</l></offer>
+      <remind>Five notices. Follow the arrow.</remind>
+      <done><l>Not one of them signed by the council. All bluff. Straight in the recycling.</l></done>
+    </job>
+    <job id="plans" owner="bev" type="chase" flyer="drone" loot="plans" requires="crumbs2 spine2 cod2 secondgo2 stewed2 duck2" back="true" title="Catch the drone with Flatley's plans">
+      <perch x="844" y="134"/><perch x="450" y="102"/><perch x="1236" y="112"/>
+      <offer><l>His drone's making off with a roll of paperwork, and he looked worried.</l><l>Catch it!</l></offer>
+      <remind>Climb up to the drone. Follow the arrow.</remind>
+      <done><l>Well, well. He booked the diggers a month before any vote.</l><l>The council will love this. Now all we need is the petition.</l></done>
+    </job>
+
     <!-- Vote day. -->
-    <job id="vote" owner="bev" type="visit" requires="crumbs2 spine2 cod2 secondgo2 stewed2 duck2" back="true" quick="true" final="true" title="Get everyone's name on the petition">
+    <job id="vote" owner="bev" type="visit" requires="crumbs2 spine2 cod2 secondgo2 stewed2 duck2 notices plans" back="true" quick="true" final="true" title="Get everyone's name on the petition">
       <visit actor="priya" line="Signed, with a floury thumb."/>
       <visit actor="okafor" line="With my best pen."/>
       <visit actor="terry" line="Signed. Smells of vinegar now."/>
@@ -186,6 +202,44 @@
       <done><l>Every single name! Look at it.</l><l>The council took one look and binned the car park. The High Street stays. You did that.</l></done>
     </job>
   </jobs>
+
+  <!-- Flatley turns up. "shops" is how many must be open, "after" is jobs that must be done. -->
+  <beats who="flatley">
+    <beat id="hello" shops="0"><l>Ah. A volunteer. Gideon Flatley, Flatley Parking.</l><l>Four hundred spaces, right where you're standing. Saturday comes round quickly.</l></beat>
+    <beat id="two" shops="2"><l>Two shutters up. Sweet.</l><l>People don't want bread and books. They want somewhere to leave the car while they're elsewhere.</l></beat>
+    <beat id="four" shops="4"><l>Four? I've had a quiet word with my printer.</l><l>You may notice some paperwork on your doors. Bev certainly has.</l></beat>
+    <beat id="six" shops="6"><l>All six. Fine. A shop with nobody in it soon shuts again. I can wait.</l><l>I might take a stroll. Do stop for a chat.</l></beat>
+    <beat id="drone" after="crumbs2 spine2 cod2 secondgo2 stewed2 duck2"><l>Busy, isn't it? Shame about my paperwork. Which you will never see.</l><l>Drone, away!</l></beat>
+    <beat id="won" after="vote"><l>Refused. Refused! Have you any idea what the parking is like round here?</l><l>...Is that chippy still open?</l></beat>
+  </beats>
+  <pitches><l>Flatley: "Have you considered the joy of parking?"</l><l>Flatley: "A moment of your time? Or twelve?"</l><l>Flatley: "Let me show you a brochure!"</l></pitches>
+
+  <!-- One token per eighth note: a note, "-" holds it, "." is a rest. Drums: k and h.
+       "from" is how many shops must be open before that part joins in. -->
+  <music>
+    <track id="street" bpm="96">
+      <voice wave="triangle" gain="0.07" from="0">C3 - G3 - C3 - G3 - A2 - E3 - A2 - E3 - F2 - C3 - F2 - C3 - G2 - D3 - G2 - D3 - C3 - G3 - C3 - G3 - E2 - B2 - E2 - B2 - F2 - C3 - G2 - D3 - C3 - G2 - C3 - - -</voice>
+      <voice wave="square" gain="0.022" from="1">E5 - G5 E5 C5 - D5 E5 C5 - - A4 C5 - E5 - F5 - A5 F5 C5 - D5 F5 D5 - - B4 G4 - - . E5 - G5 E5 C6 - B5 G5 G5 - E5 - B4 - E5 G5 A5 - F5 A5 G5 - D5 B4 C5 - - - . . G4 C5</voice>
+      <voice wave="square" gain="0.012" from="3">. E4 . G4 . E4 . G4 . C4 . E4 . C4 . E4 . A3 . C4 . A3 . C4 . B3 . D4 . B3 . D4 . E4 . G4 . E4 . G4 . G3 . B3 . G3 . B3 . A3 . C4 . B3 . D4 . E4 . G4 . E4 . .</voice>
+      <voice wave="drum" gain="0.03" from="5">k . h . k . h h k . h . k . h h k . h . k . h h k . h . k . h h k . h . k . h h k . h . k . h h k . h . k . h h k . h . k . h h</voice>
+    </track>
+    <track id="hurry" bpm="150">
+      <voice wave="triangle" gain="0.07" from="0">A2 A2 A3 A2 A2 A2 A3 A2 F2 F2 F3 F2 F2 F2 F3 F2 G2 G2 G3 G2 G2 G2 G3 G2 E2 E2 E3 E2 E2 E2 G#2 B2</voice>
+      <voice wave="square" gain="0.02" from="0">A4 C5 E5 C5 A4 C5 E5 A5 F4 A4 C5 A4 F4 A4 C5 F5 G4 B4 D5 B4 G4 B4 D5 G5 E4 G#4 B4 G#4 E5 D5 C5 B4</voice>
+      <voice wave="drum" gain="0.03" from="0">k h k h k h k h k h k h k h k h k h k h k h k h k h k h k h k h</voice>
+    </track>
+    <track id="crane" bpm="76">
+      <voice wave="triangle" gain="0.08" from="0">D2 - . D2 D#2 - D2 - D2 - . D2 D#2 - D2 - C2 - . C2 C#2 - C2 - A#1 - . A#1 A1 - - -</voice>
+      <voice wave="square" gain="0.018" from="0">D4 . F4 . G#4 - G4 - D4 . F4 . A4 - G#4 - C4 . D#4 . G4 - F#4 - F4 - E4 - D#4 - D4 -</voice>
+      <voice wave="drum" gain="0.03" from="0">k . . . k . . h k . . . k . . h k . . . k . . h k . . . k . . h</voice>
+    </track>
+    <track id="festival" bpm="126">
+      <voice wave="triangle" gain="0.07" from="0">C3 G3 E3 G3 C3 G3 E3 G3 F2 C3 A2 C3 F2 C3 A2 C3 G2 D3 B2 D3 G2 D3 B2 D3 C3 G3 E3 G3 C3 - C2 -</voice>
+      <voice wave="square" gain="0.022" from="0">C5 E5 G5 - E5 G5 C6 - A5 - F5 A5 C6 - A5 F5 B5 - G5 B5 D6 - B5 G5 C6 - G5 E5 C5 - - .</voice>
+      <voice wave="square" gain="0.012" from="0">. E4 . G4 . E4 . G4 . A4 . C5 . A4 . C5 . B4 . D5 . B4 . D5 . E4 . G4 . E4 . .</voice>
+      <voice wave="drum" gain="0.03" from="0">k h h h k h h h k h h h k h h h k h h h k h h h k h h h k h h h</voice>
+    </track>
+  </music>
 
   <sounds jumpUp="330,520" pick="660,990" talk="420" open="523,659,784,1047" fail="300,200" splash="180,140" step="0.08" gain="0.04"/>
 </game>

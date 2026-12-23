@@ -2,9 +2,9 @@
 // All numbers, words, people and jobs come from game.xml.
 const $=id=>document.getElementById(id), cv=$('game'), g=cv.getContext('2d'), img={};
 const mod=(a,n)=>((a%n)+n)%n;
-let C,X,TXT,ATLAS,jobs,perks,actors,platforms,zones,spr={},hidden=0,VW=384,cam=0,T=0,last=0;
+let C,X,TXT,ATLAS,jobs,perks,beats,pitches,tracks,devId,actors,platforms,zones,spr={},hidden=0,VW=384,cam=0,T=0,last=0;
 const P={x:0,y:0,vy:0,ground:true,left:false,go:0,dist:0,coyote:0,buffer:0,drop:0};
-const S={done:[],time:0,intro:false,finished:false,job:null,talk:null,guard:0,toast:0,sound:true,opening:{}};
+const S={done:[],time:0,intro:false,finished:false,job:null,talk:null,guard:0,seen:[],music:true,dev:null,beatWait:0,stun:0,drive:null,toast:0,sound:true,opening:{}};
 const key={}, birds=[], parts=[], prevVeh={};
 
 const num=v=>v!==null&&v!==''&&!isNaN(v)?+v:v;
@@ -19,12 +19,16 @@ function read(){
   platforms=all('platforms > p').map(attrs);zones=all('zone').map(e=>+e.getAttribute('x'));
   actors=Object.fromEntries(all('actors > a').map(e=>[e.getAttribute('id'),attrs(e)]));
   perks=all('perks > perk').map(attrs);
+  devId=X.querySelector('beats').getAttribute('who');pitches=lines(X.querySelector('pitches'));
+  beats=all('beats > beat').map(e=>({...attrs(e),after:(e.getAttribute('after')||'').split(' ').filter(Boolean),say:lines(e)}));
+  tracks=Object.fromEntries(all('music > track').map(t=>[t.getAttribute('id'),{bpm:+t.getAttribute('bpm'),
+    voices:all('voice',t).map(v=>({...attrs(v),notes:v.textContent.trim().split(/\s+/)}))}]));
   jobs=all('job').map(e=>({...attrs(e),items:all('item',e).map(attrs),perches:all('perch',e).map(attrs),
     visits:all('visit',e).map(attrs),requires:(e.getAttribute('requires')||'').split(' ').filter(Boolean),
     offer:lines(e.querySelector('offer')),remind:e.querySelector('remind').textContent,done:lines(e.querySelector('done'))}));
 }
 const store=()=>C&&X.querySelector('save').getAttribute('key');
-function save(){try{localStorage.setItem(store(),JSON.stringify({done:S.done,time:S.time,intro:S.intro,finished:S.finished,sound:S.sound}))}catch(e){}}
+function save(){try{localStorage.setItem(store(),JSON.stringify({done:S.done,time:S.time,intro:S.intro,finished:S.finished,sound:S.sound,music:S.music,seen:S.seen}))}catch(e){}}
 function load(){try{Object.assign(S,JSON.parse(localStorage.getItem(store())||'{}'))}catch(e){}}
 
 /* ---------- sound ---------- */
@@ -40,6 +44,45 @@ function beep(name){
 }
 const wake=()=>{try{audio=audio||new AudioContext();audio.resume()}catch(e){}};
 
+/* ---------- music ---------- */
+const tune={id:null,step:0,next:0};
+let noise;
+const pitch=n=>{const m=/^([A-G])(#?)(\d)$/.exec(n);return 440*2**((12*(+m[3]+1)+'C D EF G A B'.indexOf(m[1])+(m[2]?1:0)-69)/12)};
+const trackNow=()=>S.finished&&!S.dev?'festival':S.dev?'crane':S.job&&S.job.j.timer?'hurry':'street';
+function note(v,n,t,len){
+  const vol=audio.createGain(),end=t+len;vol.connect(audio.destination);
+  if(v.wave==='drum'){
+    if(n==='h'){
+      if(!noise){noise=audio.createBuffer(1,audio.sampleRate/10,audio.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+      const s=audio.createBufferSource(),f=audio.createBiquadFilter();s.buffer=noise;f.type='highpass';f.frequency.value=6000;s.connect(f).connect(vol);
+      vol.gain.setValueAtTime(v.gain*.6,t);vol.gain.exponentialRampToValueAtTime(.001,t+.05);s.start(t);s.stop(t+.06);
+    }else{
+      const o=audio.createOscillator();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(40,t+.12);o.connect(vol);
+      vol.gain.setValueAtTime(v.gain*2,t);vol.gain.exponentialRampToValueAtTime(.001,t+.14);o.start(t);o.stop(t+.15);
+    }
+    return;
+  }
+  const o=audio.createOscillator();o.type=v.wave;o.frequency.value=pitch(n);o.connect(vol);
+  vol.gain.setValueAtTime(.001,t);vol.gain.linearRampToValueAtTime(v.gain,t+.01);vol.gain.setValueAtTime(v.gain,t+len*.6);vol.gain.exponentialRampToValueAtTime(.001,end);
+  o.start(t);o.stop(end);
+}
+function playMusic(){
+  if(!audio||!S.music||audio.state!=='running')return;
+  const id=trackNow(),tr=tracks[id],beat=30/tr.bpm,now=audio.currentTime;
+  if(id!==tune.id){tune.id=id;tune.step=0;tune.next=now+.05}
+  if(tune.next<now)tune.next=now+.05;
+  const open=shops().filter(j=>has(j.id)).length;
+  while(tune.next<now+.25){
+    for(const v of tr.voices){
+      const i=tune.step%v.notes.length,n=v.notes[i];
+      if(open<v.from||n==='.'||n==='-')continue;
+      let len=1;while(v.notes[i+len]==='-')len++;
+      note(v,n,tune.next,len*beat);
+    }
+    tune.next+=beat;tune.step++;
+  }
+}
+
 /* ---------- words ---------- */
 function say(who,list,after){S.talk={who:actors[who].name,list:[...list],i:0,after};key.left=key.right=0;showTalk();beep('talk')}
 function showTalk(){const t=S.talk;$('talk').hidden=!t;if(t){$('who').textContent=t.who;$('line').textContent=t.list[t.i];$('more').textContent=TXT.next+' ▸'}}
@@ -53,10 +96,16 @@ function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;S.toast=C
 /* ---------- jobs ---------- */
 const has=id=>S.done.includes(id);
 const perk=id=>perks.find(p=>p.id===id&&has(p.job));
-const ready=j=>!has(j.id)&&j.requires.every(has);
-const shops=()=>jobs.filter(j=>j.opens), again=()=>jobs.filter(j=>!j.opens&&!j.final);
+const opened=()=>jobs.filter(j=>j.opens&&has(j.id)).length;
+const ready=j=>!has(j.id)&&j.requires.every(has)&&opened()>=(j.needShops||0);
+const shown=a=>a.hidden!=='true'||(S.finished&&S.seen.includes('won')&&!S.dev);
+const shops=()=>jobs.filter(j=>j.opens), again=()=>jobs.filter(j=>j.week===2);
 const day=()=>Math.floor(S.time/C.daySecs);
-function start(j){S.job={j,got:new Set(),at:0,caught:false,flee:null,time:j.timer?j.timer+(perk('crowd')?.secs||0):0};hud()}
+function start(j){
+  S.job={j,got:new Set(),at:0,caught:false,flee:null,time:j.timer?j.timer+(perk('crowd')?.secs||0):0};
+  if(j.block){const [a,b]=String(j.block).split(',').map(Number);S.job.foe={a,b,x:b,dir:-1,cool:0}}
+  hud();
+}
 function remaining(){
   const q=S.job,j=q.j;
   if(j.type==='collect')return j.items.filter((_,i)=>!q.got.has(i)).length;
@@ -66,7 +115,7 @@ function remaining(){
 function complete(){
   const j=S.job.j;S.job=null;
   say(j.owner,j.done,()=>{
-    S.done.push(j.id);beep('open');
+    S.done.push(j.id);beep('open');if(j.final)S.drive=0;
     if(j.opens){S.opening[j.opens]=0;const p=perks.find(p=>p.job===j.id);if(p)toast(p.text)}
     if(j.final){S.finished=true;burst(C.confetti,P.x,20)}else burst(40,actors[j.owner].x,130);
     save();hud();
@@ -84,7 +133,7 @@ function targets(){
   const p=S.job.flee||j.perches[S.job.at];return [{x:p.x,y:p.y-12}];
 }
 const gap=(a,b)=>mod(a-b+C.town/2,C.town)-C.town/2;
-const near=()=>Object.values(actors).filter(a=>Math.abs(gap(a.x,P.x+9))<=C.reach&&P.y>C.ground-8)
+const near=()=>Object.values(actors).filter(a=>shown(a)&&Math.abs(gap(a.x,P.x+9))<=C.reach&&P.y>C.ground-8)
   .sort((a,b)=>Math.abs(gap(a.x,P.x+9))-Math.abs(gap(b.x,P.x+9)))[0];
 
 function interact(){
@@ -111,7 +160,7 @@ function interact(){
 function hud(){
   const n=shops().filter(j=>has(j.id)).length,m2=again().filter(j=>has(j.id)).length,total=shops().length;
   const days=TXT.days.split(','),d=days[day()]||TXT.lateDay;
-  const c=d+' · '+(n<total?fill(TXT.shops,{n,total}):m2<total?fill(TXT.busy,{n:m2,total}):S.finished?TXT.won:TXT.voteDay);
+  const c=d+' · '+(n<total?fill(TXT.shops,{n,total}):m2<total?fill(TXT.busy,{n:m2,total}):S.finished?TXT.won:!has('plans')?TXT.stop:TXT.voteDay);
   if($('count').textContent!==c)$('count').textContent=c;
   let s=TXT.noJob;const q=S.job;
   if(q){
@@ -140,10 +189,10 @@ const press=()=>{if(S.guard>0){S.guard=C.talkGuard;return}P.buffer=C.jumpBuffer}
 const release=()=>{const q=S.job,full=C.jump*(q&&q.j.jumpMul&&!remaining()?q.j.jumpMul:1);if(!P.ground&&P.vy<full*C.jumpCut)P.vy=full*C.jumpCut};
 function move(dt){
   const q=S.job,heavy=q&&q.j.speed&&!remaining();
-  const d=S.talk?0:(key.right?1:0)-(key.left?1:0);
+  const d=S.talk||S.stun>0?0:(key.right?1:0)-(key.left?1:0);
   P.go=d;if(d){P.left=d<0;const v=C.walk*(perk('bun')?.walk||1)*(heavy?q.j.speed:1);P.x+=d*v*dt;P.dist+=v*dt}
   P.coyote=P.ground?C.coyote:P.coyote-dt;P.buffer-=dt;P.drop-=dt;
-  if(S.talk)P.buffer=0;
+  if(S.talk||S.stun>0)P.buffer=0;
   if(P.buffer>0&&P.coyote>0){
     P.vy=C.jump*(heavy?q.j.jumpMul:1);P.ground=false;P.coyote=P.buffer=0;beep('jumpUp');
     if(q&&q.j.fragile&&!perk('flask'))failJob(TXT.spilled);
@@ -163,12 +212,29 @@ function move(dt){
 function step(dt){
   T+=dt;
   if(S.intro&&!S.finished&&!S.talk)S.time+=dt;
-  S.guard-=dt;
+  S.guard-=dt;S.stun-=dt;
+  if(S.drive!==null&&!S.talk)S.drive+=dt;
+  if(S.dev&&S.dev.leave>0){S.dev.x+=S.dev.dir*C.leaveSpeed*dt;if((S.dev.leave-=dt)<=0)S.dev=null}
+  // Flatley turns up once things have moved on, between jobs.
+  if(S.intro&&!S.talk&&!S.job&&!S.dev&&P.ground){
+    const due=beats.filter(b=>!S.seen.includes(b.id)&&opened()>=(b.shops||0)&&b.after.every(has));
+    if(due.length&&(S.beatWait+=dt)>C.beatDelay){
+      const b=due.at(-1),side=P.left?-1:1;due.forEach(d=>S.seen.push(d.id));S.beatWait=0;
+      S.dev={x:P.x+9+side*30,dir:side,leave:0};
+      say(devId,b.say,()=>{S.dev.leave=C.leaveSecs;save()});
+    }
+  }
   move(dt);
   cam=P.x-VW*C.camLead;
   const q=S.job;
   if(q&&!S.talk){
-    const j=q.j,cx=P.x+9;
+    const j=q.j,cx=P.x+9,f=q.foe;
+    if(f){
+      f.x+=f.dir*C.foeSpeed*dt;f.cool-=dt;if(f.x<f.a)f.dir=1;if(f.x>f.b)f.dir=-1;
+      if(f.cool<=0&&Math.abs(gap(f.x,cx))<C.bumpReach&&P.y>C.ground-C.bumpHeight){
+        f.cool=C.bumpCool;S.stun=C.stunSecs;beep('fail');toast(pitches[Math.floor(Math.random()*pitches.length)]);
+      }
+    }
     if(j.type==='collect')j.items.forEach((it,i)=>{
       if(!q.got.has(i)&&Math.abs(gap(it.x,cx))<12&&Math.abs(it.y-P.y)<18){q.got.add(i);beep('pick');burst(8,it.x,it.y-8);hud()}
     });
@@ -178,7 +244,7 @@ function step(dt){
         const f=q.flee,n=j.perches[q.at];f.t+=dt/f.dur;const k=Math.min(1,f.t);
         f.x=f.from.x+gap(n.x,f.from.x)*k;f.y=f.from.y+(n.y-f.from.y)*k-Math.sin(k*Math.PI)*50;
         if(k===1)q.flee=null;
-      }else if(P.ground&&Math.abs(gap(p.x,cx))<(last?14:C.gullNear)&&Math.abs(p.y-P.y)<=(perk('gull')?.reach||C.gullReach)){
+      }else if(P.ground&&Math.abs(gap(p.x,cx))<(last?14:C.gullNear)&&Math.abs(p.y-P.y)<=((j.flyer!=='drone'&&perk('gull')?.reach)||C.gullReach)){
         if(last){q.caught=true;beep('pick');burst(12,p.x,p.y-8)}
         else{q.at++;q.flee={from:p,x:p.x,y:p.y,t:0,dur:1.6};beep('fail')}
         hud();
@@ -254,7 +320,7 @@ function townMap(list){
   g.fillStyle='#9af07a';g.fillRect(at(P.x+9)-1,y-3,2,7);
 }
 function actorsDraw(){
-  for(const a of Object.values(actors)){
+  for(const a of Object.values(actors).filter(shown)){
     const x=near01(a.x-9,40);put(a.sprite,x,C.ground,gap(P.x+9,a.x)<0);
   }
 }
@@ -265,6 +331,8 @@ function draw(){
   const tr=ATLAS.sprites.train,run=mod(T*95+330,900);
   for(let o=near01(1301,300);o<VW;o+=C.town){g.save();g.beginPath();g.rect(Math.round(o),0,111,109);g.clip();put('train',o-tr[2]+run,105);g.restore()}
   tile(img.main,cam);shutters();ledges();
+  if(!S.finished){put('digger'+Math.floor(T*1.2)%2,near01(C.diggerX-32,80),C.ground);put('board',near01(C.signX-25,60),C.ground)}
+  else if(S.drive!==null&&S.drive<C.driveSecs)put('digger0',near01(C.diggerX-32-S.drive*C.driveSpeed,80),C.ground);
   const count=S.finished?peds.length:Math.min(peds.length,C.basePeds+S.done.length);
   peds.slice(0,count).forEach(([k,x,s],i)=>put(k+Math.floor(T*Math.abs(s)/3.2+i)%6,near01(x+T*s,40),C.ground-3+i%2,s<0));
   actorsDraw();
@@ -273,11 +341,13 @@ function draw(){
     else if(b.t<3)put('gull'+Math.floor(b.t*12)%2,near01(b.x+b.t*45*(b.x%2?1:-1),40),C.ground-4-b.t*60);
   }
   const q=S.job;
+  if(S.dev){const l=S.dev.leave>0;put(l?'flat'+Math.floor(T*8)%6:'flatley',near01(S.dev.x-9,40),C.ground,l?S.dev.dir<0:gap(P.x+9,S.dev.x)<0)}
+  if(q?.foe)put('flat'+Math.floor(T*6)%6,near01(q.foe.x-9,40),C.ground,q.foe.dir<0);
   if(q){
     if(q.j.type==='collect')q.j.items.forEach((it,i)=>{if(!q.got.has(i))put(it.sprite,near01(it.x-5,40),it.y-1+Math.round(Math.sin(T*4+i)))});
     if(q.j.type==='chase'&&!q.caught){
       const p=q.flee||q.j.perches[q.at],x=near01(p.x-7,40),flap=q.flee?Math.floor(T*12)%2:Math.floor(T*2)%2;
-      put('gull'+flap,x,p.y);put(q.j.loot,x+2,p.y+3);
+      put((q.j.flyer||'gull')+flap,x,p.y);put(q.j.loot,x+2,p.y+3);
     }
   }
   const px=Math.round(P.x-cam);
@@ -315,7 +385,7 @@ function size(){
   VW=Math.ceil(W/scale);hidden=Math.max(0,C.viewH-H/scale);cv.width=VW;cv.height=C.viewH;
   cv.style.bottom=bar+'px';cv.style.width=VW*scale/d+'px';cv.style.height=C.viewH*scale/d+'px';g.imageSmoothingEnabled=false;
 }
-function loop(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;step(dt);hud();draw();requestAnimationFrame(loop)}
+function loop(now){playMusic();const dt=Math.min(.05,(now-last)/1000||0);last=now;step(dt);hud();draw();requestAnimationFrame(loop)}
 function bind(){
   const map={arrowleft:'left',a:'left',arrowright:'right',d:'right',arrowdown:'down',s:'down'};
   addEventListener('keydown',e=>{
@@ -329,6 +399,9 @@ function bind(){
   addEventListener('keyup',e=>{const n=e.key.toLowerCase(),k=map[n];if(k)key[k]=0;if(n===' '||n==='arrowup'||n==='w')release()});
   addEventListener('blur',()=>{key.left=key.right=key.down=0});
   addEventListener('pointerdown',wake);
+  document.addEventListener('visibilitychange',()=>{if(audio)document.hidden?audio.suspend():audio.resume()});
+  const mlabel=()=>$('music').textContent=S.music?TXT.musicOn:TXT.musicOff;mlabel();
+  $('music').addEventListener('click',e=>{S.music=!S.music;tune.id=null;mlabel();save();e.currentTarget.blur()});
   for(const k of ['left','right']){
     const b=$(k);
     b.addEventListener('pointerdown',e=>{key[k]=1;b.setPointerCapture(e.pointerId)});

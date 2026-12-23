@@ -24,5 +24,5 @@ For fun, for now. The aim is a short, cosy browser game for phone and desktop, f
 ## Where we are
 
 - Stage 0: code saved. Traffic, pedestrians and the train are still set in `game.js`, not `game.xml`.
-- Stage 1: first round of fixes done. Still to do: music, and playtesting with real people.
-- Stage 2: started. Shop perks, a Monday-to-Friday countdown, a second job per shop and a vote-day petition are in. No developer character yet.
+- Stage 1: first round of fixes and music done. Still to do: playtesting with real people.
+- Stage 2: started. Shop perks, a Monday-to-Friday countdown, a second job per shop, Gideon Flatley the car park developer and a vote-day petition are in.

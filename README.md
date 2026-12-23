@@ -22,7 +22,7 @@ Arrows walk, Space jumps (hold for higher), E talks and Down drops off a ledge. 
 
 ## Change things
 
-Words and jobs: edit `game/game.xml` and reload.
+Words, jobs, Flatley's visits and the music: edit `game/game.xml` and reload.
 
 Art: edit the files in `art/`, then redraw:
 

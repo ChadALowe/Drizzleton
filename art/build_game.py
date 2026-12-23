@@ -1,7 +1,7 @@
 import json,shutil
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent
-from lib import *; from street import S,G
+from lib import *; from street import S,G,NOCAR
 from PIL import Image
 dark=Image.open(ROOT/'build/dark.png').convert('RGBA'); bare=Image.open(ROOT/'build/bare.png').convert('RGBA')
 SHOPS={'crumbs':(1258,43,82),'spine':(1215,43,82),'stewed':(1172,43,82),'cod':(274,54,70),'secondgo':(374,56,74),'duck':(164,98,66)}
@@ -57,10 +57,37 @@ def bang(l): l.r(0,0,9,11,'#1d1a2e'); l.r(1,1,7,9,'#ffd24a'); l.r(4,2,1,5,'#1d1a
 def chat(l): l.r(0,0,13,9,'#1d1a2e'); l.r(1,1,11,7,'#f4efe8'); [l.r(i,4,2,2,'#1d1a2e') for i in (2,6,10)]; l.r(5,9,3,1,'#1d1a2e')
 def flyer(l): l.r(0,0,9,11,'#1d1a2e'); l.r(1,1,7,9,'#f4efe8'); l.r(2,2,5,2,'#c8313c'); l.r(2,5,5,1,'#24415f'); l.r(2,7,4,1,'#24415f'); l.px(4,0,'#ffd24a')
 S.update({'flyer':item(9,11,flyer),'sack':item(11,13,sack),'book':item(9,8,book),'cup':item(9,10,cup),'keys':item(11,6,keys),'chips':item(9,11,chips),'bang':item(9,12,bang),'chat':item(13,10,chat)})
+def suit(fr,walk):
+    l=person('#e0a37e','#6a6678','#2a2c3e','#3a3c52',fr,0,None,walk); b=1 if walk and fr%3==0 else 0
+    l.r(7,b,7,2,'#ffd24a'); l.r(6,2+b,9,1,'#c98a22'); l.r(10,7+b,3,1,'#f4efe8'); l.r(11,8+b,1,5,'#c8313c'); return l
+S['flatley']=suit(0,False)
+for i in range(6): S[f'flat{i}']=suit(i,True)
+def digger(f):
+    l=L(64,40); Y='#f0b429'; D='#b9781c'; K='#1d1a2e'
+    l.d.rounded_rectangle([2,30,38,39],4,fill=C(K)); [l.el(a,32,6,6,'#7b7787') for a in (5,13,21,30)]
+    l.r(6,20,30,10,Y); l.r(6,28,30,2,D); l.r(6,20,30,1,'#ffe27a'); l.r(9,7,15,13,Y); l.r(11,9,11,9,'#2c3654'); l.ln((13,15),(18,10),'#8fb0cb'); l.r(8,6,17,2,D)
+    l.t(12,23,'FP',K); [l.r(26+i*3,28,2,2,K) for i in range(3)]; l.r(29,13,2,7,'#5a5b6e')
+    for o in range(3): l.ln((33,21+o),(46,5+o),D if o==2 else Y); l.ln((46,5+o),(56,21+o+f*3),D if o==2 else Y)
+    l.poly([(51,23+f*3),(62,23+f*3),(60,31+f*3),(53,31+f*3)],'#7b7787'); [l.px(a,32+f*3,K) for a in (54,56,58)]
+    return l
+S['digger0']=digger(0); S['digger1']=digger(1)
+def board():
+    l=L(51,37); l.r(6,26,2,11,'#5a5b6e'); l.r(43,26,2,11,'#5a5b6e'); l.r(0,0,51,27,'#f4efe8'); l.frame(0,0,51,27,'#1d1a2e'); l.r(1,1,49,8,'#24415f')
+    l.tc(0,51,2,'FLATLEY','#ffd24a'); l.tc(0,51,11,'CAR PARK','#1d1a2e'); l.tc(0,51,19,'COMING SOON','#c8313c'); return l
+S['board']=board()
+def drone(f):
+    l=L(17,10); K='#1d1a2e'; l.r(5,4,7,4,'#c9c6c8'); l.r(5,7,7,1,'#7b7787'); l.r(8,5,1,2,'#c8313c'); l.r(2,3,13,1,K)
+    for a in (2,14): l.r(a,2,1,2,K); l.r(a-2 if f else a-1,1,5 if f else 3,1,'#8fb0cb')
+    l.r(6,8,1,2,K); l.r(10,8,1,2,K); return l
+S['drone0']=drone(0); S['drone1']=drone(1)
+def notice(l): l.r(0,0,9,11,'#1d1a2e'); l.r(1,1,7,9,'#ffd24a'); l.r(2,2,5,2,'#1d1a2e'); l.r(2,5,5,1,'#8a2340'); l.r(2,7,5,1,'#8a2340')
+def plans(l): l.r(0,0,13,8,'#1d1a2e'); l.r(1,1,11,6,'#3a63b8'); l.frame(3,2,7,4,'#cfe0ff'); l.r(6,2,1,4,'#cfe0ff')
+S.update({'notice':item(9,11,notice),'plans':item(13,8,plans)})
 x=y=rh=0; M={}; sh=Image.new('RGBA',(512,400))
 for k,o in sorted(S.items(),key=lambda q:-q[1].h):
     if x+o.w>512: x=0;y+=rh+1;rh=0
     sh.paste(o.im,(x,y)); M[k]=[x,y,o.w,o.h]; x+=o.w+1; rh=max(rh,o.h)
 sh.crop((0,0,512,y+rh)).save(ROOT/'game/sprites.png',optimize=True)
 json.dump({'sprites':M,'closed':cm},open(ROOT/'game/atlas.json','w'),separators=(',',':'))
-for n in ('sky','clouds','far','mid','main'): shutil.copy(ROOT/f'scene/{n}.png',ROOT/f'game/{n}.png')
+for n in ('sky','clouds','far','mid'): shutil.copy(ROOT/f'scene/{n}.png',ROOT/f'game/{n}.png')
+NOCAR.save(ROOT/'game/main.png',optimize=True)

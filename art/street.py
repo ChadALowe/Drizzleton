@@ -522,5 +522,6 @@ S['bus']=bus(); S['car0']=car('#3f8f9a'); S['car1']=car('#e8e4e0','suv'); S['car
 S['train']=train()
 for i in range(4): S[f'cyc{i}']=cyclist(i)
 S['pig0']=pigeon(0);S['pig1']=pigeon(1);S['gull0']=gull(0);S['gull1']=gull(1)
+NOCAR=l.im.copy()  # the game parks Flatley's digger here instead
 # parked car on drive of semis
 l.spr(958,G-19,flip(car('#5a6f9a'))) ; l.ln((1001,G-8),(998,G-4),INK); l.ln((998,G-4),(995,G-9),INK)
