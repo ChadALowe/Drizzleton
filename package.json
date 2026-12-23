@@ -1,0 +1,6 @@
+{
+  "name": "drizzleton",
+  "private": true,
+  "scripts": { "test": "node test/playthrough.js" },
+  "devDependencies": { "playwright": "^1" }
+}

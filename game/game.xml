@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<game>
+  <tuning viewH="216" minViewW="180" phoneW="560" padBar="88" town="1536" ground="180" startX="1100"
+    walk="70" jump="-190" gravity="430" coyote="0.1" jumpBuffer="0.12" reach="18" stride="6"
+    laneFar="195" laneNear="210" trafficLoop="2100" shutterSecs="1.6" toastSecs="3.2"
+    splashHalf="32" splashWarn="90" splashBelow="12" cloudDrift="2.2" clouds="0.05" far="0.15" mid="0.4"
+    basePeds="1" pedsPerShop="1" confetti="160" camLead="0.42"/>
+  <save key="drizzleton-high-street-1"/>
+  <text title="Save the High Street" count="{n} of {total} shops open" talk="Talk" next="Next"
+    restart="Start over" restartSure="Tap again to reset" soundOn="Sound on" soundOff="Sound off"
+    noJob="Find a shop owner with a ! over them" finale="Tell Bev the street is back"
+    over="The High Street is saved. You took {time}." spilled="Spilled! Go back to {name} for another."
+    cold="The chips went cold. Go back to {name} for more." splash="Splash!"
+    hintKeys="Arrows walk, Space jumps, E talks, Down drops" hintTouch="Climb bins, awnings and roofs with Jump"
+    left="{n} left" time="{n}s" closedOwner="Not open yet. Come back when you've helped a few others."
+    failed="The artwork did not load. Reload the page to try again."/>
+  <splashZones><zone x="640"/><zone x="1010"/><zone x="1370"/></splashZones>
+
+  <!-- One-way ledges: left, right, and the height of the surface in art pixels. -->
+  <platforms>
+    <p x0="20" x1="30" y="155"/><p x0="129" x1="149" y="155"/>
+    <p x0="268" x1="278" y="156"/><p x0="274" x1="478" y="133"/>
+    <p x0="274" x1="328" y="98"/><p x0="328" x1="374" y="104"/><p x0="374" x1="430" y="94"/><p x0="430" x1="478" y="102"/>
+    <p x0="498" x1="508" y="162"/><p x0="646" x1="668" y="164"/><p x0="706" x1="760" y="144"/><p x0="764" x1="779" y="146"/>
+    <p x0="780" x1="908" y="134"/>
+    <p x0="1160" x1="1170" y="162"/><p x0="1173" x1="1214" y="145"/><p x0="1259" x1="1300" y="145"/>
+    <p x0="1284" x1="1294" y="156"/><p x0="1172" x1="1301" y="133"/><p x0="1172" x1="1301" y="112"/><p x0="1172" x1="1301" y="86"/>
+    <p x0="1312" x1="1346" y="137"/><p x0="1384" x1="1406" y="164"/>
+  </platforms>
+
+  <actors>
+    <a id="bev" name="Bev" sprite="bev" x="1130" idle="Come on, love. This street's got life in it yet."/>
+    <a id="priya" name="Priya" sprite="priya" x="1278" idle="Smell that? Fresh bread. Thank you."/>
+    <a id="okafor" name="Mr Okafor" sprite="okafor" x="1232" idle="I've sold three books already. A record."/>
+    <a id="terry" name="Terry" sprite="terry" x="300" idle="Salt and vinegar's on me, any time."/>
+    <a id="dot" name="Dot" sprite="dot" x="402" idle="A man's just bought a fondue set. A fondue set!"/>
+    <a id="jo" name="Jo" sprite="jo" x="1194" idle="Kettle's on. It's always on now."/>
+    <a id="raj" name="Raj" sprite="raj" x="213" idle="Quiz is Thursday. Don't be late."/>
+    <a id="mick" name="Mick" sprite="mick" x="560" idle="Grand brew, that place does."/>
+    <a id="nan" name="Nan" sprite="nan" x="78" idle="I remember when you couldn't move on this street."/>
+    <a id="kev" name="Kev" sprite="kev" x="352" idle="Fancy a trim? You look like a hedge."/>
+    <a id="ash" name="Ash" sprite="ash" x="722" idle="The 42 is late. The 42 is always late."/>
+    <a id="sunil" name="Sunil" sprite="sunil" x="1440" idle="Paper? Crisps? Both? Both."/>
+  </actors>
+
+  <intro who="bev">
+    <l>Oh, you're back! Look at the state of the place. Shutters everywhere.</l>
+    <l>On Saturday the council votes on flattening the High Street for a car park.</l>
+    <l>Get six shops open again and they won't dare. Priya at Crumbs, just along there, is the one to start with.</l>
+  </intro>
+  <finale who="bev">
+    <l>Six shops! Lights on, people out. I've not seen it like this in years.</l>
+    <l>The council took one look and binned the car park. You did that.</l>
+  </finale>
+
+  <!-- type: collect (pick up items), chase (catch the gull), visit (reach people) -->
+  <jobs>
+    <job shop="crumbs" owner="priya" type="collect" back="true" title="Fetch Priya's flour from the Market Hall" speed="0.65" jump="0.75">
+      <item sprite="sack" x="1085" y="180"/>
+      <offer><l>Ovens are warm and I've no flour. The delivery got left by the Market Hall.</l><l>It's a heavy sack, so you'll be slow with it.</l></offer>
+      <remind>The sack's by the Market Hall, back to your left.</remind>
+      <done><l>Lovely. Stand back, the shutter sticks. Crumbs is open!</l></done>
+    </job>
+    <job shop="spine" owner="okafor" type="collect" back="true" requires="crumbs" title="Find five books blown across town">
+      <item sprite="book" x="25" y="155"/><item sprite="book" x="402" y="94"/><item sprite="book" x="733" y="144"/>
+      <item sprite="book" x="1193" y="86"/><item sprite="book" x="1329" y="137"/>
+      <offer><l>A gust took my last five books. Bins, shelters, rooftops, they're everywhere.</l><l>Jump from ledge to ledge. I would, but my knees have retired.</l></offer>
+      <remind>Five books. Look high as well as low.</remind>
+      <done><l>All five, and barely a crease. Spine is open for business.</l></done>
+    </job>
+    <job shop="cod" owner="terry" type="chase" back="true" requires="crumbs" title="Get Terry's keys back from that gull">
+      <perch x="733" y="144"/><perch x="410" y="133"/><perch x="1236" y="112"/><perch x="657" y="164"/>
+      <offer><l>A gull's nicked my shop keys! Great big thing. Went that way.</l><l>Keep after it. It'll tire before you do.</l></offer>
+      <remind>Follow the arrow. Jump up to wherever that bird's sat.</remind>
+      <done><l>My keys! A bit slimy. Never mind, fryers on. Oh My Cod is open!</l></done>
+    </job>
+    <job shop="secondgo" owner="dot" type="visit" back="true" requires="crumbs" title="Collect donations from four neighbours">
+      <visit actor="nan" line="Have my old teapot. It only leaks a bit."/>
+      <visit actor="kev" line="Box of jumpers. Don't ask."/>
+      <visit actor="ash" line="Take this lamp. I've been carrying it since Tuesday."/>
+      <visit actor="sunil" line="Fondue set, still in the box. Naturally."/>
+      <offer><l>A charity shop with nothing to sell is just a room, duck.</l><l>Nan, Kev at the barber's, Ash at the bus stop and Sunil at the newsagent all have bits for me.</l></offer>
+      <remind>Follow the arrow to the next neighbour.</remind>
+      <done><l>What a haul. Second Go is open!</l></done>
+    </job>
+    <job shop="stewed" owner="jo" type="visit" requires="crumbs" fragile="true" carry="cup" title="Take Mick a tea without spilling it">
+      <visit actor="mick" line="Ta. Tell Jo I'll fix that boiler this afternoon."/>
+      <offer><l>Mick the plumber'll fix my boiler for one cup of tea. He's down by the zebra crossing.</l><l>No jumping with it, and don't stand by a puddle when traffic's coming.</l></offer>
+      <remind>Mick's by the zebra crossing.</remind>
+      <done><l>Boiler fixed already! Stewed is open. Sit down, have a scone.</l></done>
+    </job>
+    <job shop="duck" owner="raj" type="visit" requires="spine cod secondgo stewed" timer="24" carry="chips" title="Get hot chips to the quiz team">
+      <visit actor="nan" line="Ooh, chips! Tell Raj I'm in."/>
+      <visit actor="sunil" line="Still hot. I'll be there."/>
+      <visit actor="bev" line="Count me in. I know all the capitals."/>
+      <offer><l>The street's coming back, but nobody's told my quiz team.</l><l>Take chips from Terry to Nan, Sunil and Bev. Cold chips convince no one. Go!</l></offer>
+      <remind>Nan, Sunil and Bev, before the chips go cold.</remind>
+      <done><l>All three are coming. The Soggy Duck is open!</l></done>
+    </job>
+  </jobs>
+
+  <sounds jumpUp="330,520" pick="660,990" talk="420" open="523,659,784,1047" fail="300,200" splash="180,140" step="0.08" gain="0.04"/>
+</game>
