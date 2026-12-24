@@ -32,9 +32,10 @@ function chatGuest(who){
   const guest=guests().find(g=>g.who===who),g=guestOf(who);
   if(guest.done)return say(who,[rand(g.after)]);
   const found=g.likes.find(id=>S.home.items.some(i=>i.id===id));
-  guest.done=true;guest.happy=!!found;
-  say(who,[found?fill(rand(g.love),{item:item(found).name.toLowerCase()}):rand(g.meh)]);
-  if(found){S.money+=PARTY.thanks;love(P.x+9,P.y);toast(fill(TXT.guestThanks,{name:actors[who].name,n:PARTY.thanks}))}
+  const dish=found?null:serveDish();
+  guest.done=true;guest.happy=!!(found||dish);
+  say(who,[found?fill(rand(g.love),{item:item(found).name.toLowerCase()}):dish?fill(TXT.guestFed,{dish:dish.name.toLowerCase()}):rand(g.meh)]);
+  if(guest.happy){S.money+=PARTY.thanks;love(P.x+9,P.y);toast(fill(TXT.guestThanks,{name:actors[who].name,n:PARTY.thanks}))}
   if(guests().every(g=>g.happy)){S.money+=PARTY.bonus;toast(fill(TXT.partyGreat,{n:PARTY.bonus}));award('host')}
   save();hud();
 }

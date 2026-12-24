@@ -15,6 +15,7 @@ function hud(){
   $('hint').hidden=S.done.length>0||away();
   $('day').hidden=S.phase!=='day'||!!S.deco;
   $('bike').hidden=!S.bike||indoors()||!!(S.ride||S.deco||S.talk||S.game||S.trip);
+  $('map').hidden=!S.intro||!!(S.talk||S.game||S.deco||S.trip||S.ride||(S.panel&&S.panel!=='map'));
   const wheels=S.riding?TXT.walkWord:TXT.bikeWord;if($('bike').textContent!==wheels)$('bike').textContent=wheels;
   $('decorate').hidden=S.where!=='home'||!!(S.deco||S.talk||S.game||S.trip);
   $('book').hidden=$('menu').hidden=!!(S.talk||S.game||S.deco);
@@ -42,6 +43,7 @@ function bind(){
     const pick=S.talk&&S.talk.i===S.talk.list.length-1&&S.talk.choices?.[k-1];
     if(pick)return choose(pick);
     if(k==='b')return toggleBike();
+    if(k==='m')return openMap();
     if(map[k]){key[map[k]]=1;e.preventDefault()}
     else if((k===' '||k==='arrowup'||k==='w')&&!S.talk&&!(btn&&k===' ')){e.preventDefault();if(!e.repeat)press()}
     else if(btn&&(k===' '||k==='enter'))return;
@@ -62,6 +64,7 @@ function bind(){
   $('act').addEventListener('click',()=>{interact();hud()});
   $('talk').addEventListener('click',advance);
   $('day').textContent=TXT.board;
+  $('map').textContent=TXT.mapWord;$('map').addEventListener('click',e=>{e.currentTarget.blur();openMap()});
   $('bike').addEventListener('click',e=>{e.currentTarget.blur();toggleBike()});
   $('day').addEventListener('click',e=>{e.currentTarget.blur();if(S.phase==='day'&&!S.talk&&!S.panel)showBoard()});
   for(const [id,show] of [['book',showBook],['menu',showMenu]]){

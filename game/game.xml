@@ -6,7 +6,7 @@
     splashHalf="32" splashWarn="90" splashBelow="12" gullNear="26" gullReach="4"
     cloudDrift="2.2" beatDelay="2.2" leaveSecs="3" leaveSpeed="45" foeSpeed="22" bumpReach="9" bumpHeight="18" bumpCool="4" stunSecs="1.5"
     diggerX="985" signX="1046" driveSecs="9" driveSpeed="30" clouds="0.05" far="0.15" mid="0.4" basePeds="1" confetti="160" burst="40" partySecs="40" camLead="0.42"
-    mapW="180" mapY="12" perchBelow="140" duskAlpha="0.22" tapReach="14" tapStop="3" rainDrops="90" snowFlakes="70" fogAlpha="0.45" catDelay="34" roomW="360" roomTop="72" roomFloor="168" furnBase="172" rugBase="190" wallLow="150" wallHigh="102" nudge="4" panEdge="24" panSpeed="90" tripSecs="3.2" cuppaWalk="1.2" biteMin="2" biteMax="5" biteSecs="1.3" shellCount="4" shellFrom="430" shellTo="600" growPad="7" dogLag="18" phoneY="154" snapSecs="0.35" gondolaSeat="208" gondolaHull="1" takeoffSecs="11" catFind="12" heartSecs="1.4" duskColour="#141238" ledgeTop="#eccb78" ledgeEdge="#96703a" ledgeShade="#1d1a2e"/>
+    mapW="180" mapY="12" perchBelow="140" duskAlpha="0.22" tapReach="14" tapStop="3" rainDrops="90" snowFlakes="70" fogAlpha="0.45" catDelay="34" roomW="360" roomTop="72" roomFloor="168" furnBase="172" rugBase="190" wallLow="150" wallHigh="102" nudge="4" panEdge="24" panSpeed="90" tripSecs="3.2" cuppaWalk="1.2" biteMin="2" biteMax="5" biteSecs="1.3" shellCount="4" shellFrom="430" shellTo="600" growPad="7" dogLag="18" mapTop="70" mapBottom="192" mapRows="3" phoneY="154" snapSecs="0.35" gondolaSeat="208" gondolaHull="1" takeoffSecs="11" catFind="12" heartSecs="1.4" duskColour="#141238" ledgeTop="#eccb78" ledgeEdge="#96703a" ledgeShade="#1d1a2e"/>
   <save key="drizzleton-high-street-2" old="drizzleton-high-street-1"/>
   <text title="Save the High Street" shops="Week 1 · {n} of {total} shops open" days="Monday,Tuesday,Wednesday,Thursday,Friday"
     dayLine="Week {week} · {day} · £{money}" talk="Talk" next="Next" which="What'll it be?"
@@ -17,7 +17,9 @@
     stampsHead="Stamps" forecast="Weather: {text}" market="Market day. Stalls are up and every till is busier." story="{name} gave you {what}."
     noJob="Find someone with a ! over them" planned="{n} left on your list" nothingPicked="Open Today to choose what to do"
     spilled="Spilled! Go back to {name} for another." splash="Splash!" dry="Splash! Good job you have wellies."
-    goIn="Go in" cabButton="Taxi" planeButton="Fly" trainButton="Train" buskWord="Busk" buskTitle="Busking: {name}" buskHelp="Tap Strum as each note reaches the gold lines." strum="Strum" buskDone="{hits} of {of} notes. £{n} in the hat." buskHad="The street's heard enough for one day."
+    goIn="Go in" cabButton="Taxi" planeButton="Fly" trainButton="Train" mapWord="Map" mapTitle="Drizzleton" todoHead="Waiting for you" goToHead="Walk to" todoNone="Nothing pressing. Have a wander." mapAway="Head back to the High Street first."
+    todoAsk="{name} wants a word about a parcel" todoFetch="Fetch {item} for {name} from {place}" todoDeliver="Deliver to {name}: {item}" todoPresent="A present under the tree" todoGuests="Your guests are waiting" todoHarvest="Something's ripe in Little Puddling" todoSell="Sell your cooking · £{n}" todoFly="Your flight to {place}" todoBusk="Busk for a few coins"
+    cookWord="Cook" kitchenTitle="Kitchen" larderEmpty="The larder's empty. Grow, catch or buy something." larderLine="In the larder: {list}" needs="Needs {list}" worth="Sells for £{n}" made="made {n}" cooked="{name}, fresh out!" pantryTitle="Nip In" youHave="{name}: you have {n}" stallWord="Stall" stallEmpty="Nothing to sell. Cook something at home first." stallSold="Sold out! £{n}." guestFed="Is that {dish}? Go on then. Lovely." buskWord="Busk" buskTitle="Busking: {name}" buskHelp="Tap Strum as each note reaches the gold lines." strum="Strum" buskDone="{hits} of {of} notes. £{n} in the hat." buskHad="The street's heard enough for one day."
     awardLine="Town of the Year: {n} of {of} stamps. Tap one to see how." awardNext="{n} more for the {name}: {reward}." awardDone="Gold! The street has everything." rosetteWon="{name}! {reward}." statueLine="It's you. The likeness is generous." inviteWord="Invite" partyTitle="Have friends round" partyHelp="Ask up to {n}. Put out things they like before they arrive." askRound="Ask round" coming="Coming" partyGo="Put the kettle on · £{n}" partyOn="They're here! Go and say hello." partyHad="One get-together a day is plenty." partyLater="Get the shops open first. Then ring round." guestThanks="{name} brought you £{n}." partyGreat="What a do! Everyone chips in £{n}."
     bikeWord="Bike" walkWord="Walk" bikeAsk="Bit of rust, good bell. Yours if you want it." bikeGot="It's yours. Ring ring!" openWord="Open" presentHad="Come back tomorrow for another present." presentMoney="A card with £{n} in it!" presentThing="{name}! Merry Christmas."
     parcelBuy="Buy {item} · £{n}" parcelGot="Got the {item}. Take it to {name}." parcelPaid="{name} pays you £{reward}." parcelRemind="Don't forget the {item}! Ask {seller}, in {place}." parcelsHead="Parcels" parcelRow="{item}, from {seller} in {place} · £{reward}" parcelNew="Go and see {name}" parcelFind="Go and get it" parcelBack="Take it to {name}" busButton="Bus" jetButton="Fly home" flyTo="{name} · £{n}" ticket="Ticket to {place}. Gate 4, far end." hasTicket="You've already got a ticket to {place}. Gate 4." noTicket="No ticket yet. Try check-in." boardWord="Board" photoWord="Photo" photoNew="Click! It'll be waiting at home." photoHad="You've already got that one." wishWord="Wish" homeButton="Go home" decorate="Decorate" decoHint="Drag things about" flip="Flip" putAway="Put away" shopWord="Shop" decoDone="Done"
@@ -26,7 +28,7 @@
     goAsk="Return trip to {place}: £{n}." goYes="Let's go" goNo="Not today" tripTo="Off to {place}" tripHome="Heading home"
     cosy="Cosiness {n} of {need}" cosyDone="Cosy home: +1 daylight each day." rested="You slept well: +1 daylight." placed="In your room: {n}" inStore="Place ({n})" homeSoon="It'll be waiting at home." furnitureTab="Furniture" wallsTab="Walls" floorsTab="Floors" using="In use" use="Use"
     wardrobeTitle="Wardrobe" skinHead="Skin" hairHead="Hair colour" styleHead="Hair" coatHead="Coat" legsHead="Trousers" hatHead="Hat" noHats="No hats yet. See the scrapbook." noHat="No hat"
-    seedAsk="What'll you plant?" seedRow="{name} · £{n}" never="Nothing, thanks" planted="Planted. Come back in {n} days." growing="Ready in {n} days." needDays="Growing. Sleep a few nights and come back." harvested="{name}! Sold for £{n}."
+    seedAsk="What'll you plant?" seedRow="{name} · £{n}" never="Nothing, thanks" planted="Planted. Come back in {n} days." growing="Ready in {n} days." needDays="Growing. Sleep a few nights and come back." harvested="{name}! Sold for £{n}, and kept some back."
     fed="The ducks approve." casting="Line's out. Wait for a bite..." bite="A bite!" missed="It got away." caught="{name}! £{n}." caughtBoot="An old boot. Lovely." noCasts="The fish have had enough for today." shellGot="A shell ({n})"
     buyTreat="{name} · £{n}" play="Have a go · £{n}" clawTitle="Claw machine" clawHelp="Press Drop when the claw is over a prize." drop="Drop" again="Another go · £{n}" clawWin="You won the {name}! It'll be waiting at home." clawMiss="So close."
     adopt="Adopt · £{n}" adopted="{name} is coming home with you!" adoptedAlready="Yours" dogNone="{name} still lives at the pet shop in Pouringham." nowPlaying="Now playing: {name}" recordOff="Record off." noRecords="No records yet. Try Groove in Pouringham." needPlayer="You'll want a record player to hear it." playWord="Play" recordsWord="Records" owned_="Bought"
@@ -256,6 +258,7 @@
     <f id="minitree" name="Little Christmas tree" cost="0" cosy="6" at="floor" glow="true" where="present"/>
     <f id="stocking" name="Stocking" cost="0" cosy="4" at="wall" where="present" act="say"><l>There's a satsuma in the toe. Always a satsuma.</l></f>
     <f id="snowman" name="Snowman" cost="0" cosy="5" at="floor" where="present" act="say"><l>He's holding up well, considering the heating.</l></f>
+    <f id="cooker" name="Cooker" cost="0" cosy="0" at="floor" where="kitchen" act="cook"/>
     <f id="plushgull" name="Claw gull" cost="0" cosy="3" at="small" where="claw"/>
     <f id="suitcase" name="Old suitcase" cost="30" cosy="3" at="floor" surf="14" where="dutyfree" act="say"><l>Still smells faintly of sun cream.</l></f>
     <f id="modelplane" name="Model plane" cost="25" cosy="3" at="small" where="dutyfree"/>
@@ -312,7 +315,7 @@
 
   <!-- Parcels: what the neighbours would love from somewhere else. The first few not yet delivered are open. -->
   <parcels>
-    <p id="eggs" who="jo" from="rupert" item="half a dozen eggs" cost="4" reward="35"><ask><l>I'd kill for some proper eggs. The ones from Little Puddling.</l></ask><thanks><l>Look at them! Still got feathers on.</l></thanks></p>
+    <p id="eggs" who="jo" from="rupert" item="fresh eggs" cost="4" reward="35"><ask><l>I'd kill for some proper eggs. The ones from Little Puddling.</l></ask><thanks><l>Look at them! Still got feathers on.</l></thanks></p>
     <p id="rock" who="nan" from="dev" item="Gullhaven rock" cost="3" reward="45"><ask><l>When I was a girl we had rock from Gullhaven. Would you?</l></ask><thanks><l>All my fillings are at risk. Lovely.</l></thanks></p>
     <p id="wax" who="kev" from="coco" item="hair wax" cost="8" reward="48"><ask><l>Stitch in Pouringham does a hair wax. I need it. My fringe needs it.</l></ask><thanks><l>Now that is hold. Look. It isn't moving.</l></thanks></p>
     <p id="scarf" who="bev" from="amelie" item="silk scarf" cost="14" reward="115"><ask><l>A scarf from Paris. From the woman at the café, she knows her scarves.</l></ask><thanks><l>Oh, get me. Très me.</l></thanks></p>
@@ -366,13 +369,34 @@
     <song name="Frère Jacques" bpm="104">C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4:2 E4 F4 G4:2</song>
   </busk>
 
+  <!-- Cooking. What you grow or catch also goes in the larder; the rest you buy from "from". -->
+  <larder>
+    <i id="carrot" name="carrots"/><i id="berry" name="strawberries"/><i id="pumpkin" name="pumpkin"/>
+    <i id="mackerel" name="mackerel"/><i id="crab" name="crab"/><i id="carp" name="golden carp"/>
+    <i id="flour" name="flour" cost="4" from="nipin"/><i id="eggs" name="eggs" cost="3" from="nipin"/>
+    <i id="butter" name="French butter" cost="6" from="amelie"/><i id="rice" name="rice" cost="8" from="gino,ken"/><i id="noodles" name="noodles" cost="4" from="yan"/>
+  </larder>
+  <!-- Where the stall and corner shop are, how much more Friday pays, and what can be made. -->
+  <kitchen stall="1490" shop="835" corner="nipin" market="2" cookerX="250">
+    <r id="soup" name="Carrot soup" needs="carrot" sell="14"/>
+    <r id="jam" name="Strawberry jam" needs="berry" sell="26"/>
+    <r id="pie" name="Pumpkin pie" needs="pumpkin,flour" sell="55"/>
+    <r id="fishpie" name="Fish pie" needs="mackerel,flour" sell="26"/>
+    <r id="crabcake" name="Crab cakes" needs="crab,eggs" sell="34"/>
+    <r id="sponge" name="Victoria sponge" needs="flour,eggs,berry" sell="58"/>
+    <r id="crepes" name="Crêpes" needs="flour,eggs,butter" sell="38"/>
+    <r id="ramen" name="Home ramen" needs="noodles,eggs,carrot" sell="42"/>
+    <r id="risotto" name="Pumpkin risotto" needs="rice,pumpkin" sell="80"/>
+    <r id="sushi" name="Golden sushi" needs="carp,rice" sell="110"/>
+  </kitchen>
+
   <crops>
     <c id="carrot" name="Carrots" seed="5" sell="16" days="1" colour="#e4872e"/>
     <c id="berry" name="Strawberries" seed="10" sell="32" days="2" colour="#d8313c"/>
     <c id="pumpkin" name="Pumpkins" seed="20" sell="65" days="3" colour="#f0a030"/>
   </crops>
   <catches>
-    <c name="Mackerel" value="8" weight="6"/><c name="Crab" value="12" weight="3"/><c name="Golden carp" value="35" weight="1"/><c name="Boot" value="0" weight="2"/>
+    <c id="mackerel" name="Mackerel" value="8" weight="6"/><c id="crab" name="Crab" value="12" weight="3"/><c id="carp" name="Golden carp" value="35" weight="1"/><c name="Boot" value="0" weight="2"/>
   </catches>
 
   <!-- Daily errands, two or more per shop. climb="true" hides things up high. -->
@@ -427,6 +451,7 @@
     <n id="bronze" who="bev" rosette="1"><l>We've only gone and won a bronze rosette! Town of the Year!</l><l>They've put flower tubs out. Don't let Terry put his chip papers in them.</l></n>
     <n id="silver" who="bev" rosette="2"><l>Silver! The council found a fountain down the back of a cupboard.</l></n>
     <n id="gold" who="bev" rosette="3"><l>Gold, love. Town of the Year. Go and look by the church.</l><l>We had a whip-round. It's a very good likeness, if you squint.</l></n>
+    <n id="kitchen" who="jo" phase="day"><l>I've had a cooker dropped round yours. Don't thank me, it was in the way.</l><l>Grow something, catch something, cook it, and flog it on a stall. Fridays pay double.</l></n>
   </news>
 
   <weektwo who="bev"><l>Six shutters up. Now comes the hard bit: keeping them that way.</l><l>Each morning, pick what you'll do. There's never daylight for everything.</l><l>Look after a shop or it goes quiet. Send neighbours somewhere and they'll keep going.</l><l>The vote's at the end of week four. Make them love this street.</l></weektwo>
@@ -543,6 +568,7 @@
   <stamp id="postie" hint="Fetch a parcel for a neighbour." name="Special delivery"/><stamp id="neighbourly" hint="Deliver every parcel." name="Best neighbour"/><stamp id="christmas" hint="Open a present under the tree in December." name="Merry Christmas"/>
   <stamp id="host" hint="Have friends round and make every one happy." name="Host with the most"/><stamp id="wheels" hint="Buy the bicycle outside Second Go." name="On your bike"/>
   <stamp id="busker" hint="Hit half the notes while busking." name="Street performer"/>
+  <stamp id="chef" hint="Cook something in your kitchen." name="Home cooking"/><stamp id="stall" hint="Sell your cooking from the stall." name="Stallholder"/>
   </stamps>
 
   <!-- Games at the other four shops. -->

@@ -1,6 +1,7 @@
 // Plays the game end to end in a real browser: week one, the managed weeks, every shop game,
 // the vote, the house and the trips to the village, sea, city and abroad,
-// parcels, Christmas, friends round, the bicycle, busking and Town of the Year, then checks saves, controls, reachable places and takes pictures.
+// parcels, Christmas, friends round, the bicycle, busking, Town of the Year,
+// the map and cooking, then checks saves, controls, reachable places and takes pictures.
 const {chromium}=require('playwright');
 const http=require('http'),fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..','game'),OUT=path.join(__dirname,'..','build');
@@ -246,23 +247,23 @@ const drag=async(from,to)=>{await hp.mouse.move(from.x,from.y);await hp.mouse.do
 const settleShot=()=>hp.waitForTimeout(250);
 house.doorOffered=await inPage(()=>{hud();return $('act').textContent===TXT.goIn&&$('decorate').hidden});
 await hp.click('#act');await settleShot();
-house.entered=await inPage(()=>S.where==='home'&&S.home.items.length===4&&!$('decorate').hidden);
+house.entered=await inPage(()=>S.where==='home'&&S.home.items.length===5&&!$('decorate').hidden);
 await hp.click('#decorate');await hp.click('#deco-shop');
 house.shopTabs=await inPage(()=>S.panel==='shop'&&!!$('wallsTab')&&!document.querySelector('[data-buy=rocker]'));
 await hp.click('[data-buy=sofa]');await settleShot();
-house.bought=await inPage(()=>S.money===2000-item('sofa').cost&&S.home.items.length===5&&S.deco.sel===4&&!S.panel);
-let it=await inPage(()=>({...S.home.items[4]}));
+house.bought=await inPage(()=>S.money===2000-item('sofa').cost&&S.home.items.length===6&&S.deco.sel===5&&!S.panel);
+let it=await inPage(()=>({...S.home.items[5]}));
 await drag(await glass(it.x,it.y-8),await glass(it.x+45,it.y-8));
-house.dragged=await inPage(x=>Math.abs(S.home.items[4].x-x-45)<6,it.x);
-await hp.click('#deco-left');house.nudged=await inPage(x=>S.home.items[4].x<x+45,it.x);
-await hp.click('#deco-flip');house.flipped=await inPage(()=>S.home.items[4].flip===true);
-await hp.click('#deco-away');house.putAway=await inPage(()=>S.home.items.length===4&&S.home.stash.sofa===1&&$('deco-away').disabled);
+house.dragged=await inPage(x=>Math.abs(S.home.items[5].x-x-45)<6,it.x);
+await hp.click('#deco-left');house.nudged=await inPage(x=>S.home.items[5].x<x+45,it.x);
+await hp.click('#deco-flip');house.flipped=await inPage(()=>S.home.items[5].flip===true);
+await hp.click('#deco-away');house.putAway=await inPage(()=>S.home.items.length===5&&S.home.stash.sofa===1&&$('deco-away').disabled);
 await hp.click('#deco-shop');const before=await inPage(()=>S.money);await hp.click('[data-buy=sofa]');
-house.placedAgainFree=await inPage(m=>S.money===m&&S.home.items.length===5&&!S.home.stash.sofa,before);
+house.placedAgainFree=await inPage(m=>S.money===m&&S.home.items.length===6&&!S.home.stash.sofa,before);
 // a plant dropped on a table sits on it
-await inPage(()=>{S.home.items.length=4;for(const [id,x] of [['table',150],['plant',230]])S.home.items.push({id,x,y:C.furnBase,flip:false});S.deco.sel=-1;S.deco.cam=60;wait(.1)});await settleShot();
-it=await inPage(()=>({...S.home.items[5]}));await drag(await glass(it.x,it.y-10),await glass(150,it.y-30));
-house.sitsOnTable=await inPage(()=>S.home.items[5].y===S.home.items[4].y-item('table').surf);
+await inPage(()=>{S.home.items.length=5;for(const [id,x] of [['table',150],['plant',230]])S.home.items.push({id,x,y:C.furnBase,flip:false});S.deco.sel=-1;S.deco.cam=60;wait(.1)});await settleShot();
+it=await inPage(()=>({...S.home.items[6]}));await drag(await glass(it.x,it.y-10),await glass(150,it.y-30));
+house.sitsOnTable=await inPage(()=>S.home.items[6].y===S.home.items[5].y-item('table').surf);
 const cam0=await inPage(()=>S.deco.cam);await drag(await glass(cam0+150,100),await glass(cam0+60,100));
 house.roomPans=await inPage(c=>S.deco.cam>c+20,cam0);
 await hp.click('#deco-shop');await hp.click('#wallsTab');await hp.click('[data-buy=rose]');await hp.click('#floorsTab');await hp.click('[data-buy=tiles]');
@@ -342,7 +343,7 @@ house.newThingsPlace=await inPage(()=>{enter('home');decorate();showCatalogue();
 // A save from before this update gets a furnished house and hears about it.
 await inPage(()=>{removeEventListener('pagehide',save);const d=JSON.parse(localStorage.getItem(store()));for(const k of ['where','townX','home','look','wardrobe','beds','beach','shells','casts','cuppa'])delete d[k];d.seen=d.seen.filter(s=>s!=='moved');d.phase='day';d.plan=[];localStorage.setItem(store(),JSON.stringify(d))});
 await reload(hp);
-trips.olderSaveMovesIn=await inPage(()=>{wait(.2);return S.where==='town'&&S.home.items.length===4&&S.talk?.who===actors.bev.name});
+trips.olderSaveMovesIn=await inPage(()=>{wait(.2);return S.where==='town'&&S.home.items.length===5&&S.talk?.who===actors.bev.name});
 
 // 11. The train to the city: every shop, the puppy, records and the claw machine.
 const cp=await open(touch),city=out.city={};
@@ -574,7 +575,49 @@ for(const [d,want] of [['12-31',true],['01-01',true],['01-02',false],['06-12',fa
   await bp.clock.setFixedTime(new Date((d.startsWith('01')?'2027-':'2026-')+d+'T20:00'));town.newYearFireworks=town.newYearFireworks&&await bq(w=>{draw();return between(SKY)===w},want);
 }
 
-// 17. Pictures.
+// 17. The map, and cooking.
+const mp=await open(touch),chart=out.map={},kit=out.kitchen={};
+const mq=(fn,a)=>mp.evaluate(fn,a);
+await mq(()=>{skip();S.seen.push(...beats.map(b=>b.id),...news.map(n=>n.id));weekOne();toWeekTwo();startDay();skip();settle();S.money=1000;$('toast').hidden=true;at(560);hud()});
+await mp.click('#map');chart.opens=await mq(()=>S.panel==='map'&&!!$('panel').querySelector('canvas.map'));
+chart.listsWhatsWaiting=await mq(()=>{const t=$('panel').textContent;return waiting().length===0&&openParcels().every(p=>t.includes(actors[p.who].name))&&t.includes(TXT.todoBusk)});
+await mp.locator('#panel [data-stop=nipin]').click();
+chart.walksThere=await mq(()=>{if(S.panel||!S.goto)return false;wait(20);return Math.abs(gap(P.x+9,KITCHEN.shop))<=C.tapStop+1});
+chart.thenOpensTheShop=await mq(()=>S.panel==='pantry');
+await mq(()=>closeOverlay());await mq(()=>hud());await mp.click('#map');
+// tapping the middle strip of the picture walks to that bit of street
+const box=await mp.locator('canvas.map').boundingBox();
+await mp.touchscreen.tap(box.x+box.width*.25,box.y+box.height*.5);
+chart.tapThePicture=await mq(()=>!S.panel&&!!S.goto&&Math.abs(S.goto.x-C.town*(1/3+1/12))<20);
+chart.fromHome=await mq(()=>{S.goto=null;enter('home');walkTo(KITCHEN.stall,null);return S.where==='town'&&!!S.goto});
+chart.notFromAbroad=await mq(()=>{S.goto=null;S.where='paris';walkTo(KITCHEN.stall,null);const ok=!S.goto&&$('toast').textContent===TXT.mapAway;goTown();return ok});
+await mp.keyboard.press('m');chart.keyOpens=await mq(()=>S.panel==='map');
+await mp.keyboard.press('Escape');chart.escapeCloses=await mq(()=>!S.panel);
+
+kit.recipesMakeSense=await mq(()=>KITCHEN.recipes.every(r=>r.needs.every(id=>ingredient(id))&&spr['dish_'+r.id])&&
+  KITCHEN.recipes.every(r=>r.sell>r.needs.reduce((n,id)=>n+(ingredient(id).cost||0),0))&&
+  KITCHEN.larder.every(i=>i.from.length?i.from.every(f=>f===KITCHEN.corner||personOf(f))&&i.cost>0:crops.some(c=>c.id===i.id)||catches.some(c=>c.id===i.id)));
+kit.cookerAtHome=await mq(()=>{enter('home');return S.home.items.some(i=>i.id==='cooker')});
+await mq(()=>{S.larder={};const c=S.home.items.find(i=>i.id==='cooker');$('toast').hidden=true;at(c.x);things().find(t=>t.id==='item'+S.home.items.indexOf(c)).act()});
+kit.emptyLarder=await mq(()=>S.panel==='kitchen'&&[...$('panel').querySelectorAll('[data-cook]')].every(b=>b.disabled));
+await mq(()=>{closeOverlay();S.beds[0]={crop:'pumpkin',day:S.day-9};goTown();travel('village','cab');wait(C.tripSecs+.2);tend(0)});
+kit.harvestGoesInLarder=await mq(()=>S.larder.pumpkin===1);
+await mq(()=>{goTown();at(KITCHEN.shop);things().find(t=>t.id==='nipin').act()});
+let pennies=await mq(()=>S.money);await mp.click('#panel [data-food=flour]');
+kit.boughtFlour=await mq(m=>S.larder.flour===1&&S.money===m-ingredient('flour').cost,pennies);
+await mq(()=>{closeOverlay();enter('home');overlay(showKitchen)});await mp.click('#panel [data-cook=pie]');
+kit.cookedPie=await mq(()=>S.dishes.pie===1&&S.larder.pumpkin===0&&S.larder.flour===0&&S.stamps.includes('chef')&&$('panel').querySelector('[data-cook=pie]').disabled);
+await reload(mp);kit.survivesReload=await mq(()=>S.dishes.pie===1&&S.larder.pumpkin===0);
+kit.fridayPaysDouble=await mq(()=>{skip();S.talk=null;showTalk();const d=S.day,plain=(S.day=1,stallWorth());while(!marketDay())S.day++;const fri=stallWorth();S.day=d;return fri===plain*KITCHEN.market});
+pennies=await mq(()=>{closePanel();goTown();at(KITCHEN.stall);$('toast').hidden=true;return [S.money,stallWorth()]});
+await mq(()=>things().find(t=>t.id==='stall').act());
+kit.sold=await mq(([m,w])=>w>0&&S.money===m+w&&dishCount()===0&&S.stamps.includes('stall'),pennies);
+await mq(()=>things().find(t=>t.id==='stall').act());kit.nothingLeft=await mq(()=>$('toast').textContent===TXT.stallEmpty);
+kit.farAwayFood=await mq(()=>{const p=personOf('amelie'),m=S.money;foodOffers(p)[0].pick();return S.larder.butter===1&&S.money===m-ingredient('butter').cost});
+kit.aPlateWinsAGuest=await mq(()=>{S.dishes={soup:1};S.home.items=S.home.items.filter(i=>!['sofa','armchair'].includes(i.id));S.partyDay=S.day;S.guests=[{who:'sunil',done:false,happy:false}];
+  enter('home');const m=S.money;chatGuest('sunil');const said=S.talk.list[0];skip();S.talk=null;showTalk();return guests()[0].happy&&!S.dishes.soup&&S.money===m+PARTY.thanks+PARTY.bonus&&said.includes('carrot soup')});
+
+// 18. Pictures.
 const phone={viewport:{width:390,height:780},hasTouch:true,isMobile:true,deviceScaleFactor:2};
 const wide={viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:2};
 const shot=async(name,o,fn)=>{const p=await open(o);await p.evaluate(fn);await p.waitForTimeout(600);await p.screenshot({path:path.join(OUT,name)})};

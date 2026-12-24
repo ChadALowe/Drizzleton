@@ -57,7 +57,7 @@ function draw(){
   tile(img.clouds,cam*C.clouds+T*C.cloudDrift);tile(img.far,cam*C.far);tile(img.mid,cam*C.mid);
   const tr=ATLAS.sprites.train,run=mod(T*95+330,900);
   for(let o=near01(1301,300);o<VW;o+=C.town){g.save();g.beginPath();g.rect(Math.round(o),0,111,109);g.clip();put('train',o-tr[2]+run,105);g.restore()}
-  tile(img.main,cam);shutters();ledges();snowCaps();upgradesDraw();marketDraw();festiveTown();awardsDraw();bikeStand();buskHat();townSigns();shopSigns();
+  tile(img.main,cam);shutters();ledges();snowCaps();upgradesDraw();marketDraw();festiveTown();awardsDraw();bikeStand();buskHat();kitchenDraw();townSigns();shopSigns();
   if(!S.won||!S.seen.includes('won')){put('digger'+Math.floor(T*1.2)%2,near01(C.diggerX-32,80),C.ground);put('board',near01(C.signX-25,60),C.ground)}
   else if(S.drive!==null&&S.drive<C.driveSecs)put('digger0',near01(C.diggerX-32-S.drive*C.driveSpeed,80),C.ground);
   const count=S.won||marketDay()?peds.length:Math.min(peds.length,C.basePeds+S.done.length+neighbours.filter(favourite).length);

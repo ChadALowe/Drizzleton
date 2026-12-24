@@ -387,6 +387,36 @@ def fountain(l):
 S['fountain']=item(34,30,fountain)
 def plinth(l): l.r(3,2,18,9,'#a9acb8'); l.r(1,0,22,3,'#c9cbd6'); l.r(0,11,24,3,'#8b8aa5'); l.r(7,5,10,3,'#d8a21f')
 S['plinth']=item(24,14,plinth)
+# ---- cooking
+def cooker(l):
+    l.r(0,6,22,18,'#c9cbd6'); l.r(0,6,22,2,'#e8e8ee'); l.r(0,4,22,2,K); l.r(3,12,16,9,K); l.r(4,13,14,7,'#f07a3c'); l.r(4,13,14,2,'#ffd24a')
+    for x in (3,8,13,18): l.px(x,9,K)
+    l.r(4,1,7,3,'#8b8aa5'); l.r(11,2,3,1,K)
+S['f_cooker']=item(22,24,cooker)
+def foodstall(l):
+    l.r(1,17,28,3,'#b79a78'); l.r(2,20,26,8,'#f4efe8'); [l.r(x,20,3,8,RD) for x in range(4,28,7)]
+    l.r(2,6,2,11,'#6e4a34'); l.r(26,6,2,11,'#6e4a34'); l.r(0,1,30,5,'#2b9f9a'); [l.r(x,1,4,7,'#f4efe8') for x in range(3,30,9)]
+S['foodstall']=item(30,28,foodstall)
+def basket(l): l.d.arc([2,0,10,10],180,360,fill=C('#8b6a48')); l.r(0,4,12,6,'#b79a78'); l.r(0,4,12,1,'#8b6a48'); [l.r(x,5,1,5,'#8b6a48') for x in (3,6,9)]; l.px(3,3,RD); l.px(8,3,'#5f8547')
+S['basket']=item(12,10,basket)
+def plate(food):
+    def d(l):
+        l.el(0,5,13,4,'#c9cbd6'); l.el(1,5,11,2,'#f4efe8'); food(l)
+    return d
+def bowl(c,*bits):
+    def d(l):
+        l.d.pieslice([1,-1,11,9],0,180,fill=C('#3a63b8')); l.r(2,3,9,2,c); [l.px(x,y,col) for x,y,col in bits]
+    return d
+DISH={'soup':bowl('#e4872e',(4,3,'#ffd24a'),(8,4,'#3f7e55')),'jam':lambda l:(l.r(3,2,7,7,'#c8313c'),l.r(2,0,9,3,'#f4efe8'),l.r(4,4,5,3,'#f4efe8'),l.px(6,5,'#c8313c')),
+ 'pie':plate(lambda l:(l.d.pieslice([2,1,10,9],180,360,fill=C('#e4872e')),l.r(2,5,9,1,'#c97a3c'))),
+ 'fishpie':plate(lambda l:(l.r(3,2,7,4,'#e8c088'),l.r(3,2,7,1,'#8d5a3e'),l.px(5,1,'#8b8aa5'),l.px(4,0,'#8b8aa5'))),
+ 'crabcake':plate(lambda l:(l.el(2,2,5,4,'#d98a44'),l.el(6,3,5,3,'#d98a44'),l.px(3,3,RD))),
+ 'sponge':plate(lambda l:(l.r(3,1,7,5,'#e8c088'),l.r(3,3,7,1,RD),l.r(3,1,7,1,'#f4efe8'),l.px(6,0,RD))),
+ 'crepes':plate(lambda l:(l.poly([(2,5),(11,5),(6,1)],'#eab054'),l.px(6,3,'#f4efe8'),l.px(8,4,'#8d5a3e'))),
+ 'ramen':bowl('#eab054',(3,3,'#f4efe8'),(4,3,'#ffd24a'),(7,4,'#3f7e55'),(9,3,RD)),
+ 'risotto':bowl('#f6e4b8',(4,3,'#e4872e'),(6,4,'#e4872e'),(8,3,'#e4872e')),
+ 'sushi':plate(lambda l:(l.r(2,3,4,3,'#f4efe8'),l.r(2,2,4,2,'#f07a3c'),l.r(7,3,4,3,'#f4efe8'),l.r(7,2,4,2,'#ffd24a')))}
+for k,f in DISH.items(): S['dish_'+k]=item(13,9,f)
 x=y=rh=0; M={}; sh=Image.new('RGBA',(512,800))
 for k,o in sorted(S.items(),key=lambda q:-q[1].h):
     if x+o.w>512: x=0;y+=rh+1;rh=0

@@ -8,6 +8,8 @@ const sizeOf=id=>{const [,,w,h]=ATLAS.sprites['f_'+id];return {w,h}};
 function settleIn(){
   if(!S.home)S.home={items:all('start > i').map(e=>{const {id,x}=attrs(e);return {id,x,y:baseOf(id),flip:false}}),
     stash:{},paper:papers[0].id,floor:floorings[0].id,papers:[papers[0].id],floors:[floorings[0].id]};
+  // The cooker turns up for everyone, older saves included.
+  if(!S.home.items.some(i=>i.id==='cooker')&&!S.home.stash.cooker)S.home.items.push({id:'cooker',x:KITCHEN.cookerX,y:C.furnBase,flip:false});
   for(const [part,opts] of Object.entries(clothes))if(!opts.some(o=>o.id===S.look[part]))S.look[part]=opts[0].id;
 }
 const baseOf=id=>({rug:C.rugBase,wall:C.wallLow-12,floor:C.furnBase,small:C.furnBase})[item(id).at];
@@ -42,6 +44,7 @@ const USES={
     if(!S.dog)return toast(fill(TXT.dogNone,{name:dog.name}));
     const d=dogPos();love(d.x,d.y);
   },
+  cook(){overlay(showKitchen)},
   records(){
     if(!S.records.length)return toast(TXT.noRecords);
     // Each press puts the next one on, then lifts the needle after the last.
@@ -50,7 +53,7 @@ const USES={
     toast(S.record?fill(TXT.nowPlaying,{name:records.find(r=>r.id===S.record).name}):TXT.recordOff);save();
   },
 };
-const LABELS={sleep:'sleep',wardrobe:'change',music:'listen',cuppa:'brew',cat:'pet',say:'use',piano:'playWord',dog:'pet',records:'recordsWord'};
+const LABELS={sleep:'sleep',wardrobe:'change',music:'listen',cuppa:'brew',cat:'pet',say:'use',piano:'playWord',dog:'pet',records:'recordsWord',cook:'cookWord'};
 function homeThings(){
   const out=[thing('exit',places.home.exit,TXT.leave,()=>goTown())];
   out.push(thing('phone',places.home.phone,TXT.inviteWord,phone),...guestThings());

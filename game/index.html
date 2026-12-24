@@ -79,6 +79,7 @@ body.deco nav{display:none}
 #panel .stock{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.stock .art{flex:none;width:92px;display:flex;justify-content:center}.stock .art+div{flex:1}
 .claw{display:block;width:100%;max-width:440px;margin:0 auto;image-rendering:pixelated;border:4px solid #8a4a78}#panel #drop,#panel #again,#panel #strum{display:block;width:100%;height:56px;margin:6px 0}
 .stock .dot{width:40px;height:40px;border:3px solid #1d1a2e}
+.map{display:block;width:100%;image-rendering:pixelated;border:3px solid #8a4a78;cursor:pointer}#panel .todo button{display:block;width:100%;margin:4px 0;text-align:left;font-size:14px}.stops{display:flex;flex-wrap:wrap;gap:6px}#panel .stops button{flex:1 1 130px}
 .swatches{display:flex;flex-wrap:wrap;gap:6px}
 #panel .swatch{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:68px;padding:4px 6px;background:#fbe8c0;color:#1d1a2e;border-color:#c9b48a}
 #panel .swatch.on{border-color:#2f8b5c;background:#e2f2d8}.swatch i{width:24px;height:18px;border:2px solid #1d1a2e}
@@ -89,7 +90,7 @@ body.deco nav{display:none}
 </style></head><body>
 <canvas id="game" role="img" aria-label="Pixel art British high street, scrolling sideways as your character walks, climbs and talks to shop owners"></canvas>
 <header><h1 id="title">Save the High Street</h1><p id="count"></p><p id="goal"></p><p id="hint"></p></header>
-<div id="tools"><button id="day" hidden></button><button id="bike" hidden></button><button id="decorate" hidden></button><button id="book"></button><button id="menu"></button></div>
+<div id="tools"><button id="day" hidden></button><button id="bike" hidden></button><button id="decorate" hidden></button><button id="map" hidden></button><button id="book"></button><button id="menu"></button></div>
 <div id="deco" hidden><button id="deco-left"></button><button id="deco-right"></button><button id="deco-flip"></button><button id="deco-away"></button><button id="deco-shop"></button><button id="deco-done"></button></div>
 <div id="talk" hidden role="dialog" aria-live="polite"><b id="who"></b><span id="line"></span><div id="choices"></div><small id="more"></small></div>
 <div id="panel" hidden role="dialog" aria-modal="true"></div>
@@ -114,6 +115,8 @@ body.deco nav{display:none}
 <script src="js/bike.js"></script>
 <script src="js/awards.js"></script>
 <script src="js/busk.js"></script>
+<script src="js/kitchen.js"></script>
+<script src="js/map.js"></script>
 <script src="js/places.js"></script>
 <script src="js/home.js"></script>
 <script src="js/main.js"></script>

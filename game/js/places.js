@@ -21,6 +21,7 @@ function things(){
       ...(festive()?[thing('tree',FEST.tree,presentWaiting()?TXT.openWord:TXT.look,openPresent)]:[]),
       ...(bikeForSale()?[thing('bike',BIKE.stand,TXT.bikeWord,buyBike)]:[]),
       ...(S.day>0?[thing('busk',BUSK.spot,TXT.buskWord,startBusk)]:[]),
+      ...(S.day>0?[thing('nipin',KITCHEN.shop,TXT.shopWord,()=>overlay(showPantry)),thing('stall',KITCHEN.stall,TXT.stallWord,sellDishes)]:[]),
       ...(rank()>=3?[thing('statue',AWARDS.statue,TXT.look,()=>toast(TXT.statueLine))]:[])];
   }
   if(S.where==='home')return homeThings();
@@ -122,7 +123,7 @@ function visit(q){
   const offer=q.shop?{label:TXT.shopWord,pick:()=>{S.stall=q;overlay(showStall)}}
     :q.treat?{label:fill(TXT.buyTreat,{name:q.offer,n:q.treat}),pick:()=>treat(q)}
     :q.arcade?{label:fill(TXT.play,{n:M.clawCost}),pick:playClaw}:null;
-  const offers=[...parcelOffers(q),...(offer?[offer]:[])];
+  const offers=[...parcelOffers(q),...(offer?[offer]:[]),...foodOffers(q)];
   say(q.id,[chat],null,offers.length?[...offers,no]:null);
 }
 function treat(q){
@@ -182,7 +183,7 @@ function tend(i){
     if(S.money<c.seed)return toast(fill(TXT.needMoney,{n:c.seed}));
     S.money-=c.seed;S.beds[i]={crop:c.id,day:S.day};beep('pick');toast(fill(TXT.planted,{n:c.days}));save()}})),{label:TXT.never,pick:()=>{}}]);
   if(daysLeft(bed)>0)return toast(fill(TXT.growing,{n:daysLeft(bed)}));
-  const c=crops.find(c=>c.id===bed.crop);S.money+=c.sell;S.beds[i]=null;beep('open');burst(C.burst,P.x+9,150);
+  const c=crops.find(c=>c.id===bed.crop);S.money+=c.sell;stock(c.id);S.beds[i]=null;beep('open');burst(C.burst,P.x+9,150);
   toast(fill(TXT.harvested,{name:c.name,n:c.sell}));award('harvest');save();
 }
 function feed(){
@@ -200,7 +201,7 @@ function fish(){
   if(f.state!=='bite')return;
   let n=Math.random()*catches.reduce((a,c)=>a+c.weight,0);
   const c=catches.find(c=>(n-=c.weight)<=0);
-  S.fish=null;S.money+=c.value;beep(c.value?'open':'fail');
+  S.fish=null;S.money+=c.value;if(c.value)stock(c.id);beep(c.value?'open':'fail');
   toast(c.value?fill(TXT.caught,{name:c.name,n:c.value}):TXT.caughtBoot);
   if(c.value){burst(C.burst,P.x+30,180);award('fish')}
   save();
