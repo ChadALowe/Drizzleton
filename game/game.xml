@@ -17,7 +17,8 @@
     stampsHead="Stamps" forecast="Weather: {text}" market="Market day. Stalls are up and every till is busier." story="{name} gave you {what}."
     noJob="Find someone with a ! over them" planned="{n} left on your list" nothingPicked="Open Today to choose what to do"
     spilled="Spilled! Go back to {name} for another." splash="Splash!" dry="Splash! Good job you have wellies."
-    goIn="Go in" cabButton="Taxi" planeButton="Fly" trainButton="Train" inviteWord="Invite" partyTitle="Have friends round" partyHelp="Ask up to {n}. Put out things they like before they arrive." askRound="Ask round" coming="Coming" partyGo="Put the kettle on · £{n}" partyOn="They're here! Go and say hello." partyHad="One get-together a day is plenty." partyLater="Get the shops open first. Then ring round." guestThanks="{name} brought you £{n}." partyGreat="What a do! Everyone chips in £{n}."
+    goIn="Go in" cabButton="Taxi" planeButton="Fly" trainButton="Train" buskWord="Busk" buskTitle="Busking: {name}" buskHelp="Tap Strum as each note reaches the gold lines." strum="Strum" buskDone="{hits} of {of} notes. £{n} in the hat." buskHad="The street's heard enough for one day."
+    awardLine="Town of the Year: {n} of {of} stamps. Tap one to see how." awardNext="{n} more for the {name}: {reward}." awardDone="Gold! The street has everything." rosetteWon="{name}! {reward}." statueLine="It's you. The likeness is generous." inviteWord="Invite" partyTitle="Have friends round" partyHelp="Ask up to {n}. Put out things they like before they arrive." askRound="Ask round" coming="Coming" partyGo="Put the kettle on · £{n}" partyOn="They're here! Go and say hello." partyHad="One get-together a day is plenty." partyLater="Get the shops open first. Then ring round." guestThanks="{name} brought you £{n}." partyGreat="What a do! Everyone chips in £{n}."
     bikeWord="Bike" walkWord="Walk" bikeAsk="Bit of rust, good bell. Yours if you want it." bikeGot="It's yours. Ring ring!" openWord="Open" presentHad="Come back tomorrow for another present." presentMoney="A card with £{n} in it!" presentThing="{name}! Merry Christmas."
     parcelBuy="Buy {item} · £{n}" parcelGot="Got the {item}. Take it to {name}." parcelPaid="{name} pays you £{reward}." parcelRemind="Don't forget the {item}! Ask {seller}, in {place}." parcelsHead="Parcels" parcelRow="{item}, from {seller} in {place} · £{reward}" parcelNew="Go and see {name}" parcelFind="Go and get it" parcelBack="Take it to {name}" busButton="Bus" jetButton="Fly home" flyTo="{name} · £{n}" ticket="Ticket to {place}. Gate 4, far end." hasTicket="You've already got a ticket to {place}. Gate 4." noTicket="No ticket yet. Try check-in." boardWord="Board" photoWord="Photo" photoNew="Click! It'll be waiting at home." photoHad="You've already got that one." wishWord="Wish" homeButton="Go home" decorate="Decorate" decoHint="Drag things about" flip="Flip" putAway="Put away" shopWord="Shop" decoDone="Done"
     homeName="Home" gratis="Free" leave="Go out" sleep="Sleep" change="Change" listen="Radio" brew="Cuppa" pet="Pet" look="Look" cast="Cast" reel="Reel in!" plant="Plant" harvest="Pick" check="Look" feed="Feed" sell="Sell shells · £{n}" noShells="No shells yet. Try the sand."
@@ -350,6 +351,21 @@
 
   <bike cost="60" speed="1.7" spin="7" stand="478" seller="dot"/>
 
+  <!-- Town of the Year: levels by number of stamps, and where each reward goes on the street. -->
+  <awards tubs="150,470,705,1115,1375" fountain="800" statue="540" gilt="#c9a24a">
+    <a id="bronze" name="Bronze rosette" stamps="8" reward="Flower tubs on the street"/>
+    <a id="silver" name="Silver rosette" stamps="15" reward="A fountain"/>
+    <a id="gold" name="Gold rosette" stamps="22" reward="A statue of you, and fireworks"/>
+  </awards>
+  <!-- Fireworks: now and then with a gold rosette, and often between these dates. -->
+  <fireworks from="12-31" to="01-01" every="1.6" goldEvery="11" lasts="1.3" spread="30" colours="#ff5a5a,#ffd24a,#6af0e0,#9af07a,#ff9ad0"/>
+  <!-- Busking: note:beats (one beat if not given). Timings in seconds, speed in pixels a second. -->
+  <busk spot="108" pay="2" bonus="10" need="0.5" speed="62" window="0.19" lead="2.2" gain="0.09">
+    <song name="Ode to Joy" bpm="96">E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:.5 D4:2</song>
+    <song name="Twinkle Twinkle" bpm="100">C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2</song>
+    <song name="Frère Jacques" bpm="104">C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4:2 E4 F4 G4:2</song>
+  </busk>
+
   <crops>
     <c id="carrot" name="Carrots" seed="5" sell="16" days="1" colour="#e4872e"/>
     <c id="berry" name="Strawberries" seed="10" sell="32" days="2" colour="#d8313c"/>
@@ -407,6 +423,10 @@
     <n id="festive" who="bev" season="true"><l>It's Christmas on the High Street! Look at them lights.</l><l>There's a tree up by Nip In, with a present under it. One a day, mind. No shaking.</l></n>
     <n id="party" who="priya" phase="day"><l>That phone on your wall works, you know. Ring round some time.</l><l>I'll bring an appetite. We've all got opinions on soft furnishings.</l></n>
     <n id="bike" who="dot" phase="day"><l>Had a bicycle donated. It's outside the shop, if your legs are tired.</l></n>
+    <n id="busk" who="omar" phase="day"><l>Stick a hat down by the end of the street and give us a tune. People pay, you know. Some of them.</l></n>
+    <n id="bronze" who="bev" rosette="1"><l>We've only gone and won a bronze rosette! Town of the Year!</l><l>They've put flower tubs out. Don't let Terry put his chip papers in them.</l></n>
+    <n id="silver" who="bev" rosette="2"><l>Silver! The council found a fountain down the back of a cupboard.</l></n>
+    <n id="gold" who="bev" rosette="3"><l>Gold, love. Town of the Year. Go and look by the church.</l><l>We had a whip-round. It's a very good likeness, if you squint.</l></n>
   </news>
 
   <weektwo who="bev"><l>Six shutters up. Now comes the hard bit: keeping them that way.</l><l>Each morning, pick what you'll do. There's never daylight for everything.</l><l>Look after a shop or it goes quiet. Send neighbours somewhere and they'll keep going.</l><l>The vote's at the end of week four. Make them love this street.</l></weektwo>
@@ -514,14 +534,15 @@
   </hats>
 
   <stamps>
-    <stamp id="open" name="Six shutters up"/><stamp id="regular" name="First regular"/><stamp id="perfect" name="Perfect shift"/>
-    <stamp id="cat" name="Cat's friend"/><stamp id="story" name="Good listener"/><stamp id="allstories" name="Heart of the street"/>
-    <stamp id="upgrades" name="Street of dreams"/><stamp id="vote" name="Saved the High Street"/>
-    <stamp id="outfit" name="New look"/><stamp id="home" name="Cosy home"/><stamp id="village" name="Little Puddling"/><stamp id="seaside" name="Gullhaven"/><stamp id="harvest" name="Green fingers"/><stamp id="fish" name="Catch of the day"/>
-  <stamp id="city" name="Pouringham"/><stamp id="dog" name="Best friend"/><stamp id="claw" name="Claw champion"/>
-  <stamp id="airport" name="Jet set"/><stamp id="paris" name="Paris"/><stamp id="venice" name="Venice"/><stamp id="kyoto" name="Kyoto"/><stamp id="globetrotter" name="Globetrotter"/>
-  <stamp id="postie" name="Special delivery"/><stamp id="neighbourly" name="Best neighbour"/><stamp id="christmas" name="Merry Christmas"/>
-  <stamp id="host" name="Host with the most"/><stamp id="wheels" name="On your bike"/>
+    <stamp id="open" hint="Get all six shops open in week one." name="Six shutters up"/><stamp id="regular" hint="Keep a shop stocked until a neighbour picks it." name="First regular"/><stamp id="perfect" hint="Finish a shop game without a single mistake." name="Perfect shift"/>
+    <stamp id="cat" hint="Keep finding the stray cat on the rooftops." name="Cat's friend"/><stamp id="story" hint="Have a chat with a neighbour when they want a word." name="Good listener"/><stamp id="allstories" hint="Hear every neighbour's story to the end." name="Heart of the street"/>
+    <stamp id="upgrades" hint="Buy every upgrade for the street." name="Street of dreams"/><stamp id="vote" hint="Win the council vote." name="Saved the High Street"/>
+    <stamp id="outfit" hint="Change something in your wardrobe." name="New look"/><stamp id="home" hint="Make your house cosy." name="Cosy home"/><stamp id="village" hint="Take the taxi from past the church." name="Little Puddling"/><stamp id="seaside" hint="Follow the plane sign to Gullhaven." name="Gullhaven"/><stamp id="harvest" hint="Grow something in Little Puddling." name="Green fingers"/><stamp id="fish" hint="Cast a line off Gullhaven pier." name="Catch of the day"/>
+  <stamp id="city" hint="Catch the train from under the arches." name="Pouringham"/><stamp id="dog" hint="Visit Paws in Pouringham." name="Best friend"/><stamp id="claw" hint="Win something from the arcade claw." name="Claw champion"/>
+  <stamp id="airport" hint="Take the number 42 to the airport." name="Jet set"/><stamp id="paris" hint="Fly to Paris." name="Paris"/><stamp id="venice" hint="Fly to Venice." name="Venice"/><stamp id="kyoto" hint="Fly to Kyoto." name="Kyoto"/><stamp id="globetrotter" hint="Take a photo in all three countries." name="Globetrotter"/>
+  <stamp id="postie" hint="Fetch a parcel for a neighbour." name="Special delivery"/><stamp id="neighbourly" hint="Deliver every parcel." name="Best neighbour"/><stamp id="christmas" hint="Open a present under the tree in December." name="Merry Christmas"/>
+  <stamp id="host" hint="Have friends round and make every one happy." name="Host with the most"/><stamp id="wheels" hint="Buy the bicycle outside Second Go." name="On your bike"/>
+  <stamp id="busker" hint="Hit half the notes while busking." name="Street performer"/>
   </stamps>
 
   <!-- Games at the other four shops. -->
@@ -631,6 +652,7 @@
       <voice wave="triangle" gain="0.06" from="0">C3 - G3 - C3 - G3 - C3 - G3 - C3 - G3 - C3 - G3 - C3 - G3 - C3 - G3 - C3 - E3 - F2 - C3 - F2 - C3 - C3 - G3 - C3 - G3 - D3 - A3 - D3 - A3 - G2 - D3 - G2 - B2 -</voice>
       <voice wave="drum" gain="0.022" from="0">h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h</voice>
     </track>
+  <track id="hush" bpm="60"><voice wave="triangle" gain="0" from="0">.</voice></track>
   </music>
 
   <sounds bite="880,1175" jumpUp="330,520" pick="660,990" talk="420" open="523,659,784,1047" fail="300,200" purr="180,220,180,220,180" splash="180,140" step="0.08" gain="0.04"/>

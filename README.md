@@ -26,6 +26,8 @@ Week one: get six shutters up. After that, each day has three parts.
 - **Pouringham**, by train from under the railway arches: six shops (Hartleys department store, Stitch clothes, Groove records, the Paws pet shop, a noodle bar and an arcade claw machine). Adopt Waffle the puppy and play your records at home.
 - **Holidays abroad**: the number 42 bus goes to Drizzleton Airport. Buy a ticket at check-in, board at Gate 4 and fly to Paris (carousel), Venice (gondola) or Kyoto (shrine wishes). Take a photo in each and hang it at home.
 - **Parcels**: neighbours ask you to fetch things from the village, seaside, city and abroad, and pay you for it. A parcel appears over their head, and the scrapbook lists who wants what.
+- **Busking**: put a hat down at the end of the street and tap along to a tune for coins.
+- **Town of the Year**: stamps win rosettes, and the street gets flower tubs, then a fountain, then a statue of you and fireworks.
 - **Friends round**: ring from the phone at home and invite up to three neighbours. Each is won over by different things, and bring a little something if they spot one.
 - **A bicycle** from outside Second Go (B or the Bike button to hop on and off).
 - **Christmas** (1 December to 5 January): lights, snow, carol singers and a tree by Nip In with one present a day.

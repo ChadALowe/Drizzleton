@@ -10,9 +10,16 @@ function beep(name){
     o.connect(v).connect(audio.destination);o.start(t);o.stop(t+step);
   });
 }
+// One plucked note, for tunes the player plays.
+function pluck(f,gain){
+  if(!S.sound||!audio)return;
+  const o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime;
+  o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(gain,t);v.gain.exponentialRampToValueAtTime(.001,t+.5);
+  o.connect(v).connect(audio.destination);o.start(t);o.stop(t+.5);
+}
 const wake=()=>{try{audio=audio||new AudioContext();audio.resume()}catch(e){}};
 const pitch=n=>{const m=/^([A-G])(#?)(\d)$/.exec(n);return 440*2**((12*(+m[3]+1)+'C D EF G A B'.indexOf(m[1])+(m[2]?1:0)-69)/12)};
-const trackNow=()=>S.game?'hurry':S.dev?'crane':S.party>0?'festival':S.where==='home'&&S.record?S.record:S.where==='home'&&guests().length?'festival':tracks[S.where]?S.where:S.where==='town'&&festive()?'carols':'street';
+const trackNow=()=>busking()?'hush':S.game?'hurry':S.dev?'crane':S.party>0?'festival':S.where==='home'&&S.record?S.record:S.where==='home'&&guests().length?'festival':tracks[S.where]?S.where:S.where==='town'&&festive()?'carols':'street';
 function note(v,n,t,len){
   const vol=audio.createGain(),end=t+len;vol.connect(audio.destination);
   if(v.wave==='drum'){

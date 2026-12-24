@@ -7,8 +7,9 @@ function splash(x){
   for(let i=0;i<26;i++)parts.push({x:x+(Math.random()-.5)*30,y:196,vx:(Math.random()-.5)*60,vy:-60-Math.random()*90,life:.8,c:i%3?'#b9d4ea':'#eef6ff',g:300});
 }
 // Taps that carry on after a conversation closes are ignored, so they can't spill anything.
-const press=()=>{if(S.panel||S.deco||S.trip)return;if(S.guard>0){S.guard=C.talkGuard;return}P.buffer=C.jumpBuffer};
-const release=()=>{const q=S.job,full=C.jump*(q&&q.j.jumpMul&&!remaining()?q.j.jumpMul:1);if(!P.ground&&P.vy<full*C.jumpCut)P.vy=full*C.jumpCut};
+const press=()=>{if(S.panel||S.deco||S.trip)return;if(S.guard>0){S.guard=C.talkGuard;return}P.buffer=C.jumpBuffer;P.letGo=false};
+// A tap can be over before the next frame has even started the jump, so remember that it was let go.
+const release=()=>{if(P.buffer>0)P.letGo=true;const q=S.job,full=C.jump*(q&&q.j.jumpMul&&!remaining()?q.j.jumpMul:1);if(!P.ground&&P.vy<full*C.jumpCut)P.vy=full*C.jumpCut};
 function move(dt){
   const q=S.job,heavy=q&&q.j.speed&&!remaining();
   const keys=(key.right?1:0)-(key.left?1:0);if(keys)S.goto=null;
@@ -17,7 +18,7 @@ function move(dt){
   P.coyote=P.ground?C.coyote:P.coyote-dt;P.buffer-=dt;P.drop-=dt;
   if(S.talk||S.panel||S.stun>0)P.buffer=0;
   if(P.buffer>0&&P.coyote>0){
-    P.vy=C.jump*(heavy?q.j.jumpMul:1);P.ground=false;P.coyote=P.buffer=0;beep('jumpUp');
+    P.vy=C.jump*(heavy?q.j.jumpMul:1)*(P.letGo?C.jumpCut:1);P.letGo=false;P.ground=false;P.coyote=P.buffer=0;beep('jumpUp');
     if(q&&q.j.fragile&&!perk('flask'))failJob(TXT.spilled);
   }
   if(away())P.x=Math.max(-1,Math.min(roomWidth()-17,P.x));
@@ -36,7 +37,7 @@ function move(dt){
 function step(dt){
   T+=dt;
   S.guard-=dt;S.stun-=dt;S.party-=dt;
-  stepGame(dt);
+  stepGame(dt);stepBusk(dt);
   if(S.trip){if((S.trip.t+=dt)>C.tripSecs)S.trip=null;return stepFx(dt)}
   if(away()){stepAway(dt);return stepFx(dt)}
   if(S.drive!==null&&!S.talk)S.drive+=dt;
@@ -55,7 +56,8 @@ function step(dt){
   // Older saves hear about the house and the trips out.
   // One piece of news a day, and anything seasonal jumps the queue.
   const fresh_=S.intro&&free&&!S.talk&&!S.dev&&S.newsDay!==S.day&&(S.phase==='day'||S.phase==='story')&&
-    news.filter(n=>!S.seen.includes(n.id)&&(!n.phase||n.phase===S.phase)&&(!n.season||festive())).sort((a,b)=>!!b.season-!!a.season)[0];
+    news.filter(n=>!S.seen.includes(n.id)&&(!n.phase||n.phase===S.phase)&&(!n.season||festive())&&(!n.rosette||rank()>=n.rosette))
+      .sort((a,b)=>!!(b.season||b.rosette)-!!(a.season||a.rosette))[0];
   if(fresh_){S.newsDay=S.day;S.seen.push(fresh_.id);say(fresh_.who,fresh_.l);save()}
   move(dt);
   cam=P.x-VW*C.camLead;

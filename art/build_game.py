@@ -374,6 +374,19 @@ def bike(f):
         l.r(7,3,5,2,K); l.r(14,2,5,1,K); l.px(19,3,'#ffd24a')
     return d
 S['bike0']=item(24,15,bike(0)); S['bike1']=item(24,15,bike(1))
+# ---- busking and the Town of the Year
+def buskhat(l): l.r(3,0,8,5,'#4b3440'); l.r(1,5,12,2,'#4b3440'); l.r(3,3,8,1,RD); l.px(5,0,'#ffd24a'); l.px(8,1,'#ffd24a')
+S['buskhat']=item(14,7,buskhat)
+def tub(l):
+    l.poly([(1,6),(15,6),(13,12),(3,12)],'#8d5a3e'); l.r(1,6,14,1,'#b79a78')
+    for i,c in enumerate((RD,'#ffd24a','#ff9ad0','#f4efe8',RD)): l.r(3+i*2,3+i%2,1,3,'#3f7e55'); l.r(2+i*2,1+i%2*2,3,3,c)
+S['tub']=item(16,12,tub)
+def fountain(l):
+    l.r(2,24,30,6,'#a9acb8'); l.r(0,22,34,3,'#c9cbd6'); l.r(3,25,28,2,'#8b8aa5'); l.r(3,23,28,1,'#6aa8b0')
+    l.r(15,8,4,14,'#a9acb8'); l.r(9,12,16,3,'#c9cbd6'); l.r(10,12,14,1,'#6aa8b0'); l.r(16,4,2,4,'#c9cbd6')
+S['fountain']=item(34,30,fountain)
+def plinth(l): l.r(3,2,18,9,'#a9acb8'); l.r(1,0,22,3,'#c9cbd6'); l.r(0,11,24,3,'#8b8aa5'); l.r(7,5,10,3,'#d8a21f')
+S['plinth']=item(24,14,plinth)
 x=y=rh=0; M={}; sh=Image.new('RGBA',(512,800))
 for k,o in sorted(S.items(),key=lambda q:-q[1].h):
     if x+o.w>512: x=0;y+=rh+1;rh=0

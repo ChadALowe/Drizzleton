@@ -1,6 +1,8 @@
 // Christmas on the High Street, between the dates in game.xml: lights, a tree, carols and presents.
 const today=()=>{const d=new Date();return [d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};
-const festive=()=>{const {from,to}=FEST,d=today();return from<=to?d>=from&&d<=to:d>=from||d<=to};
+// Whether today falls in a from/to range from game.xml, which may run over the new year.
+const between=({from,to})=>{const d=today();return from<=to?d>=from&&d<=to:d>=from||d<=to};
+const festive=()=>between(FEST);
 const presentWaiting=()=>S.present!==new Date().toDateString();
 function openPresent(){
   if(!presentWaiting())return toast(TXT.presentHad);

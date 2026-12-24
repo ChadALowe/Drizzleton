@@ -7,7 +7,8 @@ function pickWeather(){
 const marketDay=()=>S.day>0&&weekDay()===M.marketDay;
 function award(id){
   if(S.stamps.includes(id))return;
-  S.stamps.push(id);toast('★ '+stamps.find(s=>s.id===id).name);beep('open');save();
+  const had=rank();S.stamps.push(id);
+  toast(rank()>had?fill(TXT.rosetteWon,AWARDS.list[had]):'★ '+stamps.find(s=>s.id===id).name);beep('open');save();
 }
 
 /* ---------- Biscuit ---------- */

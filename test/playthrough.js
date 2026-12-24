@@ -1,6 +1,6 @@
 // Plays the game end to end in a real browser: week one, the managed weeks, every shop game,
 // the vote, the house and the trips to the village, sea, city and abroad,
-// parcels, Christmas, friends round and the bicycle, then checks saves, controls, reachable places and takes pictures.
+// parcels, Christmas, friends round, the bicycle, busking and Town of the Year, then checks saves, controls, reachable places and takes pictures.
 const {chromium}=require('playwright');
 const http=require('http'),fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..','game'),OUT=path.join(__dirname,'..','build');
@@ -216,6 +216,10 @@ out.flatleyStopsWalkersOnly=await k.evaluate(()=>{S.seen.push(...beats.map(b=>b.
 await k.evaluate(()=>{S.job=null;weekOne();toWeekTwo();startDay()});
 await k.locator('#day').click();out.todayButton=await k.evaluate(()=>S.panel==='board');
 await k.keyboard.press('Escape');out.escapeCloses=await k.evaluate(()=>!S.panel);
+
+// Pressed and released before a single frame has run, it's still only a hop.
+out.instantTapIsAHop=await k.evaluate(()=>{closePanel();const top=tap=>{P.y=C.ground;P.vy=0;P.ground=true;S.guard=0;press();if(tap)release();let t=P.y;for(let i=0;i<90;i++){move(1/60);t=Math.min(t,P.y)}return C.ground-t};
+  const hop=top(true),full=top(false);return hop>0&&full>hop+8});
 
 // 8. Every place something can be left is reachable.
 const r=await open();
@@ -533,7 +537,44 @@ out.oneNewsADay=await np.evaluate(()=>{skip();S.seen.push(...beats.map(b=>b.id))
   const got=()=>news.filter(n=>S.seen.includes(n.id)).length,clear=()=>{skip();S.talk=null;showTalk()};
   wait(1);clear();wait(3);clear();const first=got();S.day++;wait(1);clear();return first===1&&got()===2});
 
-// 16. Pictures.
+// 16. Busking, and Town of the Year.
+const bp=await open(touch),busk=out.busking={},town=out.townOfTheYear={};
+const bq=(fn,a)=>bp.evaluate(fn,a);
+busk.notInWeekOne=await bq(()=>{skip();return !things().some(t=>t.id==='busk')});
+await bq(()=>{S.seen.push(...beats.map(b=>b.id),...news.map(n=>n.id));weekOne();toWeekTwo();startDay();skip();settle();S.stamps=[];$('toast').hidden=true;at(BUSK.spot);hud()});
+busk.songsAreSound=await bq(()=>BUSK.songs.every(s=>s.notes.every(([n,b])=>Number.isFinite(pitch(n))&&b*60/s.bpm>BUSK.window)));
+busk.offered=await bq(()=>$('act').textContent===TXT.buskWord);
+await bp.click('#act');busk.starts=await bq(()=>S.panel==='busk'&&!!$('strum')&&trackNow()==='hush');
+// play every note on time
+let takings0=await bq(()=>S.money);
+busk.perfectSong=await bq(m=>{const b=S.busk;for(const n of b.notes){while(b.t<n.t)step(1/60);strum()}wait(2);
+  return b.done&&b.hits===b.notes.length&&S.money===m+b.hits*BUSK.pay+BUSK.bonus&&S.stamps.includes('busker')},takings0);
+busk.showsTakings=await bq(()=>$('panel').textContent.includes(String(S.busk.pay))&&!$('strum'));
+await bq(()=>closeOverlay());
+busk.oneADay=await bq(()=>{startBusk();return !S.panel&&$('toast').textContent===TXT.buskHad});
+takings0=await bq(()=>{S.day++;return S.money});
+busk.silenceEarnsNothing=await bq(m=>{startBusk();wait(S.busk.notes.at(-1).t+2);return S.busk.done&&S.busk.pay===0&&S.money===m},takings0);
+await bq(()=>{closeOverlay();S.day++;startBusk();BUSK.window=60});
+await bp.locator('#strum').tap();busk.tapStrums=await bq(()=>S.busk.hits===1);
+await bp.keyboard.press('Space');busk.spaceStrums=await bq(()=>S.busk.hits===2);
+takings0=await bq(()=>S.money);await bq(()=>closeOverlay());
+busk.walkingAwayPaysNothing=await bq(m=>{wait(30);return !S.panel&&!S.busk&&S.money===m&&trackNow()!=='hush'},takings0);
+
+town.everyStampHasAHint=await bq(()=>stamps.every(s=>s.hint)&&new Set(stamps.map(s=>s.id)).size===stamps.length);
+town.goldWithoutChristmas=await bq(()=>AWARDS.list.every((a,i,l)=>!i||a.stamps>l[i-1].stamps)&&AWARDS.list.at(-1).stamps<=stamps.length-1);
+town.startsPlain=await bq(()=>{S.stamps=[];return rank()===0&&!things().some(t=>t.id==='statue')});
+town.bronzeAnnounced=await bq(()=>{S.stamps=stamps.slice(0,AWARDS.list[0].stamps-1).map(s=>s.id);award(stamps[AWARDS.list[0].stamps-1].id);
+  return rank()===1&&$('toast').textContent.includes(AWARDS.list[0].name)});
+town.bevHasNews=await bq(()=>{S.seen=S.seen.filter(i=>i!=='bronze');S.newsDay=-1;closePanel();S.phase='day';S.plan.forEach(t=>t.done=false);wait(1);const ok=S.talk?.who===actors.bev.name&&S.seen.includes('bronze');skip();S.talk=null;showTalk();return ok});
+town.scrapbookExplains=await bq(()=>{showBook();$('panel').querySelector('[data-stamp=busker]').click();const ok=$('toast').textContent===stamps.find(s=>s.id==='busker').hint;closeOverlay();return ok});
+town.statueAtGold=await bq(()=>{S.stamps=stamps.slice(0,AWARDS.list[2].stamps).map(s=>s.id);S.hat='beret';S.hats.push('beret');at(AWARDS.statue);
+  const t=things().find(t=>t.id==='statue');t.act();draw();return rank()===3&&$('toast').textContent===TXT.statueLine&&statue().width>0});
+town.newYearFireworks=true;
+for(const [d,want] of [['12-31',true],['01-01',true],['01-02',false],['06-12',false]]){
+  await bp.clock.setFixedTime(new Date((d.startsWith('01')?'2027-':'2026-')+d+'T20:00'));town.newYearFireworks=town.newYearFireworks&&await bq(w=>{draw();return between(SKY)===w},want);
+}
+
+// 17. Pictures.
 const phone={viewport:{width:390,height:780},hasTouch:true,isMobile:true,deviceScaleFactor:2};
 const wide={viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:2};
 const shot=async(name,o,fn)=>{const p=await open(o);await p.evaluate(fn);await p.waitForTimeout(600);await p.screenshot({path:path.join(OUT,name)})};

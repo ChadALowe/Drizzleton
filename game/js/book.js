@@ -1,6 +1,6 @@
 // The scrapbook and the menu. Either can open over a board, and closing returns to it.
 let under=null;
-const OVER=['book','menu','shop','wardrobe','claw','invite'];
+const OVER=['book','menu','shop','wardrobe','claw','invite','busk'];
 function overlay(show){
   if(S.game||S.talk)return;
   if(!OVER.includes(S.panel))under=S.panel;
@@ -39,10 +39,7 @@ function showBook(){
     b.disabled=!has_&&(!hatOpen(h)||S.money<h.cost);
     words.append(el('b',null,h.name),b);card.append(icon('hat_'+h.id,3),words);wardrobe.append(card);
   }
-  body.push(wardrobe,el('h3',null,TXT.stampsHead));
-  const page=el('div','stamps');
-  for(const s of stamps)page.append(el('span','stamp'+(S.stamps.includes(s.id)?' got':''),s.name));
-  body.push(page,closeFoot());
+  body.push(wardrobe,...stampPage(),closeFoot());
   openPanel('book',TXT.bookTitle,...body);
 }
 function showMenu(){

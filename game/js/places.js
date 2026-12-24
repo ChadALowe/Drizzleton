@@ -19,7 +19,9 @@ function things(){
       thing('city',places.city.stand,TXT.trainButton,()=>ride('city')),
       thing('airport',places.airport.stand,TXT.busButton,()=>ride('airport')),
       ...(festive()?[thing('tree',FEST.tree,presentWaiting()?TXT.openWord:TXT.look,openPresent)]:[]),
-      ...(bikeForSale()?[thing('bike',BIKE.stand,TXT.bikeWord,buyBike)]:[])];
+      ...(bikeForSale()?[thing('bike',BIKE.stand,TXT.bikeWord,buyBike)]:[]),
+      ...(S.day>0?[thing('busk',BUSK.spot,TXT.buskWord,startBusk)]:[]),
+      ...(rank()>=3?[thing('statue',AWARDS.statue,TXT.look,()=>toast(TXT.statueLine))]:[])];
   }
   if(S.where==='home')return homeThings();
   const p=here();

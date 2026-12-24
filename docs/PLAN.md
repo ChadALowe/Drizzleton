@@ -41,7 +41,7 @@ Run a struggling high street, one day at a time, and watch it come back to life.
 
 Tap to walk, weather, a game for each of the six shops, Biscuit the cat, neighbour stories with keepsakes, a scrapbook, hats and a Friday market.
 
-Then: your own house with decorating and a wardrobe, a village by taxi, a seaside town by plane and a city by train with six shops, a puppy, records and a claw machine. An airport with holidays in Paris, Venice and Kyoto. Parcels for neighbours, Christmas, friends round and a bicycle.
+Then: your own house with decorating and a wardrobe, a village by taxi, a seaside town by plane and a city by train with six shops, a puppy, records and a claw machine. An airport with holidays in Paris, Venice and Kyoto. Parcels for neighbours, Christmas, friends round and a bicycle. Busking and Town of the Year.
 
 ## Next
 
