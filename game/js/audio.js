@@ -12,7 +12,7 @@ function beep(name){
 }
 const wake=()=>{try{audio=audio||new AudioContext();audio.resume()}catch(e){}};
 const pitch=n=>{const m=/^([A-G])(#?)(\d)$/.exec(n);return 440*2**((12*(+m[3]+1)+'C D EF G A B'.indexOf(m[1])+(m[2]?1:0)-69)/12)};
-const trackNow=()=>S.game?'hurry':S.dev?'crane':S.party>0?'festival':'street';
+const trackNow=()=>S.game?'hurry':S.dev?'crane':S.party>0?'festival':S.where==='home'&&S.record?S.record:S.where==='city'?'city':'street';
 function note(v,n,t,len){
   const vol=audio.createGain(),end=t+len;vol.connect(audio.destination);
   if(v.wave==='drum'){

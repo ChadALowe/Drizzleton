@@ -46,7 +46,7 @@ function complete(){
 }
 function failJob(msg){const n=actors[S.job.j.owner].name;S.job=null;toast(fill(msg,{name:n}));beep('fail');hud()}
 
-const gap=(a,b)=>mod(a-b+C.town/2,C.town)-C.town/2;
+const gap=(a,b)=>away()?a-b:mod(a-b+C.town/2,C.town)-C.town/2;
 const waiting=()=>S.plan.filter(t=>t.picked&&!t.done);
 // Who has something for you right now.
 function wanted(){

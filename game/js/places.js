@@ -12,12 +12,13 @@ function things(){
   if(S.where==='town'){
     if(!S.intro)return [];
     return [thing('door',places.home.door,TXT.goIn,()=>enter('home')),
-      thing('village',places.village.stand,TXT.taxiButton,()=>ride('village')),
-      thing('seaside',places.seaside.stand,TXT.planeButton,()=>ride('seaside'))];
+      thing('village',places.village.stand,TXT.cabButton,()=>ride('village')),
+      thing('seaside',places.seaside.stand,TXT.planeButton,()=>ride('seaside')),
+      thing('city',places.city.stand,TXT.trainButton,()=>ride('city'))];
   }
   if(S.where==='home')return homeThings();
   const p=here();
-  const out=[thing('back',p.back,p.by==='cab'?TXT.taxiButton:TXT.planeButton,()=>travel('town',p.by)),
+  const out=[thing('back',p.back,TXT[p.by+'Button'],()=>travel('town',p.by)),
     ...p.people.map(q=>thing(q.id,q.x,TXT.talk,()=>visit(q),{person:true}))];
   if(S.where==='village'){
     String(p.beds).split(',').forEach((x,i)=>{
@@ -25,7 +26,7 @@ function things(){
       out.push(thing('bed'+i,+x,!bed?TXT.plant:ripe?TXT.harvest:TXT.check,()=>tend(i)));
     });
     out.push(thing('ducks',p.ducksAt,TXT.feed,feed));
-  }else out.push(thing('pier',p.fishAt,S.fish?.state==='bite'?TXT.reel:TXT.cast,fish));
+  }else if(S.where==='seaside')out.push(thing('pier',p.fishAt,S.fish?.state==='bite'?TXT.reel:TXT.cast,fish));
   return out;
 }
 const nearThing=()=>things().filter(t=>Math.abs(gap(t.x,P.x+9))<=C.reach).sort((a,b)=>Math.abs(gap(a.x,P.x+9))-Math.abs(gap(b.x,P.x+9)))[0];
@@ -62,13 +63,62 @@ function travel(to,by){
 
 /* ---------- things to do away from home ---------- */
 function visit(q){
-  const chat=q.l[Math.floor(Math.random()*q.l.length)];
-  if(String(q.shop)==='true')return say(q.id,[chat],null,[{label:TXT.shopWord,pick:()=>overlay(showStall)},{label:TXT.notYet_,pick:()=>{}}]);
-  if(String(q.treat)==='true')return say(q.id,[chat],null,[
-    {label:fill(TXT.gift,{cost:M.iceCream}),pick:()=>{if(S.money<M.iceCream)return toast(fill(TXT.needMoney,{n:M.iceCream}));S.money-=M.iceCream;love(P.x+9,P.y);toast(TXT.iced);save()}},
-    {label:TXT.notYet_,pick:()=>{}}]);
-  say(q.id,[chat]);
+  const chat=rand(q.l),no={label:TXT.notYet_,pick:()=>{}};
+  const offer=q.shop?{label:TXT.shopWord,pick:()=>{S.stall=q;overlay(showStall)}}
+    :q.treat?{label:fill(TXT.buyTreat,{name:q.offer,n:q.treat}),pick:()=>treat(q)}
+    :q.arcade?{label:fill(TXT.play,{n:M.clawCost}),pick:playClaw}:null;
+  say(q.id,[chat],null,offer&&[offer,no]);
 }
+function treat(q){
+  if(S.money<q.treat)return toast(fill(TXT.needMoney,{n:q.treat}));
+  S.money-=q.treat;love(P.x+9,P.y);toast(q.after);
+  if(String(q.boost)==='true')S.cuppa=S.day;
+  save();
+}
+
+/* ---------- the claw machine ---------- */
+function playClaw(){
+  if(S.money<M.clawCost)return toast(fill(TXT.needMoney,{n:M.clawCost}));
+  S.money-=M.clawCost;save();
+  S.claw={x:12,dir:1,t:0,state:'swing',won:null,ui:null};overlay(showClaw);
+}
+function showClaw(){
+  const c=S.claw,screen=el('canvas','claw'),msg=el('p','news');screen.width=200;screen.height=110;
+  const done=c.state==='done';
+  msg.textContent=done?(c.won?fill(TXT.clawWin,{name:item(c.won).name}):TXT.clawMiss):TXT.clawHelp;
+  const act=done?button(fill(TXT.again,{n:M.clawCost}),playClaw,'go'):button(TXT.drop,dropClaw,'go');
+  act.id=done?'again':'drop';act.disabled=done&&S.money<M.clawCost;
+  c.ui=screen.getContext('2d');
+  openPanel('claw',TXT.clawTitle,screen,msg,el('p','fund',fill(TXT.fund,{money:S.money})),act,closeFoot());
+  clawDraw();
+}
+function dropClaw(){const c=S.claw;if(c?.state==='swing'){c.state='drop';c.t=0;beep('jumpUp')}}
+function stepClaw(dt){
+  const c=S.claw;if(!c||S.panel!=='claw')return;
+  if(c.state==='swing'){
+    c.x+=c.dir*claw.speed*dt;
+    if(c.x>188){c.x=188;c.dir=-1}if(c.x<12){c.x=12;c.dir=1}
+  }else if(c.state==='drop'&&(c.t+=dt)>claw.secs){
+    const prize=claw.prizes.find(p=>Math.abs(p.x-c.x)<=claw.reach);
+    c.state='done';c.won=prize?.id||null;
+    if(c.won){S.home.stash[c.won]=(S.home.stash[c.won]||0)+1;award('claw');beep('open')}else beep('fail');
+    save();return showClaw();
+  }
+  clawDraw();
+}
+function clawDraw(){
+  const c=S.claw,q=c.ui;
+  const box=(x,y,w,h,col)=>{q.fillStyle=col;q.fillRect(Math.round(x),Math.round(y),w,h)};
+  box(0,0,200,110,'#9fd4e8');box(0,92,200,18,'#2f3349');box(0,8,200,3,'#8b8aa5');
+  // the arm goes down and comes back up
+  const k=c.state==='drop'?Math.sin(Math.min(1,c.t/claw.secs)*Math.PI):0,y=20+k*52;
+  box(c.x-1,11,2,y-11,'#6b6c7b');box(c.x-7,y,14,3,'#4b4c61');box(c.x-8,y+3,3,8,'#4b4c61');box(c.x+5,y+3,3,8,'#4b4c61');
+  for(const p of claw.prizes){
+    const s=spr['f_'+p.id][0],caught=c.state==='drop'&&c.t>claw.secs/2&&Math.abs(p.x-c.x)<=claw.reach;
+    q.drawImage(s,Math.round(p.x-s.width),caught?Math.round(y+4):92-s.height*2,s.width*2,s.height*2);
+  }
+}
+
 const daysLeft=bed=>crops.find(c=>c.id===bed.crop).days-(S.day-bed.day);
 function tend(i){
   const bed=S.beds[i];
@@ -112,7 +162,7 @@ function sellShells(){
 
 /* ---------- each frame ---------- */
 function stepAway(dt){
-  S.fed-=dt;
+  S.fed-=dt;stepClaw(dt);
   if(S.evening>0&&!S.talk&&!S.panel&&!S.game&&(S.evening-=dt)<=0)evening();
   move(dt);
   stepTown(dt);
@@ -142,6 +192,7 @@ function townSigns(){
   put('cab',near01(places.village.stand-44,60),C.ground-2);
   put('taxisign',near01(places.village.stand-11,30),C.ground);
   put('airsign',near01(places.seaside.stand-11,30),C.ground);
+  put('trainsign',near01(places.city.stand-11,30),C.ground);
 }
 function drawPlayer(){
   const px=Math.round(P.x-cam);
@@ -154,12 +205,18 @@ function drawTrip(){
   const {t,by,text}=S.trip,road=by==='cab';
   for(let x=0;x<VW;x+=384)g.drawImage(img.sky,x,0);
   tile(img.clouds,t*(road?40:140),road?0:20);
-  if(road){
+  if(by==='train'){
+    tile(img.far,t*60);rect(0,C.ground-8,VW,44,'#5f8547');
+    for(let x=-mod(t*90,70);x<VW;x+=70){rect(Math.round(x),C.ground-24,3,16,'#4b3440');rect(Math.round(x)-7,C.ground-34,17,13,'#3a5f45')}
+    rect(0,C.ground+8,VW,8,'#6b5f66');for(let x=-mod(t*260,12);x<VW;x+=12)rect(Math.round(x),C.ground+9,4,6,'#4b3440');
+    rect(0,C.ground+8,VW,2,'#c9c6c8');
+    put('train',Math.round(VW/2-ATLAS.sprites.train[2]/2),C.ground+10+Math.floor(t*12)%2);
+  }else if(road){
     tile(img.far,t*60);tile(img.mid,t*130);
     rect(0,C.ground-4,VW,40,'#3a3550');for(let x=-mod(t*220,40);x<VW;x+=40)rect(Math.round(x),C.ground+12,18,2,'#f4efe8');
     put('cab',Math.round(VW/2-24),C.ground+8+Math.floor(t*10)%2);
   }else put('plane'+Math.floor(t*14)%2,Math.round(VW/2-25+Math.sin(t*2)*8),Math.round(140+Math.sin(t*3)*5));
-  g.font='10px "Pixelify Sans",monospace';g.textAlign='center';g.fillStyle='#1d1a2e';g.fillText(text,VW/2+1,91);g.fillStyle='#fff4d8';g.fillText(text,VW/2,90);g.textAlign='left';
+  g.font='10px "Pixelify Sans",monospace';g.letterSpacing='1px';g.textAlign='center';g.fillStyle='#1d1a2e';g.fillText(text,VW/2+1,91);g.fillStyle='#fff4d8';g.fillText(text,VW/2,90);g.textAlign='left';g.letterSpacing='0px';
 }
 function drawPlace(){
   const p=here(),x0=Math.round(-cam);
@@ -174,6 +231,8 @@ function drawPlace(){
     }
     String(p.beds).split(',').forEach((x,i)=>bedDraw(S.beds[i],+x-cam));
     put('cab',p.back-cam-40,C.ground-2);
+  }else if(S.where==='city'){
+    cityBustle(p);
   }else{
     for(const s of shellSpots())put('shell',s.x-cam-4,C.ground+3);
     put('plane0',p.back-cam-34,C.ground+2,true);
@@ -191,6 +250,19 @@ function drawPlace(){
   nightfall();weatherDraw();heartsDraw();gotoDraw();
   for(const q of parts){g.fillStyle=q.c;g.fillRect(Math.round(q.x-cam),Math.round(q.y),2,2)}
   const a=near();if(a&&!S.talk&&a.person)put('chat',a.x-cam-6,C.ground-26+Math.round(Math.sin(T*5)));
+}
+const CITY_WALKERS=[['p1',90,22],['p0',380,-18],['p3',640,-24],['p2',900,17],['p1',1100,-20]];
+const CITY_CARS=[['car1',60,70,24],['cab',520,70,24],['car3',900,70,24],['car2',200,-86,44],['car0',700,-86,44]];
+function cityBustle(p){
+  const loop=p.width+200;
+  CITY_WALKERS.forEach(([k,x,v],i)=>put(k+Math.floor(T*Math.abs(v)/3.2+i)%6,mod(x+T*v,loop)-100-cam,C.ground-4,v<0));
+  for(const [k,x,v,lane] of CITY_CARS)put(k,mod(x+T*v,loop)-100-cam,C.ground+lane,v<0);
+  // music round the busker
+  const sam=p.people.find(q=>String(q.busker)==='true');
+  for(let i=0;i<3;i++){
+    const k=(T*.6+i/3)%1,x=Math.round(sam.x-cam+4+Math.sin(T*3+i*2)*4),y=Math.round(C.ground-30-k*18);
+    g.globalAlpha=1-k;rect(x+2,y,1,6,'#fff4d8');rect(x,y+5,3,2,'#fff4d8');rect(x+3,y,2,2,'#fff4d8');g.globalAlpha=1;
+  }
 }
 function bedDraw(bed,x){
   if(!bed)return;

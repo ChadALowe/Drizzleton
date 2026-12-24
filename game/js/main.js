@@ -76,7 +76,7 @@ function bind(){
 function resume(){
   if(away()){if(places[S.where])stand(entry());else S.where='town'}
   if(S.day>0&&S.cat.x===undefined)newCatSpot();
-  if(!S.intro){const i=one('intro');return say(i.getAttribute('who'),lines(i),()=>{S.intro=true;S.seen.push('moved');save()})}
+  if(!S.intro){const i=one('intro');return say(i.getAttribute('who'),lines(i),()=>{S.intro=true;S.seen.push(...news.map(n=>n.id));save()})}
   if(S.phase==='story'){if(opened()===storyShops().length)S.evening=M.eveningDelay;return}
   if(S.phase==='morning'){if(S.plan.length)showBoard();else morning();return}
   if(S.phase==='evening'&&S.report)return showEvening();
@@ -84,7 +84,7 @@ function resume(){
 }
 const get=async(u,t)=>{const r=await fetch(u);if(!r.ok)throw Error(u);return r[t]()};
 const pic=n=>new Promise((ok,no)=>{const i=img[n]=new Image();i.onload=ok;i.onerror=no;i.src=n+'.png'});
-Promise.all([get('game.xml','text'),get('atlas.json','json'),...['sky','clouds','far','mid','main','sprites','closed','village','seaside'].map(pic)]).then(([xml,atlas])=>{
+Promise.all([get('game.xml','text'),get('atlas.json','json'),...['sky','clouds','far','mid','main','sprites','closed','village','seaside','city'].map(pic)]).then(([xml,atlas])=>{
   X=new DOMParser().parseFromString(xml,'application/xml');if(X.querySelector('parsererror'))throw Error('xml');
   ATLAS=atlas;read();load();settleIn();cut();dress();size();bind();place();
   $('title').textContent=TXT.title;$('hint').textContent=matchMedia('(pointer: coarse)').matches?TXT.hintTouch:TXT.hintKeys;

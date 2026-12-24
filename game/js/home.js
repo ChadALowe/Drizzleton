@@ -37,8 +37,20 @@ const USES={
     const c=catPos();love(c.x,c.y);
   },
   say(f){toast(rand(f.say));beep('talk')},
+  piano(f){toast(rand(f.say));beep('open')},
+  dog(){
+    if(!S.dog)return toast(fill(TXT.dogNone,{name:dog.name}));
+    const d=dogPos();love(d.x,d.y);
+  },
+  records(){
+    if(!S.records.length)return toast(TXT.noRecords);
+    // Each press puts the next one on, then lifts the needle after the last.
+    S.record=S.records[S.records.indexOf(S.record)+1]||'';
+    if(S.record)S.music=true;
+    toast(S.record?fill(TXT.nowPlaying,{name:records.find(r=>r.id===S.record).name}):TXT.recordOff);save();
+  },
 };
-const LABELS={sleep:'sleep',wardrobe:'change',music:'listen',cuppa:'brew',cat:'pet',say:'use'};
+const LABELS={sleep:'sleep',wardrobe:'change',music:'listen',cuppa:'brew',cat:'pet',say:'use',piano:'playWord',dog:'pet',records:'recordsWord'};
 function homeThings(){
   const out=[thing('exit',places.home.exit,TXT.leave,()=>goTown())];
   S.home.items.forEach((it,i)=>{const f=item(it.id);if(f.act)out.push(thing('item'+i,it.x,TXT[LABELS[f.act]],()=>USES[f.act](f)))});
@@ -165,19 +177,38 @@ function showCatalogue(){
   openPanel('shop',TXT.shopWord,el('p','fund',fill(TXT.fund,{money:S.money})),
     el('p','sky',cosy>=M.cosyGoal?TXT.cosyDone:fill(TXT.cosy,{n:cosy,need:M.cosyGoal})),tabs,grid,closeFoot());
 }
-// The antiques shop and the gift shop: things you can only get by going there.
+// The shops you can only get to by going there. Each sells whatever is marked with its name.
 function showStall(){
-  const at_=S.where,grid=el('div','grid stock'),theirs=o=>o.where===at_,body=[el('p','fund',fill(TXT.fund,{money:S.money}))];
-  if(at_==='seaside'){
+  const at_=S.stall.shop,grid=el('div','grid stock'),theirs=o=>o.where===at_,body=[el('p','fund',fill(TXT.fund,{money:S.money}))];
+  const again=()=>{showStall();hud()},add=(c)=>grid.append(c);
+  if(S.stall.sells==='shells'){
     const b=button(S.shells?fill(TXT.sell,{n:S.shells*M.shellPrice}):TXT.noShells,()=>{sellShells();showStall()},'go');b.id='sell';b.disabled=!S.shells;body.push(b);
   }
-  for(const f of furniture.filter(theirs))grid.append(furnitureCard(f,showStall));
+  if(at_==='paws')add(card(icon('dogsit',4),dog.name,'',S.dog?TXT.adoptedAlready:fill(TXT.adopt,{n:dog.cost}),()=>{
+    if(S.money<dog.cost)return;
+    S.money-=dog.cost;S.dog=true;love(P.x+9,P.y);toast(fill(TXT.adopted,{name:dog.name}));award('dog');save();again();
+  },S.dog||S.money<dog.cost,'dog'));
+  if(at_==='groove')for(const r of records){
+    const has_=S.records.includes(r.id);
+    add(card(icon('record',3),r.name,'',has_?TXT.owned_:price_(r.cost),()=>{
+      if(S.money<r.cost)return;
+      S.money-=r.cost;S.records.push(r.id);beep('pick');save();
+      if(!S.home.items.some(i=>i.id==='recordplayer')&&!S.home.stash.recordplayer)toast(TXT.needPlayer);
+      again();
+    },has_||S.money<r.cost,r.id));
+  }
+  for(const f of furniture.filter(theirs))add(furnitureCard(f,showStall));
+  for(const [part,opts] of Object.entries(clothes))for(const o of opts.filter(theirs)){
+    const has_=S.wardrobe.includes(part+':'+o.id),on=S.look[part]===o.id,dot=el('i','dot');dot.style.background=o.colour;
+    add(card(dot,o.name,TXT[part+'Head'],on?TXT.wearing:has_?TXT.wear:price_(o.cost),()=>{wearClothes(part,o);again()},on||(!has_&&S.money<o.cost),o.id));
+  }
   for(const h of hats.filter(theirs)){
     const has_=S.hats.includes(h.id);
-    grid.append(card(icon('hat_'+h.id,3),h.name,'',S.hat===h.id?TXT.wearing:has_?TXT.wear:price_(h.cost),()=>{wearHat(h);showStall();hud()},!has_&&S.money<h.cost,h.id));
+    add(card(icon('hat_'+h.id,3),h.name,'',S.hat===h.id?TXT.wearing:has_?TXT.wear:price_(h.cost),()=>{wearHat(h);again()},!has_&&S.money<h.cost,h.id));
   }
-  for(const p of papers.filter(theirs))grid.append(paperCard(p,papers,'papers','paper',showStall));
-  openPanel('shop',here().people.find(q=>String(q.shop)==='true').name,...body,grid,closeFoot());
+  for(const p of papers.filter(theirs))add(paperCard(p,papers,'papers','paper',showStall));
+  for(const p of floorings.filter(theirs))add(paperCard(p,floorings,'floors','floor',showStall));
+  openPanel('shop',S.stall.title,...body,grid,closeFoot());
 }
 
 /* ---------- clothes ---------- */
@@ -213,7 +244,8 @@ function showWardrobe(){
   const body=[top,el('p','fund',fill(TXT.fund,{money:S.money}))];
   for(const [part,opts] of Object.entries(clothes)){
     const row=el('div','swatches');
-    for(const o of opts){
+    // City clothes turn up here once you've bought them.
+    for(const o of opts.filter(o=>!o.where||S.wardrobe.includes(part+':'+o.id))){
       const owned=!o.cost||S.wardrobe.includes(part+':'+o.id),on=S.look[part]===o.id;
       const b=button('',()=>{wearClothes(part,o);showWardrobe()},'swatch'+(on?' on':''));
       if(o.colour){const dot=el('i');dot.style.background=o.colour;b.append(dot)}
@@ -247,6 +279,8 @@ function paint(q,x,y,w,h,p,shift){
   if(p.pattern==='stars')each(18,14,(X0,Y,i,j)=>{const k=mod(i*7+j*3,11),a=X0+mod(k*5,13),b=Y+mod(k*3,9);r(a,b+1,3,1,p.b);r(a+1,b,1,3,p.b)});
   if(p.pattern==='flowers')each(16,16,(X0,Y,i,j)=>{const a=X0+(j%2)*8+3,b=Y+5;r(a+1,b,2,1,p.b);r(a,b+1,4,2,p.b);r(a+1,b+3,2,1,p.b);r(a+1,b+1,2,2,'#ffe27a');r(a+1,b+4,1,4,'#5f8547')});
   if(p.pattern==='waves')each(12,12,(X0,Y,i,j)=>{const a=X0+(j%2)*6;r(a,Y+5,3,1,p.b);r(a+3,Y+4,3,1,p.b);r(a+6,Y+5,3,1,p.b)});
+  if(p.pattern==='skyline')each(16,h,(X0,Y,i)=>{const top=18+mod(i*13,30);r(X0+1,Y+h-top,13,top,'#2f2a50');for(let j=3;j<top-2;j+=6){r(X0+3,Y+h-top+j,2,2,p.b);if(mod(i+j,4))r(X0+9,Y+h-top+j,2,2,p.b)}r(X0+mod(i*7,12),Y+mod(i*11,22)+3,1,1,p.b)});
+  if(p.pattern==='marble')each(22,11,(X0,Y,i,j)=>{r(X0,Y+10,22,1,p.b);r(X0+(j%2)*11,Y,1,10,p.b);r(X0+mod(i*7+j*5,15)+2,Y+3,5,1,p.b);r(X0+mod(i*7+j*5,15)+6,Y+4,3,1,p.b)});
   if(p.pattern==='boards')each(34,7,(X0,Y,i,j)=>{r(X0,Y+6,34,1,p.b);r(X0+(j*13)%34,Y,1,6,p.b)});
   if(p.pattern==='carpet')each(4,4,(X0,Y,i,j)=>r(X0+(j%2)*2,Y,1,1,p.b));
 }

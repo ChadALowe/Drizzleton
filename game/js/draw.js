@@ -1,5 +1,6 @@
 // Everything drawn on the game canvas.
-const near01=(x,w)=>mod(x-cam+w,C.town)-w;
+// Only the town wraps round; everywhere else has two ends.
+const near01=(x,w)=>away()?x-cam:mod(x-cam+w,C.town)-w;
 const traffic={far:[['cyc',620,38],['car3',60,84],['bus',560,84],['car1',900,84],['van',1300,84],['car0',1720,84]],
   near:[['car2',180,-92],['car0',700,-92],['cyc',1050,-40],['car1',1250,-92],['van',1650,-92],['car3',1950,-92]]};
 function vehicles(farLane){

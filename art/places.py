@@ -193,3 +193,123 @@ def seaside():
             l.px(i, G - 30, c)
     l.poly([(383, G - 39), (395, G - 39), (389, G - 46)], '#d8a24a'); l.el(382, G - 56, 14, 12, '#ff9ab0')
     return l
+
+
+CW = 1152
+
+
+def shopfront(l, x, w, wall, shade, sign, ink, name, floors, window, door_c, seed):
+    """A city shop: flats above, a lit sign, a big window and a door on the right."""
+    top = G - 46 - floors * 24
+    render(l, x, top, w, G - top, wall, shade)
+    l.r(x - 1, top - 4, w + 2, 4, mix(shade, INK, .25))
+    R = random.Random(seed)
+    for f in range(floors):
+        for i in range(x + 8, x + w - 14, 24):
+            sash(l, i, top + 6 + f * 24, 12, 14, int(R.random() < .55), seed=R.randrange(99))
+    l.r(x + 2, G - 46, w - 4, 13, sign)
+    l.r(x + 2, G - 46, w - 4, 1, mix(sign, '#ffffff', .4))
+    l.tc(x, w, G - 43, name, ink, F5)
+    glass(l, x + 6, G - 30, w - 32, 27, 1, 4)
+    window(l, x + 6, G - 30, w - 32)
+    l.r(x + 4, G - 3, w - 28, 3, mix(shade, INK, .3))
+    door(l, x + w - 20, G - 28, 14, 28, door_c, 1)
+
+
+def city():
+    l = L(CW, H)
+    R = random.Random(31)
+    # towers behind, getting paler with distance
+    for col, lit, lo, hi, step in (('#8d8fb0', '#f6dfae', 70, 118, 46), ('#646790', '#ffd98a', 46, 96, 58)):
+        x = -10
+        while x < CW:
+            w, h = R.randrange(24, step), R.randrange(lo, hi)
+            l.r(x, G - h - 20, w, h + 20, col)
+            l.r(x, G - h - 20, w, 1, mix(col, '#ffffff', .3))
+            if R.random() < .3:
+                l.r(x + w // 2, G - h - 30, 1, 10, col)
+                l.px(x + w // 2, G - h - 31, '#ff6a6a')
+            for yy in range(G - h - 16, G - 30, 7):
+                for xx in range(x + 3, x + w - 3, 5):
+                    if R.random() < .22:
+                        l.r(xx, yy, 2, 3, lit)
+            x += w + R.randrange(2, 12)
+    # pavement, kerb and road
+    l.r(0, G, CW, 18, '#9a96a6')
+    l.r(0, G, CW, 1, '#c2bfca')
+    for i in range(0, CW, 22):
+        l.r(i, G + 1, 1, 17, '#86829a')
+    l.r(0, G + 18, CW, 3, '#d6d2dc')
+    l.r(0, G + 21, CW, H - G - 21, '#3a3550')
+    for i in range(6, CW, 34):
+        l.r(i, G + 33, 16, 2, '#e8e4e0')
+    # station: brick front, three arches and a clock
+    brick(l, 0, G - 84, 138, 84, RED)
+    l.r(0, G - 88, 138, 5, '#d6c5a4')
+    l.poly([(30, G - 88), (69, G - 108), (108, G - 88)], '#a04f43')
+    l.ln((30, G - 89), (69, G - 109), '#d6c5a4'); l.ln((69, G - 109), (108, G - 89), '#d6c5a4')
+    l.el(61, G - 104, 17, 17, '#d6c5a4'); l.el(63, G - 102, 13, 13, '#f4efe8')
+    l.r(69, G - 100, 1, 5, INK); l.r(69, G - 96, 4, 1, INK)
+    l.r(20, G - 76, 98, 13, '#24415f'); l.tc(20, 98, G - 73, 'POURINGHAM', '#ffffff', F5)
+    for ax in (8, 52, 96):
+        l.d.ellipse([ax, G - 58, ax + 34, G - 24], fill=C('#d6c5a4'))
+        l.r(ax, G - 41, 35, 41, '#d6c5a4')
+        l.d.ellipse([ax + 3, G - 55, ax + 31, G - 27], fill=C('#2a2540'))
+        l.r(ax + 3, G - 41, 29, 41, '#2a2540')
+        for i in range(ax + 8, ax + 30, 9):
+            l.r(i, G - 36, 3, 3, '#ffd98a')
+
+    def mannequins(l, x, y, w):
+        for i, c in enumerate(('#c8414b', '#2b9f9a', '#8a4a78')):
+            a = x + 10 + i * (w // 3)
+            l.el(a + 1, y + 4, 5, 5, '#f4efe8'); l.poly([(a, y + 9), (a + 7, y + 9), (a + 10, y + 24), (a - 3, y + 24)], c)
+
+    def furniture_(l, x, y, w):
+        l.r(x + 6, y + 16, 30, 8, '#3f7a68'); l.r(x + 8, y + 11, 26, 6, '#4f937e')
+        l.r(x + 52, y + 6, 2, 19, '#5a4038'); l.poly([(x + 47, y + 6), (x + 59, y + 6), (x + 56, y + 1), (x + 50, y + 1)], '#ffd24a')
+        l.r(x + 70, y + 14, 26, 11, '#2a2236'); l.r(x + 70, y + 12, 26, 2, '#f4efe8')
+        for i in range(x + 72, x + 95, 3):
+            l.px(i, y + 13, INK)
+
+    def vinyl(l, x, y, w):
+        for i in range(x + 5, x + w - 18, 22):
+            l.el(i, y + 5, 18, 18, '#1d1a2e'); l.el(i + 5, y + 10, 8, 8, ['#c8313c', '#ffd24a', '#2b9f9a', '#e86aa8'][(i // 22) % 4]); l.px(i + 9, y + 14, INK)
+
+    def pets(l, x, y, w):
+        for i, c in enumerate(('#c9925a', '#f4efe8', '#6b4a44')):
+            a = x + 8 + i * (w // 3)
+            l.el(a, y + 14, 13, 9, c); l.el(a + 6, y + 8, 9, 9, c); l.r(a + 6, y + 8, 2, 5, mix(c, INK, .3)); l.px(a + 12, y + 12, INK)
+        l.r(x, y + 23, w, 2, '#8b6a48')
+
+    def bowls(l, x, y, w):
+        for i in range(x + 8, x + w - 14, 24):
+            l.poly([(i, y + 15), (i + 16, y + 15), (i + 12, y + 23), (i + 4, y + 23)], '#c8313c'); l.r(i + 1, y + 14, 14, 2, '#ffe27a')
+            for k in (4, 9):
+                l.r(i + k, y + 6, 1, 3, '#ffffff'); l.r(i + k + 1, y + 9, 1, 3, '#ffffff')
+        for i in range(x + 6, x + w - 4, 18):
+            l.r(i, y, 1, 3, '#5a4038'); l.el(i - 3, y + 3, 7, 8, '#ee6a55')
+
+    def claws(l, x, y, w):
+        for i in range(x + 4, x + w - 30, 34):
+            l.r(i, y + 2, 28, 25, '#2f3349'); l.r(i + 2, y + 4, 24, 15, '#9fd4e8')
+            l.r(i + 13, y + 4, 1, 5, '#8b8aa5'); l.r(i + 10, y + 9, 7, 1, '#8b8aa5')
+            for k, c in enumerate(('#c9925a', '#ffd24a', '#ff9ab0')):
+                l.el(i + 3 + k * 7, y + 13, 8, 7, c)
+            l.r(i + 9, y + 22, 10, 3, '#c8313c')
+
+    # the shops, in the order you walk past them
+    shopfront(l, 150, 156, '#e8dcc0', '#b5a58c', '#5a3a5c', '#ffd98a', 'HARTLEYS', 3, furniture_, '#6e4a34', 1)
+    shopfront(l, 322, 118, '#cf8fa0', '#9a6478', '#2a2236', '#ff9ab0', 'STITCH', 2, mannequins, '#8a2340', 2)
+    shopfront(l, 456, 118, '#7a8ac0', '#54608e', '#c8313c', '#ffffff', 'GROOVE', 3, vinyl, '#2a2236', 3)
+    shopfront(l, 590, 118, '#a8c89a', '#739468', '#e4872e', '#ffffff', 'PAWS', 1, pets, '#2b7f8c', 4)
+    shopfront(l, 724, 118, '#c0574a', '#8a3a34', '#1d1a2e', '#ff6a6a', 'NOODLES', 2, bowls, '#2f3349', 5)
+    shopfront(l, 858, 138, '#4a4272', '#2f2a50', '#0f0c22', '#6af0e0', 'ARCADE', 3, claws, '#8a4a78', 6)
+    # a little park at the far end
+    l.r(1010, G - 2, 142, 2, '#5f8547')
+    for x, r, pal in ((1040, 19, GRN), (1100, 22, AUT), (1140, 15, GRN)):
+        tree(l, x, G, 60, r, r - 2, pal, seed=x)
+    l.r(1062, G - 9, 26, 3, '#8b6a48'); l.r(1062, G - 15, 26, 3, '#8b6a48'); l.r(1064, G - 6, 2, 6, INK); l.r(1084, G - 6, 2, 6, INK)
+    # street lamps and banners
+    for x in (144, 448, 716, 1004):
+        l.r(x, G - 52, 2, 52, '#2a2236'); l.r(x - 4, G - 54, 10, 3, '#2a2236'); l.r(x - 3, G - 51, 8, 4, '#ffe8a8')
+    return l

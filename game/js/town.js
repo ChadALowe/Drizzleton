@@ -35,7 +35,19 @@ function stepTown(dt){
     save();
   }
 }
+// Waffle trots a little way behind you, or curls up in their own bed at home.
+function dogPos(){
+  if(!S.dog)return null;
+  const bed=S.where==='home'&&S.home.items.find(i=>i.id==='dogbed');
+  if(bed)return {x:bed.x,y:bed.y-3,left:true,sit:true};
+  const at=trail[Math.max(0,trail.length-C.dogLag)]||{x:P.x,y:P.y,left:P.left};
+  return {x:at.x+(at.left?24:-5),y:at.y,left:at.left,sit:!P.go&&P.ground};
+}
+function dogDraw(){
+  const d=dogPos();if(d)put(d.sit?'dogsit':'dog'+Math.floor(T*9)%2,near01(d.x-7,40),d.y,d.left);
+}
 function catDraw(){
+  dogDraw();
   const c=catPos();if(!c)return;
   put(c.sit?'catsit':'cat'+Math.floor(T*8)%2,near01(c.x-6,40),c.y,c.left);
 }
@@ -107,6 +119,8 @@ function tap(e){
   if(S.where==='home'){const n=itemAt(p.x,p.y);if(n>=0)who=list.find(t=>t.id==='item'+n)||who}
   const c=catFriend()&&catPos();
   if(c&&Math.abs(gap(c.x,p.x))<10&&Math.abs(c.y-6-p.y)<12)return love(c.x,c.y);
+  const d=dogPos();
+  if(d&&!who&&Math.abs(gap(d.x,p.x))<10&&Math.abs(d.y-6-p.y)<12)return love(d.x,d.y);
   const x=who?who.x:p.x;
   S.goto={x:away()?Math.max(8,Math.min(roomWidth()-8,x)):x,who:who?who.id:null};
 }

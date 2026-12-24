@@ -256,7 +256,42 @@ def flowers_(l): l.r(0,3,11,2,'#3a5f45'); [l.el(x,1+(x%2),3,3,c) for x,c in ((0,
 def sunhat(l): l.r(3,0,7,3,'#f6e4b8'); l.r(3,3,7,1,'#ee7a6a'); l.r(0,4,13,2,'#f6e4b8'); l.r(0,5,13,1,'#c9ab74')
 def captain(l): l.r(1,0,9,3,W); l.r(1,3,9,2,'#24415f'); l.r(7,5,5,1,K); l.r(5,1,2,2,'#ffd24a')
 S.update({'hat_flowers':item(11,5,flowers_),'hat_sunhat':item(13,6,sunhat),'hat_captain':item(12,6,captain)})
-for n,f in (('village',places.village),('seaside',places.seaside)): f().im.save(ROOT/f'game/{n}.png',optimize=True)
+for n,f in (('village',places.village),('seaside',places.seaside),('city',places.city)): f().im.save(ROOT/f'game/{n}.png',optimize=True)
+# ---- the city: a station sign, a puppy, smarter furniture, prizes and hats
+def trainsign(l):
+    l.r(10,11,2,21,'#8b8aa5'); l.r(0,0,23,12,K); l.r(1,1,21,10,RD); l.r(3,4,17,3,W); [l.r(a,2,2,8,W) for a in (6,15)]
+S['trainsign']=item(23,32,trainsign)
+def dog(pose):
+    l=L(15,11); F='#e0b070'; D='#8a5a38'
+    if pose=='sit':
+        l.r(3,5,6,6,F); l.r(7,1,6,6,F); l.r(6,1,2,5,D); l.px(11,3,K); l.r(12,4,3,3,W); l.px(14,4,K); l.r(8,7,2,4,W); l.r(2,9,3,2,F); l.px(1,8,F)
+    else:
+        l.r(2,4,9,4,F); l.r(8,1,5,5,F); l.r(7,1,2,4,D); l.px(11,3,K); l.r(12,4,3,3,W); l.px(14,4,K); l.r(1,1+pose,1,4,F); l.r(3,4,3,2,D)
+        for x in ((2,9) if pose==0 else (4,11)): l.r(x,8,2,3,F)
+    return l
+S.update({'dogsit':dog('sit'),'dog0':dog(0),'dog1':dog(1)})
+S.update({'mina':idle('#e0a37e','#22202f','#5a3a5c','#22202f',1),'coco':idle('#6b4236','#22202f','#e86aa8','#3a3550',1),
+ 'vinnie':idle('#f0c39c','#d8a24a','#c8313c','#2f3349',0),'posy':idle('#b9785a','#8d4b3e','#3f7e55','#6b5f66',3),
+ 'yan':idle('#e0a37e','#22202f','#f4efe8','#c8414b',0),'ziggy':idle('#c08058','#e86aa8','#2b9f9a','#22202f',2),'busker':idle('#f0c39c','#7c4b34','#8a4a78','#4a5a9a',2)})
+def piano(l): l.r(0,0,34,28,'#2a2236'); l.r(1,1,32,1,'#5a4a68'); l.r(2,14,30,5,W); [l.r(x,14,1,3,K) for x in range(4,31,3)]; l.r(0,19,34,2,'#4b3440'); l.r(2,21,3,7,'#4b3440'); l.r(29,21,3,7,'#4b3440'); l.r(11,4,12,8,'#f4efe8'); [l.r(13,y,8,1,'#8b8aa5') for y in (6,8,10)]
+def bathtub(l): l.d.rounded_rectangle([0,4,35,15],6,fill=C(W)); l.r(0,4,36,2,'#ffffff'); [l.el(x,0,7,7,'#d4ecf8') for x in (6,12,19)]; l.r(30,0,2,5,'#a9acb8'); l.r(27,0,4,2,'#a9acb8'); l.r(5,15,3,3,'#d8a21f'); l.r(28,15,3,3,'#d8a21f')
+def globe(l): l.el(1,0,14,14,'#3f7fc0'); l.r(4,3,5,3,'#5f8547'); l.r(8,7,4,4,'#5f8547'); l.d.arc([0,-1,15,15],300,150,fill=C('#d8a21f')); l.r(7,14,2,7,DK); l.r(3,21,10,3,DK)
+def widescreen(l): l.r(0,0,34,20,K); l.r(2,2,30,16,'#1e3c6a'); l.el(21,4,7,7,'#ffd24a'); l.poly([(2,18),(13,8),(24,18)],'#3f7e55'); l.r(15,20,4,3,K); l.r(8,23,18,3,DK)
+def chandelier(l): l.r(11,0,2,6,'#d8a21f'); l.r(2,8,20,2,'#d8a21f'); l.r(10,6,4,4,'#ffd24a'); [(l.r(x,4,2,4,'#fff6cf'),l.r(x,10,1,4,'#cfe8ff'),l.px(x,14,W)) for x in (2,7,16,21)]
+def fourposter(l):
+    for x in (0,45): l.r(x,0,3,40,'#6e4a34'); l.r(x,0,3,2,'#d8a21f')
+    l.r(0,2,48,4,'#8a2340'); [l.r(x,6,4,3,'#8a2340') for x in range(3,45,6)]; l.r(3,6,5,16,'#a8485a'); l.r(40,6,5,16,'#a8485a')
+    l.r(3,28,42,8,W); l.r(14,26,31,10,'#5a3a5c'); l.r(14,26,31,2,'#8a5a8c'); l.r(5,24,10,5,'#ffffff')
+def recordplayer(l): l.r(1,8,18,3,'#8b6a48'); l.r(2,3,16,5,'#c8414b'); l.el(3,0,11,6,K); l.el(7,2,3,2,'#ffd24a'); l.ln((16,1),(11,3),'#d6d2dc'); l.r(2,11,2,9,DK); l.r(16,11,2,9,DK); l.r(3,14,14,6,'#5a4038'); [l.r(x,15,1,4,c) for x,c in zip(range(5,16,2),(RD,'#ffd24a',BL,'#2b9f9a',W,'#e86aa8'))]
+def dogbed(l): l.el(0,1,20,9,'#3a63b8'); l.el(3,2,14,5,'#a8c0ea'); l.r(8,3,4,2,W)
+def bear(l): l.el(0,0,4,4,'#a8704a'); l.el(7,0,4,4,'#a8704a'); l.el(1,0,9,8,'#c9925a'); l.el(3,4,5,4,'#f0d8b0'); l.px(3,3,K); l.px(7,3,K); l.px(5,5,K); l.el(1,6,9,7,'#c9925a'); l.r(4,7,3,3,RD)
+def plushduck(l): l.el(1,4,10,7,'#ffd24a'); l.el(4,0,7,6,'#ffd24a'); l.px(8,2,K); l.r(10,3,2,2,'#e4872e'); l.r(3,6,4,2,'#f0a050')
+def plushgull(l): l.el(1,3,10,7,W); l.el(6,0,6,6,W); l.px(10,2,K); l.r(11,3,2,2,'#ffd24a'); l.r(1,4,5,3,'#a9acb8'); l.r(4,10,1,1,'#e4872e'); l.r(7,10,1,1,'#e4872e')
+for k,(w,h,f) in {'piano':(34,28,piano),'bathtub':(36,18,bathtub),'globe':(16,24,globe),'widescreen':(34,26,widescreen),'chandelier':(24,16,chandelier),
+  'fourposter':(48,40,fourposter),'recordplayer':(20,20,recordplayer),'dogbed':(20,10,dogbed),'plushbear':(11,13,bear),'plushduck':(12,11,plushduck),'plushgull':(13,11,plushgull)}.items(): S['f_'+k]=item(w,h,f)
+def beret(l): l.el(0,0,11,6,'#c8313c'); l.r(2,4,8,1,'#8a2340'); l.px(5,0,K)
+def tophat(l): l.r(2,0,7,8,'#2a2236'); l.r(2,5,7,2,'#c8313c'); l.r(0,8,11,2,'#2a2236'); l.r(3,1,1,4,'#5a4a68')
+S.update({'hat_beret':item(11,6,beret),'hat_tophat':item(11,10,tophat)})
 x=y=rh=0; M={}; sh=Image.new('RGBA',(512,800))
 for k,o in sorted(S.items(),key=lambda q:-q[1].h):
     if x+o.w>512: x=0;y+=rh+1;rh=0

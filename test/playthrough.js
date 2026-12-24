@@ -1,5 +1,5 @@
 // Plays the game end to end in a real browser: week one, the managed weeks, every shop game,
-// the vote, the house and the trips out, then checks saves, controls, reachable places and takes pictures.
+// the vote, the house and the trips to the village, sea and city, then checks saves, controls, reachable places and takes pictures.
 const {chromium}=require('playwright');
 const http=require('http'),fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..','game'),OUT=path.join(__dirname,'..','build');
@@ -329,7 +329,7 @@ await act('pier');trips.getsAway=await inPage(()=>{wait(C.biteMax+C.biteSecs+.5)
 await act('pier');await inPage(()=>{S.fish=null});await act('pier');
 trips.dailyLimit=await inPage(()=>!S.fish&&castsLeft()===0);
 const scoop=await inPage(()=>S.money);await act('dev');await choose_(0);
-trips.iceCream=await inPage(m=>S.money===m-M.iceCream,scoop);
+trips.iceCream=await inPage(m=>S.money===m-places.seaside.people[1].treat,scoop);
 await act('back');trips.flewHome=await inPage(()=>{wait(C.tripSecs+.2);return S.where==='town'});
 house.newThingsPlace=await inPage(()=>{enter('home');decorate();showCatalogue();return !!document.querySelector('[data-buy=fishtank]')&&!!document.querySelector('[data-buy=rocker]')});
 
@@ -338,7 +338,58 @@ await inPage(()=>{removeEventListener('pagehide',save);const d=JSON.parse(localS
 await reload(hp);
 trips.olderSaveMovesIn=await inPage(()=>{wait(.2);return S.where==='town'&&S.home.items.length===4&&S.talk?.who===actors.bev.name});
 
-// 11. Pictures.
+// 11. The train to the city: every shop, the puppy, records and the claw machine.
+const cp=await open(touch),city=out.city={};
+const run=(fn,a)=>cp.evaluate(fn,a);
+await run(()=>{skip();S.seen.push(...beats.map(b=>b.id),...news.map(n=>n.id));weekOne();toWeekTwo();startDay();skip();settle();S.money=3000;$('toast').hidden=true;at(places.city.stand)});
+city.stationOffersTrain=await run(()=>{hud();return $('act').textContent===TXT.trainButton});
+await cp.click('#act');await run(()=>{skip();S.talk.choices[0].pick();S.talk=null;showTalk()});
+city.byTrain=await run(()=>{const ok=S.where==='city'&&S.money===3000-places.city.fare&&S.trip.by==='train';wait(C.tripSecs+.2);return ok&&!S.trip&&S.stamps.includes('city')});
+// the far end is more than half the town's width away, so this catches any wrapping
+city.walksEndToEnd=await run(()=>{const end=places.city.people.at(-1).x;S.goto={x:end,who:null};wait(24);const there=Math.abs(P.x+9-end)<4;S.goto={x:places.city.back,who:null};wait(24);return there&&Math.abs(P.x+9-places.city.back)<4});
+const meet=id=>run(id=>{$('toast').hidden=true;at(personOf(id).x);things().find(t=>t.id===id).act();skip();const c=S.talk.choices[0];S.talk=null;showTalk();c.pick()},id);
+const buy=async id=>{await cp.click(`#panel [data-buy="${id}"]`)};
+const shut=()=>run(()=>closeOverlay());
+await meet('mina');city.hartleys=await run(()=>S.panel==='shop'&&$('panel').querySelector('h2').textContent==='Hartleys');
+await buy('piano');await buy('skyline');await shut();
+city.furnitureBought=await run(()=>S.home.stash.piano===1&&S.home.paper==='skyline');
+await meet('coco');await buy('flamingo');await buy('beret');await shut();
+city.newClothes=await run(()=>S.look.coat==='flamingo'&&S.wardrobe.includes('coat:flamingo')&&S.hat==='beret');
+await meet('vinnie');await buy('jazz');city.saysNeedsPlayer=await run(()=>$('toast').textContent===TXT.needPlayer);await buy('disco');await buy('recordplayer');await shut();
+city.records=await run(()=>S.records.join()==='jazz,disco'&&S.home.stash.recordplayer===1);
+await meet('posy');await buy('dog');await buy('dogbed');await shut();
+city.adopted=await run(()=>S.dog&&S.stamps.includes('dog')&&S.home.stash.dogbed===1);
+city.puppyFollows=await run(()=>{at(400);key.right=1;wait(1.5);key.right=0;wait(1);const d=dogPos();return Math.abs(d.x-(P.x+9))<40&&d.sit});
+let m0=await run(()=>S.money);await meet('yan');city.noodles=await run(m=>S.money===m-personOf('yan').treat&&S.cuppa===S.day,m0);
+m0=await run(()=>S.money);await meet('sam');city.busker=await run(m=>S.money===m-personOf('sam').treat,m0);
+m0=await run(()=>S.money);await meet('ziggy');
+city.clawSwings=await run(()=>{const xs=[];for(let i=0;i<120;i++){wait(.1);xs.push(S.claw.x)}return S.panel==='claw'&&Math.min(...xs)>=12&&Math.max(...xs)<=188&&Math.max(...xs)-Math.min(...xs)>150});
+await run(()=>{S.claw.x=claw.prizes[0].x;S.claw.dir=1});await cp.locator('#drop').dispatchEvent('click');
+city.clawWins=await run(m=>{wait(claw.secs+.3);return S.claw.won==='plushbear'&&S.home.stash.plushbear===1&&S.money===m-M.clawCost&&S.stamps.includes('claw')},m0);
+await cp.click('#again');await run(()=>{S.claw.x=(claw.prizes[0].x+claw.prizes[1].x)/2});await cp.locator('#drop').dispatchEvent('click');
+city.clawMisses=await run(()=>{wait(claw.secs+.3);return S.claw.won===null&&!!$('again')});
+await shut();city.clawCloses=await run(()=>!S.panel);
+city.tapsTalk=await run(()=>{at(personOf('coco').x-60);wait(.1);return true});await cp.waitForTimeout(300);
+const pt2=await run(()=>{const r=cv.getBoundingClientRect();return {x:r.left+(personOf('coco').x-cam)*r.width/VW,y:r.top+170*r.height/C.viewH}});
+await cp.touchscreen.tap(pt2.x,pt2.y);await cp.waitForTimeout(1600);city.tapsTalk=await run(()=>!!S.talk&&S.talk.who==='Coco');
+await run(()=>{S.talk=null;showTalk();travel('town','train');wait(C.tripSecs+.2)});
+city.homeByTrain=await run(()=>S.where==='town'&&Math.abs(P.x+9-places.city.stand)<2);
+city.stationDoesNotSplash=await run(()=>zones.every(z=>Math.abs(gap(z,places.city.stand))>=C.splashHalf));
+await run(()=>{enter('home');for(const id of ['recordplayer','dogbed','piano','plushbear']){S.home.stash[id]--;const it={id,x:120+S.home.items.length*30,y:C.furnBase,flip:false};S.home.items.push(it)}});
+const useIt=id=>run(id=>{const i=S.home.items.findIndex(t=>t.id===id);$('toast').hidden=true;at(S.home.items[i].x);things().find(t=>t.id==='item'+i).act()},id);
+const played=[];for(let i=0;i<3;i++){await useIt('recordplayer');played.push(await run(()=>S.record+':'+trackNow()))}
+city.recordsPlayInTurn=played.join()==='jazz:jazz,disco:disco,:street';
+await useIt('recordplayer');
+city.puppyInBed=await run(()=>{const bed=S.home.items.find(i=>i.id==='dogbed'),d=dogPos();return d.sit&&d.x===bed.x});
+city.allTunesPlay=await run(()=>Object.values(tracks).every(t=>t.voices.every(v=>v.notes.every(n=>n==='.'||n==='-'||(v.wave==='drum'?'kh'.includes(n):Number.isFinite(pitch(n)))))));
+await run(()=>showWardrobe());
+city.wardrobeShowsOwned=await run(()=>!!$('panel').querySelector('[data-wear="coat:flamingo"]')&&!$('panel').querySelector('[data-wear="coat:gold"]'));
+await shut();
+const kept=await run(()=>JSON.stringify([S.dog,S.records,S.record,S.wardrobe,S.home,S.hats]));
+await reload(cp);
+city.survivesReload=await run(k=>JSON.stringify([S.dog,S.records,S.record,S.wardrobe,S.home,S.hats])===k,kept);
+
+// 12. Pictures.
 const phone={viewport:{width:390,height:780},hasTouch:true,isMobile:true,deviceScaleFactor:2};
 const wide={viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:2};
 const shot=async(name,o,fn)=>{const p=await open(o);await p.evaluate(fn);await p.waitForTimeout(600);await p.screenshot({path:path.join(OUT,name)})};
@@ -348,6 +399,7 @@ const street=x=>`(()=>{weekOne();S.owned.push(...upgrades.map(u=>u.id));toWeekTw
 await Promise.all([
   shot('book-phone.png',phone,()=>{weekOne();toWeekTwo();S.cat.love=2;S.story={nan:3,kev:1};like('nan','crumbs',9);S.money=300;S.hats=['cap'];S.hat='cap';S.stamps=['open','regular','story'];overlay(showBook);$('panel').scrollTop=0}),
   outing('home',180,[undefined]),outing('home',180,[phone],'-phone'),outing('village',600,[undefined]),outing('seaside',350,[undefined]),outing('seaside',742,[phone],'-phone'),
+  outing('city',300,[undefined]),outing('city',980,[phone],'-phone'),
   shot('rain.png',phone,()=>{weekOne();toWeekTwo();S.weather='rain';S.hat='bobble';S.day=M.marketDay+1;closePanel();startDay();settle();$('toast').hidden=true;at(1100);wait(.5)}),
   shot('snow.png',undefined,()=>{weekOne();toWeekTwo();S.weather='snow';S.cat.love=M.catAdopt;S.hat='party';S.day=M.marketDay+1;closePanel();startDay();settle();$('toast').hidden=true;at(1060);key.left=1;wait(.6);key.left=0}),
   shot('cakes-phone.png',phone,()=>{weekOne();toWeekTwo();closePanel();openGame('cakes',()=>{});Object.assign(S.game.mine,{base:1,icing:0});cakesDraw(S.game)}),
