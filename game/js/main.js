@@ -10,11 +10,18 @@ function hud(){
     if(remaining()>1)s+=' · '+fill(TXT.left,{n:remaining()});
     else if(!remaining())s+=' · '+actors[q.j.owner].name;
   }
+  if(away())s=S.deco?TXT.decoHint:here().name;
   if($('goal').textContent!==s)$('goal').textContent=s;
-  $('hint').hidden=S.done.length>0;
-  $('day').hidden=S.phase!=='day';
-  $('book').hidden=$('menu').hidden=!!(S.talk||S.game);
-  const b=near();$('act').textContent=S.talk?TXT.next:TXT.talk;$('act').style.opacity=S.talk||b?1:.55;
+  $('hint').hidden=S.done.length>0||away();
+  $('day').hidden=S.phase!=='day'||!!S.deco;
+  $('decorate').hidden=S.where!=='home'||!!(S.deco||S.talk||S.game||S.trip);
+  $('book').hidden=$('menu').hidden=!!(S.talk||S.game||S.deco);
+  $('deco').hidden=!S.deco||!!S.panel;
+  for(const n of ['left','right','flip','away'])$('deco-'+n).disabled=!picked();
+  document.body.classList.toggle('deco',!!S.deco);
+  const b=near(),label=S.talk?TXT.next:b?.label||TXT.talk;
+  if($('act').textContent!==label)$('act').textContent=label;
+  $('act').style.opacity=S.talk||b?1:.55;
 }
 function size(){
   const d=devicePixelRatio||1,bar=innerWidth<=C.phoneW?C.padBar:0,W=Math.round(innerWidth*d),H=Math.round((innerHeight-bar)*d);
@@ -27,7 +34,8 @@ function bind(){
   const map={arrowleft:'left',a:'left',arrowright:'right',d:'right',arrowdown:'down',s:'down'};
   addEventListener('keydown',e=>{
     wake();const k=e.key.toLowerCase(),btn=e.target.tagName==='BUTTON';
-    if(S.panel){if(k==='escape'){if(S.panel==='book'||S.panel==='menu')closeOverlay();else if(S.panel==='board'&&S.phase==='day')closePanel()}return}
+    if(S.panel){if(k==='escape'){if(OVER.includes(S.panel))closeOverlay();else if(S.panel==='board'&&S.phase==='day')closePanel()}return}
+    if(S.deco){if(k==='escape')decoDone();else if(map[k]&&DECO[map[k]]){e.preventDefault();DECO[map[k]]()}return}
     const pick=S.talk&&S.talk.i===S.talk.list.length-1&&S.talk.choices?.[k-1];
     if(pick)return choose(pick);
     if(map[k]){key[map[k]]=1;e.preventDefault()}
@@ -54,15 +62,21 @@ function bind(){
   for(const [id,show] of [['book',showBook],['menu',showMenu]]){
     $(id).textContent=TXT[id];$(id).addEventListener('click',e=>{e.currentTarget.blur();if(S.panel===id)closeOverlay();else overlay(show)});
   }
-  cv.addEventListener('pointerdown',e=>{wake();tap(e);if(e.pointerId!==undefined&&S.goto)cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointerdown',e=>{wake();tap(e);if(e.pointerId!==undefined&&(S.goto||S.deco))cv.setPointerCapture(e.pointerId)});
   // Holding a finger down keeps you heading for it.
-  cv.addEventListener('pointermove',e=>{if(e.buttons&&S.goto&&!S.goto.who)S.goto.x=spot(e).x});
+  cv.addEventListener('pointermove',e=>{if(S.deco)return decoMove(e);if(e.buttons&&S.goto&&!S.goto.who)S.goto.x=Math.max(away()?8:-C.town,Math.min(away()?roomWidth()-8:2*C.town,spot(e).x))});
+  for(const n of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(n,decoUp);
+  $('decorate').textContent=TXT.decorate;$('decorate').addEventListener('click',e=>{e.currentTarget.blur();decorate()});
+  for(const [n,word] of [['left','◀'],['right','▶'],['flip',TXT.flip],['away',TXT.putAway],['shop',TXT.shopWord],['done',TXT.decoDone]]){
+    const b=$('deco-'+n);b.textContent=word;b.addEventListener('click',()=>{DECO[n]();hud()});
+  }
   addEventListener('resize',size);addEventListener('pagehide',save);
 }
 // Puts the player back where the save says they were.
 function resume(){
+  if(away()){if(places[S.where])stand(entry());else S.where='town'}
   if(S.day>0&&S.cat.x===undefined)newCatSpot();
-  if(!S.intro){const i=one('intro');return say(i.getAttribute('who'),lines(i),()=>{S.intro=true;save()})}
+  if(!S.intro){const i=one('intro');return say(i.getAttribute('who'),lines(i),()=>{S.intro=true;S.seen.push('moved');save()})}
   if(S.phase==='story'){if(opened()===storyShops().length)S.evening=M.eveningDelay;return}
   if(S.phase==='morning'){if(S.plan.length)showBoard();else morning();return}
   if(S.phase==='evening'&&S.report)return showEvening();
@@ -70,9 +84,9 @@ function resume(){
 }
 const get=async(u,t)=>{const r=await fetch(u);if(!r.ok)throw Error(u);return r[t]()};
 const pic=n=>new Promise((ok,no)=>{const i=img[n]=new Image();i.onload=ok;i.onerror=no;i.src=n+'.png'});
-Promise.all([get('game.xml','text'),get('atlas.json','json'),...['sky','clouds','far','mid','main','sprites','closed'].map(pic)]).then(([xml,atlas])=>{
+Promise.all([get('game.xml','text'),get('atlas.json','json'),...['sky','clouds','far','mid','main','sprites','closed','village','seaside'].map(pic)]).then(([xml,atlas])=>{
   X=new DOMParser().parseFromString(xml,'application/xml');if(X.querySelector('parsererror'))throw Error('xml');
-  ATLAS=atlas;read();load();cut();size();bind();place();
+  ATLAS=atlas;read();load();settleIn();cut();dress();size();bind();place();
   $('title').textContent=TXT.title;$('hint').textContent=matchMedia('(pointer: coarse)').matches?TXT.hintTouch:TXT.hintKeys;
   P.x=C.startX;P.y=C.ground;cam=P.x-VW*C.camLead;
   [674,684,694,1075,1086,306].forEach(x=>birds.push({x,t:0}));

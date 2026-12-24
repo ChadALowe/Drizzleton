@@ -6,7 +6,7 @@
     splashHalf="32" splashWarn="90" splashBelow="12" gullNear="26" gullReach="4"
     cloudDrift="2.2" beatDelay="2.2" leaveSecs="3" leaveSpeed="45" foeSpeed="22" bumpReach="9" bumpHeight="18" bumpCool="4" stunSecs="1.5"
     diggerX="985" signX="1046" driveSecs="9" driveSpeed="30" clouds="0.05" far="0.15" mid="0.4" basePeds="1" confetti="160" burst="40" partySecs="40" camLead="0.42"
-    mapW="180" mapY="12" perchBelow="140" duskAlpha="0.22" tapReach="14" tapStop="3" rainDrops="90" snowFlakes="70" fogAlpha="0.45" catDelay="34" catFind="12" heartSecs="1.4" duskColour="#141238" ledgeTop="#eccb78" ledgeEdge="#96703a" ledgeShade="#1d1a2e"/>
+    mapW="180" mapY="12" perchBelow="140" duskAlpha="0.22" tapReach="14" tapStop="3" rainDrops="90" snowFlakes="70" fogAlpha="0.45" catDelay="34" roomW="360" roomTop="72" roomFloor="168" furnBase="172" rugBase="190" wallLow="150" wallHigh="102" nudge="4" panEdge="24" panSpeed="90" tripSecs="3.2" cuppaWalk="1.2" biteMin="2" biteMax="5" biteSecs="1.3" shellCount="4" shellFrom="430" shellTo="600" growPad="7" catFind="12" heartSecs="1.4" duskColour="#141238" ledgeTop="#eccb78" ledgeEdge="#96703a" ledgeShade="#1d1a2e"/>
   <save key="drizzleton-high-street-2" old="drizzleton-high-street-1"/>
   <text title="Save the High Street" shops="Week 1 · {n} of {total} shops open" days="Monday,Tuesday,Wednesday,Thursday,Friday"
     dayLine="Week {week} · {day} · £{money}" talk="Talk" next="Next" which="What'll it be?"
@@ -17,6 +17,14 @@
     stampsHead="Stamps" forecast="Weather: {text}" market="Market day. Stalls are up and every till is busier." story="{name} gave you {what}."
     noJob="Find someone with a ! over them" planned="{n} left on your list" nothingPicked="Open Today to choose what to do"
     spilled="Spilled! Go back to {name} for another." splash="Splash!" dry="Splash! Good job you have wellies."
+    goIn="Go in" taxiButton="Taxi" planeButton="Fly" homeButton="Go home" decorate="Decorate" decoHint="Drag things about" flip="Flip" putAway="Put away" shopWord="Shop" decoDone="Done"
+    homeName="Home" gratis="Free" leave="Go out" sleep="Sleep" change="Change" listen="Radio" brew="Cuppa" pet="Pet" look="Look" cast="Cast" reel="Reel in!" plant="Plant" harvest="Pick" check="Look" feed="Feed" sell="Sell shells · £{n}" noShells="No shells yet. Try the sand."
+    busy="Finish what you're doing first." needMoney="You need £{n} for that." sleepAsk="Call it a night?" sleepYes="Sleep till morning" notYet_="Not yet" notTired="Not tired yet. There are shutters to open." cuppaDone="Lovely cuppa. There's a spring in your step." cuppaHad="One's enough for today."
+    goAsk="Return trip to {place}: £{n}." goYes="Let's go" goNo="Not today" tripTo="Off to {place}" tripHome="Heading home"
+    cosy="Cosiness {n} of {need}" cosyDone="Cosy home: +1 daylight each day." rested="You slept well: +1 daylight." placed="In your room: {n}" inStore="Place ({n})" homeSoon="It'll be waiting at home." furnitureTab="Furniture" wallsTab="Walls" floorsTab="Floors" using="In use" use="Use"
+    wardrobeTitle="Wardrobe" skinHead="Skin" hairHead="Hair colour" styleHead="Hair" coatHead="Coat" legsHead="Trousers" hatHead="Hat" noHats="No hats yet. See the scrapbook." noHat="No hat"
+    seedAsk="What'll you plant?" seedRow="{name} · £{n}" never="Nothing, thanks" planted="Planted. Come back in {n} days." growing="Ready in {n} days." needDays="Growing. Sleep a few nights and come back." harvested="{name}! Sold for £{n}."
+    fed="The ducks approve." iced="A ninety-nine with a flake." casting="Line's out. Wait for a bite..." bite="A bite!" missed="It got away." caught="{name}! £{n}." caughtBoot="An old boot. Lovely." noCasts="The fish have had enough for today." shellGot="A shell ({n})"
     hintKeys="Arrows or click to walk. Hold Space to jump higher, E talks, Down drops." hintTouch="Tap the street to walk. Hold Jump to climb."
     left="{n} left" closedOwner="Not open yet. Come back when you've helped a few others." loadFail="The game did not load. Reload the page to try again."
     morningTitle="{day}, week {week}" daylight="Daylight used: {used} of {total}" start="Start the day" back="Back to the street" closeUp="Close up for today"
@@ -80,7 +88,7 @@
     <a id="flatley" name="Gideon Flatley" sprite="flatley" x="332" hidden="true" idle="Alright. The chips are very good."/>
   </actors>
 
-  <intro who="bev"><l>Oh, you're back! Look at the state of the place. Shutters everywhere.</l><l>At the end of next month the council votes on flattening the High Street for a car park.</l><l>That digger is Gideon Flatley's. He has the car park all drawn up already.</l><l>Get six shops open, keep them busy, and the council won't dare.</l><l>Anything with a gold edge, you can climb. Priya at Crumbs, just along there, is the one to start with.</l></intro>
+  <intro who="bev"><l>Oh, you're back! Look at the state of the place. Shutters everywhere.</l><l>At the end of next month the council votes on flattening the High Street for a car park.</l><l>That digger is Gideon Flatley's. He has the car park all drawn up already.</l><l>Get six shops open, keep them busy, and the council won't dare.</l><l>Anything with a gold edge, you can climb. Priya at Crumbs, just along there, is the one to start with.</l><l>And your house keys came through! It's the first terrace on Marmalade Row, with the little house sign.</l><l>Fancy a day out? There's a taxi stand and an airfield bus just past the church.</l></intro>
 
   <!-- Week one. type: collect (pick up items), chase (catch the gull), visit (reach people) -->
   <jobs>
@@ -139,7 +147,8 @@
     tip="8" maxStock="5" startStock="3" decay="1" errandStock="3" shiftStock="2" quietAt="0"
     base="4" perStock="2" perRegular="5" rumourCut="0.5" chats="3" regularAt="2" chatAffinity="2" errandAffinity="1"
     supportNeeded="70" supportStory="3" chapters="3" catAdopt="4" catGift="12" marketDay="4" marketBonus="5" perfectBonus="10" supportRegular="3" supportStock="1" supportUpgrade="2" supportDrone="10" droneDay="7"
-    moveFrom="2" moveEvery="2" moveLasts="2" giftCost="40" giftStock="4" cheerStock="2" eveningDelay="1.5" wonBonus="100" openingGift="40"/>
+    moveFrom="2" moveEvery="2" moveLasts="2" giftCost="40" giftStock="4" cheerStock="2" eveningDelay="1.5" wonBonus="100" openingGift="40"
+    cosyGoal="30" cosyDaylight="1" shellPrice="3" iceCream="3" duckBread="1" castsPerDay="3"/>
 
   <shops>
     <shop id="cod" name="Oh My Cod" owner="terry" slots="318,262,340" game="fry"/>
@@ -158,6 +167,88 @@
     <s x="450" y="102"/><s x="501" y="162"/><s x="657" y="164"/><s x="733" y="144"/><s x="771" y="146"/><s x="844" y="134"/>
     <s x="1193" y="86"/><s x="1193" y="145"/><s x="1236" y="86"/><s x="1236" y="112"/><s x="1280" y="86"/><s x="1329" y="137"/><s x="1395" y="164"/>
   </spots>
+
+  <!-- Your house, the village and the seaside. "stand" is where you set off from in town. -->
+  <places>
+    <place id="home" name="Home" door="38" exit="22" windows="104,262"/>
+    <place id="village" name="Little Puddling" width="768" by="cab" fare="10" stand="606" back="30" pond="427,521" beds="624,669,714" ducksAt="470">
+      <person id="hettie" name="Hettie" sprite="hettie" x="352" shop="true"><l>Everything in here has had a previous life. So have I.</l></person>
+      <person id="rupert" name="Rupert" sprite="rupert" x="588"><l>Beds are yours if you want them. Plant something.</l><l>Pumpkins take patience. I have none, so I grow carrots.</l></person>
+    </place>
+    <place id="seaside" name="Gullhaven" width="768" by="plane" fare="25" stand="684" back="36" fishAt="742">
+      <person id="marge" name="Marge" sprite="marge" x="314" shop="true"><l>Shells, hats, fish tanks. Bring me shells and I'll pay you for them.</l></person>
+      <person id="dev" name="Dev" sprite="dev" x="389" treat="true"><l>Ninety-nine? Flake's included. I'm not an animal.</l></person>
+    </place>
+  </places>
+
+  <!-- at: floor, wall, rug, or small (sits on anything with a "surf" height). "where" is the only place that sells it. -->
+  <furniture>
+    <f id="bed" name="Bed" cost="0" cosy="4" at="floor" act="sleep"/>
+    <f id="wardrobe" name="Wardrobe" cost="0" cosy="2" at="floor" act="wardrobe"/>
+    <f id="rug" name="Red rug" cost="0" cosy="2" at="rug"/>
+    <f id="kettle" name="Kettle" cost="0" cosy="1" at="floor" act="cuppa"/>
+    <f id="sofa" name="Sofa" cost="60" cosy="5" at="floor" act="say"><l>Just five minutes. Maybe ten.</l><l>You found 20p down the back. You left it there.</l></f>
+    <f id="armchair" name="Armchair" cost="40" cosy="4" at="floor" act="say"><l>A proper sit down.</l></f>
+    <f id="table" name="Table" cost="30" cosy="2" at="floor" surf="14"/>
+    <f id="chair" name="Chair" cost="20" cosy="1" at="floor"/>
+    <f id="lamp" name="Floor lamp" cost="25" cosy="3" at="floor" glow="true"/>
+    <f id="bookshelf" name="Bookshelf" cost="45" cosy="4" at="floor" surf="34" act="say"><l>You read one page. Excellent page.</l><l>A book on gulls. Know your enemy.</l><l>Mr Okafor was right about this one.</l></f>
+    <f id="plant" name="Cheese plant" cost="15" cosy="2" at="small" act="say"><l>You tell the plant about your day.</l><l>A new leaf! Good for them.</l></f>
+    <f id="tv" name="Telly" cost="80" cosy="3" at="floor" act="say"><l>A programme about someone's extension.</l><l>Local news: council still deciding things.</l><l>Snooker. Weirdly relaxing.</l></f>
+    <f id="radio" name="Radio" cost="30" cosy="2" at="small" act="music"/>
+    <f id="fireplace" name="Fireplace" cost="120" cosy="8" at="floor" surf="30" glow="true" act="say"><l>Toes: toasted.</l><l>Crackle, pop. Bliss.</l></f>
+    <f id="catbed" name="Cat bed" cost="20" cosy="3" at="floor" act="cat"/>
+    <f id="beanbag" name="Beanbag" cost="25" cosy="3" at="floor" act="say"><l>You may never get up.</l></f>
+    <f id="painting" name="Painting" cost="35" cosy="3" at="wall"/>
+    <f id="wallclock" name="Clock" cost="25" cosy="2" at="wall"/>
+    <f id="poster" name="Seaside poster" cost="10" cosy="1" at="wall"/>
+    <f id="mirror" name="Mirror" cost="30" cosy="2" at="wall" act="wardrobe"/>
+    <f id="rocker" name="Rocking chair" cost="55" cosy="5" at="floor" where="village" act="say"><l>Creak. Creak. Creak.</l></f>
+    <f id="dresser" name="Welsh dresser" cost="90" cosy="6" at="floor" surf="18" where="village"/>
+    <f id="quilt" name="Patchwork rug" cost="40" cosy="5" at="rug" where="village"/>
+    <f id="jug" name="Jug of flowers" cost="20" cosy="3" at="small" where="village" act="say"><l>Smells like Little Puddling.</l></f>
+    <f id="fishtank" name="Fish tank" cost="75" cosy="6" at="floor" surf="26" glow="true" where="seaside" act="say"><l>You feed the fish. They act as if they've never been fed.</l></f>
+    <f id="shelllamp" name="Shell lamp" cost="35" cosy="4" at="small" glow="true" where="seaside"/>
+    <f id="deckchair" name="Deckchair" cost="30" cosy="3" at="floor" where="seaside" act="say"><l>You only got your fingers caught once.</l></f>
+    <f id="anchor" name="Old anchor" cost="25" cosy="2" at="wall" where="seaside"/>
+  </furniture>
+  <start><i id="wardrobe" x="70"/><i id="kettle" x="140"/><i id="rug" x="200"/><i id="bed" x="320"/></start>
+
+  <papers>
+    <p id="cream" name="Plain cream" cost="0" cosy="0" pattern="plain" a="#e9d8b4" b="#dcc79e"/>
+    <p id="rose" name="Rose stripe" cost="30" cosy="3" pattern="stripe" a="#d99a9a" b="#e8b4ac"/>
+    <p id="sage" name="Sage dots" cost="30" cosy="3" pattern="dots" a="#9db58c" b="#d8e2c0"/>
+    <p id="gingham" name="Blue gingham" cost="35" cosy="3" pattern="check" a="#b9cbe4" b="#8fa8d0"/>
+    <p id="brick" name="Bare brick" cost="45" cosy="3" pattern="brick" a="#a04f43" b="#7a3a3c"/>
+    <p id="night" name="Starry night" cost="60" cosy="4" pattern="stars" a="#2f3349" b="#ffe27a"/>
+    <p id="meadow" name="Meadow" cost="40" cosy="4" pattern="flowers" a="#cfe0b0" b="#c8414b" where="village"/>
+    <p id="waves" name="Sea waves" cost="40" cosy="4" pattern="waves" a="#8fc0d0" b="#e8f4f8" where="seaside"/>
+  </papers>
+  <floorings>
+    <p id="oak" name="Oak boards" cost="0" cosy="0" pattern="boards" a="#9a7250" b="#6e4a34"/>
+    <p id="walnut" name="Dark boards" cost="30" cosy="2" pattern="boards" a="#5f4238" b="#3f2c28"/>
+    <p id="tiles" name="Chequer tiles" cost="40" cosy="2" pattern="check" a="#e8e4e0" b="#3a3550"/>
+    <p id="redpile" name="Red carpet" cost="45" cosy="3" pattern="carpet" a="#9a3a46" b="#b04a54"/>
+    <p id="mosspile" name="Moss carpet" cost="45" cosy="3" pattern="carpet" a="#4f6e48" b="#628258"/>
+  </floorings>
+
+  <!-- Clothes you can change at home. The first of each is what you start in. -->
+  <clothes>
+    <skin><o id="light" name="Light" colour="#f0c39c"/><o id="tan" name="Tan" colour="#e0a37e"/><o id="brown" name="Brown" colour="#b9785a"/><o id="deep" name="Deep" colour="#6b4236"/></skin>
+    <style><o id="short" name="Short" sprite="player"/><o id="long" name="Long" sprite="long"/></style>
+    <hair><o id="brown" name="Brown" colour="#7c4b34"/><o id="black" name="Black" colour="#22202f"/><o id="blond" name="Blond" colour="#d8a24a"/><o id="ginger" name="Ginger" colour="#c0572a"/><o id="grey" name="Grey" colour="#b9b4b6"/><o id="pink" name="Pink" colour="#e86aa8" cost="40"/><o id="blue" name="Blue" colour="#3f8fd0" cost="40"/></hair>
+    <coat><o id="mustard" name="Mustard" colour="#f2bf2e"/><o id="red" name="Postbox red" colour="#c8313c" cost="30"/><o id="navy" name="Navy" colour="#2f4f80" cost="30"/><o id="green" name="Bottle green" colour="#3f7e55" cost="30"/><o id="plum" name="Plum" colour="#8a4a78" cost="45"/><o id="teal" name="Teal" colour="#2b9f9a" cost="45"/><o id="cloud" name="Cloud" colour="#e8e4e0" cost="45"/><o id="ink" name="Ink" colour="#3a3550" cost="60"/></coat>
+    <legs><o id="navy" name="Navy" colour="#35507f"/><o id="black" name="Black" colour="#2f2a40"/><o id="khaki" name="Khaki" colour="#8a7a50" cost="20"/><o id="grey" name="Grey" colour="#6b6c7b" cost="20"/><o id="red" name="Red" colour="#a8404a" cost="35"/><o id="cream" name="Cream" colour="#d6c5a4" cost="35"/></legs>
+  </clothes>
+
+  <crops>
+    <c id="carrot" name="Carrots" seed="5" sell="16" days="1" colour="#e4872e"/>
+    <c id="berry" name="Strawberries" seed="10" sell="32" days="2" colour="#d8313c"/>
+    <c id="pumpkin" name="Pumpkins" seed="20" sell="65" days="3" colour="#f0a030"/>
+  </crops>
+  <catches>
+    <c name="Mackerel" value="8" weight="6"/><c name="Crab" value="12" weight="3"/><c name="Golden carp" value="35" weight="1"/><c name="Boot" value="0" weight="2"/>
+  </catches>
 
   <!-- Daily errands, two or more per shop. climb="true" hides things up high. -->
   <errands>
@@ -198,6 +289,8 @@
     <remind>Everyone on the street. Follow the arrow, then back to me.</remind>
     <done><l>Every single name! Right. Off to the council I go.</l></done>
   </petition>
+
+  <moved who="bev"><l>Big news! Your house keys came through. First door on Marmalade Row, under the little house sign.</l><l>Make yourself at home. And there's a taxi stand and an airfield sign past the church, if you fancy a day out.</l></moved>
 
   <weektwo who="bev"><l>Six shutters up. Now comes the hard bit: keeping them that way.</l><l>Each morning, pick what you'll do. There's never daylight for everything.</l><l>Look after a shop or it goes quiet. Send neighbours somewhere and they'll keep going.</l><l>The vote's at the end of week four. Make them love this street.</l></weektwo>
   <chats><ask><l>I'm after somewhere to spend a tenner. Where should I go?</l><l>Haven't been out in weeks. What's good round here?</l><l>Where would you go, then?</l></ask></chats>
@@ -297,12 +390,14 @@
     <hat id="straw" name="Straw boater" cost="150"/>
     <hat id="party" name="Party hat" cost="200"/>
     <hat id="crown" name="Council-beater's crown" cost="0" prize="true"/>
+    <hat id="flowers" name="Flower crown" cost="60" where="village"/><hat id="sunhat" name="Sun hat" cost="50" where="seaside"/><hat id="captain" name="Captain's cap" cost="110" where="seaside"/>
   </hats>
 
   <stamps>
     <stamp id="open" name="Six shutters up"/><stamp id="regular" name="First regular"/><stamp id="perfect" name="Perfect shift"/>
     <stamp id="cat" name="Cat's friend"/><stamp id="story" name="Good listener"/><stamp id="allstories" name="Heart of the street"/>
     <stamp id="upgrades" name="Street of dreams"/><stamp id="vote" name="Saved the High Street"/>
+    <stamp id="outfit" name="New look"/><stamp id="home" name="Cosy home"/><stamp id="village" name="Little Puddling"/><stamp id="seaside" name="Gullhaven"/><stamp id="harvest" name="Green fingers"/><stamp id="fish" name="Catch of the day"/>
   </stamps>
 
   <!-- Games at the other four shops. -->
@@ -372,5 +467,5 @@
     </track>
   </music>
 
-  <sounds jumpUp="330,520" pick="660,990" talk="420" open="523,659,784,1047" fail="300,200" purr="180,220,180,220,180" splash="180,140" step="0.08" gain="0.04"/>
+  <sounds bite="880,1175" jumpUp="330,520" pick="660,990" talk="420" open="523,659,784,1047" fail="300,200" purr="180,220,180,220,180" splash="180,140" step="0.08" gain="0.04"/>
 </game>

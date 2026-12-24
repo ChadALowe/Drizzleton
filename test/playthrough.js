@@ -1,5 +1,5 @@
-// Plays the game end to end in a real browser: week one, the managed weeks, both shop games
-// and the vote, then checks saves, controls, reachable places and takes pictures.
+// Plays the game end to end in a real browser: week one, the managed weeks, every shop game,
+// the vote, the house and the trips out, then checks saves, controls, reachable places and takes pictures.
 const {chromium}=require('playwright');
 const http=require('http'),fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..','game'),OUT=path.join(__dirname,'..','build');
@@ -229,14 +229,125 @@ out.unreachable=await r.evaluate(()=>{S.talk=null;S.guard=0;
   const need=[...spots,...jobs.flatMap(j=>[...j.items,...j.perches])];
   return need.filter(n=>!surf.some((s,i)=>seen.has(i)&&s.y===n.y&&n.x>=s.x0-6&&n.x<=s.x1+6))});
 
-// 9. Pictures.
+// 9. Your own house: going in, decorating by touch, changing clothes and sleeping.
+const hp=await open(touch);
+await hp.evaluate(()=>{skip();S.seen.push(...beats.map(b=>b.id),'moved');weekOne();toWeekTwo();startDay();skip();settle();S.money=2000;$('toast').hidden=true;at(places.home.door)});
+const house=out.house={};
+const inPage=(fn,a)=>hp.evaluate(fn,a);
+// Where a point in the current place is on the glass.
+const glass=(x,y)=>inPage(([x,y])=>{const r=cv.getBoundingClientRect();return {x:r.left+(x-cam)*r.width/VW,y:r.top+y*r.height/C.viewH}},[x,y]);
+const drag=async(from,to)=>{await hp.mouse.move(from.x,from.y);await hp.mouse.down();await hp.mouse.move(to.x,to.y,{steps:8});await hp.mouse.up()};
+const settleShot=()=>hp.waitForTimeout(250);
+house.doorOffered=await inPage(()=>{hud();return $('act').textContent===TXT.goIn&&$('decorate').hidden});
+await hp.click('#act');await settleShot();
+house.entered=await inPage(()=>S.where==='home'&&S.home.items.length===4&&!$('decorate').hidden);
+await hp.click('#decorate');await hp.click('#deco-shop');
+house.shopTabs=await inPage(()=>S.panel==='shop'&&!!$('wallsTab')&&!document.querySelector('[data-buy=rocker]'));
+await hp.click('[data-buy=sofa]');await settleShot();
+house.bought=await inPage(()=>S.money===2000-item('sofa').cost&&S.home.items.length===5&&S.deco.sel===4&&!S.panel);
+let it=await inPage(()=>({...S.home.items[4]}));
+await drag(await glass(it.x,it.y-8),await glass(it.x+45,it.y-8));
+house.dragged=await inPage(x=>Math.abs(S.home.items[4].x-x-45)<6,it.x);
+await hp.click('#deco-left');house.nudged=await inPage(x=>S.home.items[4].x<x+45,it.x);
+await hp.click('#deco-flip');house.flipped=await inPage(()=>S.home.items[4].flip===true);
+await hp.click('#deco-away');house.putAway=await inPage(()=>S.home.items.length===4&&S.home.stash.sofa===1&&$('deco-away').disabled);
+await hp.click('#deco-shop');const before=await inPage(()=>S.money);await hp.click('[data-buy=sofa]');
+house.placedAgainFree=await inPage(m=>S.money===m&&S.home.items.length===5&&!S.home.stash.sofa,before);
+// a plant dropped on a table sits on it
+await inPage(()=>{S.home.items.length=4;for(const [id,x] of [['table',150],['plant',230]])S.home.items.push({id,x,y:C.furnBase,flip:false});S.deco.sel=-1;S.deco.cam=60;wait(.1)});await settleShot();
+it=await inPage(()=>({...S.home.items[5]}));await drag(await glass(it.x,it.y-10),await glass(150,it.y-30));
+house.sitsOnTable=await inPage(()=>S.home.items[5].y===S.home.items[4].y-item('table').surf);
+const cam0=await inPage(()=>S.deco.cam);await drag(await glass(cam0+150,100),await glass(cam0+60,100));
+house.roomPans=await inPage(c=>S.deco.cam>c+20,cam0);
+await hp.click('#deco-shop');await hp.click('#wallsTab');await hp.click('[data-buy=rose]');await hp.click('#floorsTab');await hp.click('[data-buy=tiles]');
+house.decorated=await inPage(()=>S.home.paper==='rose'&&S.home.floor==='tiles');
+await hp.click('#furnitureTab');
+const light=await inPage(()=>daylight());
+for(const id of ['fireplace','bookshelf','armchair']){await hp.click(`[data-buy=${id}]`);await hp.click('#deco-shop')}
+house.cosyAddsDaylight=await inPage(d=>cosiness()>=M.cosyGoal&&daylight()===d+M.cosyDaylight&&S.stamps.includes('home'),light);
+await inPage(()=>closeOverlay());await hp.click('#deco-done');
+house.doneDecorating=await inPage(()=>!S.deco&&!document.body.classList.contains('deco'));
+const use=id=>inPage(id=>{$('toast').hidden=true;at(S.home.items.find(i=>i.id===id).x);things().find(t=>t.id==='item'+S.home.items.findIndex(i=>i.id===id)).act()},id);
+await use('kettle');house.cuppa=await inPage(()=>S.cuppa===S.day);
+await use('wardrobe');
+house.wardrobeOpens=await inPage(()=>S.panel==='wardrobe');
+const coins=await inPage(()=>S.money);
+await hp.click('[data-wear="coat:red"]');await hp.click('[data-wear="hair:pink"]');await hp.click('[data-wear="style:long"]');await hp.click('[data-wear="skin:brown"]');await hp.click('[data-wear="legs:black"]');
+house.clothesPaidFor=await inPage(m=>S.money===m-70&&S.look.coat==='red'&&S.stamps.includes('outfit'),coins);
+house.clothesShow=await inPage(()=>{const markers=new Set(Object.values(ATLAS.dye).flat().map(d=>mixHex(d[0],null,0).join())),red=mixHex(clothes.coat[1].colour,null,0).join();
+  return ['me0','me3','mei'].every(n=>spr[n].every(c=>{const a=c.getContext('2d').getImageData(0,0,c.width,c.height).data,seen=new Set();for(let i=0;i<a.length;i+=4)if(a[i+3])seen.add(a[i]+','+a[i+1]+','+a[i+2]);return seen.has(red)&&![...seen].some(s=>markers.has(s))}))});
+await inPage(()=>closeOverlay());
+const room=await inPage(()=>JSON.stringify([S.home,S.look,S.money]));
+await reload(hp);
+house.survivesReload=await inPage(r=>S.where==='home'&&JSON.stringify([S.home,S.look,S.money])===r,room);
+const day=await inPage(()=>S.day);
+await use('bed');await inPage(()=>{skip();S.talk.choices[0].pick();S.talk=null;showTalk()});
+house.sleptToEvening=await inPage(()=>S.phase==='evening'&&S.panel==='evening');
+house.wakesAtHome=await inPage(d=>{nextDay();return S.day===d+1&&S.where==='home'&&S.panel==='board'},day);
+await inPage(()=>{startDay();skip();settle();at(places.home.exit);wait(.1);$('toast').hidden=true});await settleShot();
+let at_=await glass(await inPage(()=>places.home.exit),150);await hp.touchscreen.tap(at_.x,at_.y);await hp.waitForTimeout(900);
+house.tapDoorLeaves=await inPage(()=>S.where==='town'&&Math.abs(P.x+9-places.home.door)<2);
+await inPage(()=>{at(places.home.door+30);wait(.1)});await settleShot();
+at_=await glass(await inPage(()=>cam+near01(places.home.door,0)),170);await hp.touchscreen.tap(at_.x,at_.y);await hp.waitForTimeout(1200);
+house.tapDoorEnters=await inPage(()=>S.where==='home');
+await hp.click('#menu');house.noGoHomeAtHome=await inPage(()=>!$('gohome'));await inPage(()=>closeOverlay());
+await inPage(()=>goTown());await hp.click('#menu');await hp.click('#gohome');
+house.menuGoesHome=await inPage(()=>S.where==='home'&&!S.panel);
+
+// 10. Days out: the taxi to the village and the plane to the sea.
+const trips=out.trips={};
+await inPage(()=>{goTown();S.money=0;ride('village')});
+trips.needsFare=await inPage(()=>S.where==='town'&&!S.talk);
+await inPage(()=>{S.money=500;$('toast').hidden=true;at(places.village.stand)});
+await hp.click('#act');await inPage(()=>{skip();S.talk.choices[0].pick();S.talk=null;showTalk()});
+trips.byTaxi=await inPage(()=>S.where==='village'&&S.money===500-places.village.fare&&S.trip.by==='cab'&&S.stamps.includes('village'));
+trips.arrives=await inPage(()=>{wait(C.tripSecs+.2);return !S.trip});
+const act=id=>inPage(id=>{const t=things().find(t=>t.id===id);$('toast').hidden=true;at(t.x);things().find(t=>t.id===id).act()},id);
+const choose_=i=>inPage(i=>{skip();const c=S.talk.choices[i];S.talk=null;showTalk();c.pick()},i);
+await act('bed0');await choose_(0);
+trips.planted=await inPage(()=>S.beds[0].crop==='carrot'&&S.money===500-places.village.fare-crops[0].seed);
+await act('bed0');trips.notRipeYet=await inPage(()=>!!S.beds[0]);
+await inPage(()=>S.day++);const poor=await inPage(()=>S.money);await act('bed0');
+trips.harvested=await inPage(m=>!S.beds[0]&&S.money===m+crops[0].sell&&S.stamps.includes('harvest'),poor);
+await act('ducks');trips.ducksFed=await inPage(m=>S.money===m+crops[0].sell-M.duckBread,poor);
+await act('hettie');await choose_(0);
+await hp.click('[data-buy=rocker]');await hp.click('[data-buy=flowers]');await hp.click('[data-buy=meadow]');
+trips.villageShopping=await inPage(()=>S.home.stash.rocker===1&&S.hats.includes('flowers')&&S.home.paper==='meadow');
+await inPage(()=>closeOverlay());
+const paid=await inPage(()=>S.money);await act('back');
+trips.homeForFree=await inPage(m=>{wait(C.tripSecs+.2);return S.where==='town'&&S.money===m&&Math.abs(P.x+9-places.village.stand)<2},paid);
+await inPage(()=>{ride('seaside');skip();S.talk.choices[0].pick();S.talk=null;showTalk();wait(C.tripSecs+.2)});
+trips.byPlane=await inPage(()=>S.where==='seaside'&&S.stamps.includes('seaside'));
+trips.shells=await inPage(()=>{for(const s of shellSpots()){at(s.x);wait(.1)}return S.shells===C.shellCount&&shellSpots().length===0});
+const purse=await inPage(()=>S.money);await act('marge');await choose_(0);await hp.click('#sell');await hp.click('[data-buy=fishtank]');await hp.click('[data-buy=captain]');
+trips.seasideShopping=await inPage(m=>S.shells===0&&S.home.stash.fishtank===1&&S.hat==='captain'&&S.money===m+C.shellCount*M.shellPrice-item('fishtank').cost-hats.find(h=>h.id==='captain').cost,purse);
+await inPage(()=>closeOverlay());
+await act('pier');trips.lineOut=await inPage(()=>S.fish.state==='wait');
+trips.bite=await inPage(()=>{for(let i=0;i<300&&S.fish?.state!=='bite';i++)wait(.05);hud();return S.fish?.state==='bite'&&$('act').textContent===TXT.reel});
+const wet=await inPage(()=>S.money);await hp.click('#act');trips.reeledIn=await inPage(m=>!S.fish&&S.money>=m,wet);
+await act('pier');trips.getsAway=await inPage(()=>{wait(C.biteMax+C.biteSecs+.5);return !S.fish});
+await act('pier');await inPage(()=>{S.fish=null});await act('pier');
+trips.dailyLimit=await inPage(()=>!S.fish&&castsLeft()===0);
+const scoop=await inPage(()=>S.money);await act('dev');await choose_(0);
+trips.iceCream=await inPage(m=>S.money===m-M.iceCream,scoop);
+await act('back');trips.flewHome=await inPage(()=>{wait(C.tripSecs+.2);return S.where==='town'});
+house.newThingsPlace=await inPage(()=>{enter('home');decorate();showCatalogue();return !!document.querySelector('[data-buy=fishtank]')&&!!document.querySelector('[data-buy=rocker]')});
+
+// A save from before this update gets a furnished house and hears about it.
+await inPage(()=>{removeEventListener('pagehide',save);const d=JSON.parse(localStorage.getItem(store()));for(const k of ['where','townX','home','look','wardrobe','beds','beach','shells','casts','cuppa'])delete d[k];d.seen=d.seen.filter(s=>s!=='moved');d.phase='day';d.plan=[];localStorage.setItem(store(),JSON.stringify(d))});
+await reload(hp);
+trips.olderSaveMovesIn=await inPage(()=>{wait(.2);return S.where==='town'&&S.home.items.length===4&&S.talk?.who===actors.bev.name});
+
+// 11. Pictures.
 const phone={viewport:{width:390,height:780},hasTouch:true,isMobile:true,deviceScaleFactor:2};
 const wide={viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:2};
 const shot=async(name,o,fn)=>{const p=await open(o);await p.evaluate(fn);await p.waitForTimeout(600);await p.screenshot({path:path.join(OUT,name)})};
+const outing=(where,x,o=[],suffix='')=>shot(where+suffix+'.png',o[0],`(()=>{weekOne();toWeekTwo();startDay();settle();S.money=300;S.where='${where}';stand(${x});S.cat.love=M.catAdopt;$('toast').hidden=true})()`);
 const board=()=>{weekOne();toWeekTwo();S.move={type:'offer',shop:'spine',age:0};morning();plan();showBoard();$('panel').scrollTop=0};
 const street=x=>`(()=>{weekOne();S.owned.push(...upgrades.map(u=>u.id));toWeekTwo();S.seen.push('drone','won');like('nan','crumbs',9);like('kev','cod',9);like('ash','cod',9);S.stock.stewed=0;S.move={type:'notice',shop:'spine',age:0};closePanel();startDay();settle();$('toast').hidden=true;at(${x});wait(.3)})()`;
 await Promise.all([
   shot('book-phone.png',phone,()=>{weekOne();toWeekTwo();S.cat.love=2;S.story={nan:3,kev:1};like('nan','crumbs',9);S.money=300;S.hats=['cap'];S.hat='cap';S.stamps=['open','regular','story'];overlay(showBook);$('panel').scrollTop=0}),
+  outing('home',180,[undefined]),outing('home',180,[phone],'-phone'),outing('village',600,[undefined]),outing('seaside',350,[undefined]),outing('seaside',742,[phone],'-phone'),
   shot('rain.png',phone,()=>{weekOne();toWeekTwo();S.weather='rain';S.hat='bobble';S.day=M.marketDay+1;closePanel();startDay();settle();$('toast').hidden=true;at(1100);wait(.5)}),
   shot('snow.png',undefined,()=>{weekOne();toWeekTwo();S.weather='snow';S.cat.love=M.catAdopt;S.hat='party';S.day=M.marketDay+1;closePanel();startDay();settle();$('toast').hidden=true;at(1060);key.left=1;wait(.6);key.left=0}),
   shot('cakes-phone.png',phone,()=>{weekOne();toWeekTwo();closePanel();openGame('cakes',()=>{});Object.assign(S.game.mine,{base:1,icing:0});cakesDraw(S.game)}),

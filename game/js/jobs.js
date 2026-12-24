@@ -56,6 +56,7 @@ function wanted(){
 }
 // Where the player should head next, in town coordinates.
 function targets(){
+  if(away())return [];
   const at=a=>({x:actors[a].x,y:C.ground-24,a});
   if(!S.job)return wanted().map(at);
   const {j,got}=S.job;
@@ -67,14 +68,16 @@ function targets(){
 // The nearest person in reach, preferring one you're looking for.
 function near(){
   if(P.y<=C.ground-8)return;
+  if(away())return nearThing();
   const want=new Set(targets().map(t=>t.a));
   return Object.values(actors).filter(a=>shown(a)&&Math.abs(gap(a.x,P.x+9))<=C.reach)
-    .sort((a,b)=>want.has(b.id)-want.has(a.id)||Math.abs(gap(a.x,P.x+9))-Math.abs(gap(b.x,P.x+9)))[0];
+    .sort((a,b)=>want.has(b.id)-want.has(a.id)||Math.abs(gap(a.x,P.x+9))-Math.abs(gap(b.x,P.x+9)))[0]||nearThing();
 }
 function interact(){
-  if(S.panel)return;
+  if(S.panel||S.deco||S.trip)return;
   if(S.talk)return advance();
   const a=near();if(!a)return;
+  if(a.act)return a.act();
   const q=S.job;
   if(q){
     const j=q.j,v=j.visits.find(v=>v.actor===a.id&&!q.got.has(a.id));

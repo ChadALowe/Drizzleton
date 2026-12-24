@@ -35,6 +35,7 @@ function showBoard(){
   const planning=S.phase==='morning',body=[];
   body.push(el('p','sky',fill(TXT.forecast,{text:weather().text})));
   if(marketDay())body.push(el('p','news',TXT.market));
+  if(restBonus())body.push(el('p','sky',TXT.rested));
   if(S.move){const m=moves.find(m=>m.type===S.move.type);body.push(el('p','news',fill(TXT.flatleyNews,{text:fill(m.news,{shop:shopBy(S.move.shop).name})})))}
   body.push(meter());
   for(const t of S.plan.filter(t=>['petition','move','drone'].includes(t.kind)))

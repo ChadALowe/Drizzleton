@@ -17,14 +17,17 @@ function love(x,y){hearts.push({x,y,t:0});beep('purr')}
 function newCatSpot(){const s=rand(spots.filter(s=>s.y<C.perchBelow));S.cat.x=s.x;S.cat.y=s.y}
 // Where the cat is now: a few moments behind you once you're friends.
 function catPos(){
-  if(!catFriend())return S.day>0&&S.cat.x!==undefined?{x:S.cat.x,y:S.cat.y,sit:true,left:gap(P.x+9,S.cat.x)<0}:null;
+  // At home, your friend heads for the cat bed if there is one.
+  const bed=S.where==='home'&&catFriend()&&S.home.items.find(i=>i.id==='catbed');
+  if(bed)return {x:bed.x,y:bed.y-3,left:false,sit:true};
+  if(!catFriend())return !away()&&S.day>0&&S.cat.x!==undefined?{x:S.cat.x,y:S.cat.y,sit:true,left:gap(P.x+9,S.cat.x)<0}:null;
   const at=trail[0]||{x:P.x-12,y:P.y,left:P.left};
   return {x:at.x+(at.left?14:4),y:at.y,left:at.left,sit:!P.go&&P.ground};
 }
 function stepTown(dt){
   trail.push({x:P.x,y:P.y,left:P.left});while(trail.length>C.catDelay)trail.shift();
   for(let i=hearts.length-1;i>=0;i--)if((hearts[i].t+=dt)>C.heartSecs)hearts.splice(i,1);
-  if(S.phase!=='day'||S.panel||catFriend()||S.cat.found===S.day||S.cat.x===undefined)return;
+  if(S.phase!=='day'||away()||S.panel||catFriend()||S.cat.found===S.day||S.cat.x===undefined)return;
   if(Math.abs(gap(S.cat.x,P.x+9))<C.catFind&&Math.abs(S.cat.y-P.y)<12&&P.ground){
     S.cat.found=S.day;S.cat.love++;love(S.cat.x,S.cat.y);
     if(catFriend()){toast(fill(TXT.catYours,{name:catName}));award('cat')}
@@ -87,27 +90,35 @@ function wearHat(h){
 }
 
 /* ---------- tap to walk ---------- */
-// Turns a touch on the picture into a place in the town.
+// Turns a touch on the picture into a place in the world.
 function spot(e){
-  const r=cv.getBoundingClientRect();
-  return {x:mod(cam+(e.clientX-r.left)*VW/r.width,C.town),y:(e.clientY-r.top)*C.viewH/r.height};
+  const p=pointer(e),x=cam+p.sx;
+  return {x:away()?x:mod(x,C.town),y:p.y};
 }
 function tap(e){
   if(S.panel)return;
+  if(S.trip){S.trip=null;return}
   if(S.talk)return advance();
-  const p=spot(e),onStreet=p.y>C.ground-40&&p.y<C.ground+12;
-  const who=onStreet&&Object.values(actors).filter(a=>shown(a)&&Math.abs(gap(a.x,p.x))<C.tapReach)
+  if(S.deco)return decoDown(e);
+  const p=spot(e),onStreet=p.y>C.ground-44&&p.y<C.ground+14;
+  const list=[...(away()?[]:Object.values(actors).filter(shown)),...things()];
+  let who=onStreet&&list.filter(a=>Math.abs(gap(a.x,p.x))<C.tapReach)
     .sort((a,b)=>Math.abs(gap(a.x,p.x))-Math.abs(gap(b.x,p.x)))[0];
+  if(S.where==='home'){const n=itemAt(p.x,p.y);if(n>=0)who=list.find(t=>t.id==='item'+n)||who}
   const c=catFriend()&&catPos();
   if(c&&Math.abs(gap(c.x,p.x))<10&&Math.abs(c.y-6-p.y)<12)return love(c.x,c.y);
-  S.goto={x:who?who.x:p.x,who:who?who.id:null};
+  const x=who?who.x:p.x;
+  S.goto={x:away()?Math.max(8,Math.min(roomWidth()-8,x)):x,who:who?who.id:null};
 }
-// Which way to walk to get to the tapped place; talks on arrival.
+// Which way to walk to get to the tapped place; talks or uses on arrival.
 function steer(){
   const t=S.goto;if(!t)return 0;
   const dx=gap(t.x,P.x+9);
   if(Math.abs(dx)>C.tapStop)return Math.sign(dx);
-  if(P.ground){S.goto=null;if(t.who&&P.y>C.ground-8){interact();hud()}}
+  if(P.ground){
+    S.goto=null;
+    if(t.who&&P.y>C.ground-8){const th=things().find(i=>i.id===t.who);if(th)th.act();else interact();hud()}
+  }
   return 0;
 }
 function gotoDraw(){

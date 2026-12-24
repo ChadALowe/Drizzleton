@@ -41,6 +41,8 @@ Run a struggling high street, one day at a time, and watch it come back to life.
 
 Tap to walk, weather, a game for each of the six shops, Biscuit the cat, neighbour stories with keepsakes, a scrapbook, hats and a Friday market.
 
+Then: your own house with decorating and a wardrobe, a village by taxi and a seaside town by plane.
+
 ## Next
 
 Play it on a phone. Things to watch for: which shop games are worth repeating, whether the morning board is too long, and whether the vote is still too easy.

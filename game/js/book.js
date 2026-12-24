@@ -1,8 +1,9 @@
 // The scrapbook and the menu. Either can open over a board, and closing returns to it.
 let under=null;
+const OVER=['book','menu','shop','wardrobe'];
 function overlay(show){
   if(S.game||S.talk)return;
-  if(S.panel!=='book'&&S.panel!=='menu')under=S.panel;
+  if(!OVER.includes(S.panel))under=S.panel;
   show();
 }
 function closeOverlay(){
@@ -31,7 +32,7 @@ function showBook(){
 
   body.push(el('h3',null,TXT.hatsHead),el('p','fund',fill(TXT.fund,{money:S.money})));
   const wardrobe=el('div','grid');
-  for(const h of hats){
+  for(const h of hats.filter(h=>!h.where||S.hats.includes(h.id))){
     const card=el('div','card'+(S.hat===h.id?' on':'')),has_=S.hats.includes(h.id),words=el('div');
     const label=S.hat===h.id?TXT.wearing:has_?TXT.wear:String(h.prize)==='true'?(S.won?TXT.wear:TXT.prize):fill(TXT.buy,{cost:h.cost});
     const b=button(label,()=>{wearHat(h);showBook();hud()});b.dataset.hat=h.id;
@@ -56,5 +57,8 @@ function showMenu(){
   });
   restart.id='restart';
   const box=el('div','menu');box.append(music,sound,restart);
+  if(!under&&!S.job&&S.intro&&S.where!=='home'){
+    const home=button(TXT.homeButton,()=>{closeOverlay();enter('home')},'go');home.id='gohome';box.prepend(home);
+  }
   openPanel('menu',TXT.menuTitle,box,closeFoot());
 }

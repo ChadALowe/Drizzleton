@@ -3,7 +3,7 @@ const shopBy=id=>shops.find(s=>s.id===id);
 const owns=id=>S.owned.includes(id);
 const bought=()=>upgrades.filter(u=>owns(u.id));
 const total=k=>bought().reduce((n,u)=>n+(u[k]||0),0);
-const daylight=()=>M.daylight+total('daylight');
+const daylight=()=>M.daylight+total('daylight')+restBonus();
 const spent=()=>S.plan.filter(t=>t.picked).reduce((n,t)=>n+t.cost,0);
 const stockOf=id=>S.stock[id]??M.startStock;
 const addStock=(id,n)=>S.stock[id]=Math.max(0,Math.min(M.maxStock,stockOf(id)+n));
@@ -132,7 +132,7 @@ function ageMove(){
   S.move=null;
 }
 function evening(){
-  S.evening=0;S.job=null;
+  S.evening=0;S.job=null;S.deco=null;S.fish=null;S.trip=null;S.goto=null;
   if(S.phase==='story'){S.report={weekOne:true,shops:shops.map(s=>[s.id,takings(s.id)]),street:total('street'),gift:M.openingGift}}
   else{
     const rows=shops.map(s=>[s.id,takings(s.id)]);
@@ -154,7 +154,10 @@ function evening(){
 function nextDay(){
   if(S.report.weekOne)return startWeekTwo();
   if(S.report.vote==='won')burst(C.confetti,P.x,20);
-  S.day++;closePanel();morning();
+  S.day++;closePanel();
+  // Day trippers are home by morning.
+  if(away()&&S.where!=='home')goTown();
+  morning();
 }
 function buy(u){
   if(owns(u.id)||S.money<u.cost)return;

@@ -49,11 +49,14 @@ function actorsDraw(){
 }
 const peds=[['p1',120,20],['p0',620,-16],['p3',860,-24],['p2',455,18],['p1',1130,-19],['p2',1420,17],['p0',300,22],['p3',60,-15]];
 function draw(){
+  if(S.trip)return drawTrip();
+  if(S.where==='home')return drawHome();
+  if(away())return drawPlace();
   for(let x=0;x<VW;x+=384)g.drawImage(img.sky,x,0);
   tile(img.clouds,cam*C.clouds+T*C.cloudDrift);tile(img.far,cam*C.far);tile(img.mid,cam*C.mid);
   const tr=ATLAS.sprites.train,run=mod(T*95+330,900);
   for(let o=near01(1301,300);o<VW;o+=C.town){g.save();g.beginPath();g.rect(Math.round(o),0,111,109);g.clip();put('train',o-tr[2]+run,105);g.restore()}
-  tile(img.main,cam);shutters();ledges();snowCaps();upgradesDraw();marketDraw();shopSigns();
+  tile(img.main,cam);shutters();ledges();snowCaps();upgradesDraw();marketDraw();townSigns();shopSigns();
   if(!S.won||!S.seen.includes('won')){put('digger'+Math.floor(T*1.2)%2,near01(C.diggerX-32,80),C.ground);put('board',near01(C.signX-25,60),C.ground)}
   else if(S.drive!==null&&S.drive<C.driveSecs)put('digger0',near01(C.diggerX-32-S.drive*C.driveSpeed,80),C.ground);
   const count=S.won||marketDay()?peds.length:Math.min(peds.length,C.basePeds+S.done.length+neighbours.filter(favourite).length);
@@ -78,10 +81,7 @@ function draw(){
     }
   }
   catDraw();
-  const px=Math.round(P.x-cam);
-  put(!P.ground?'player0':P.go?'player'+Math.floor(P.dist/C.stride)%6:'playeri',px,P.y,P.left);
-  hatDraw(px,P.y,P.left);
-  if(S.weather==='rain'&&!S.hat)umbrella(px,P.y,'#e4872e');
+  const px=drawPlayer();
   if(q){
     const c=q.j.carry||(q.j.speed&&!remaining()?'sack':q.caught?q.j.loot:null);
     if(c){const s=ATLAS.sprites[c];put(c,px+(P.left?4-s[2]:13),P.y-6,P.left)}

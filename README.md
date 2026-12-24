@@ -18,6 +18,12 @@ Week one: get six shutters up. After that, each day has three parts.
 - **Day:** run errands, work a shift (each of the six shops has its own game) and stop for a chat.
 - **Evening:** count the takings and spend the fund on the street.
 
+## Home and away
+
+- **Your house** (first terrace on Marmalade Row): buy furniture, drag it where you like, change the walls and floor, change your clothes, and sleep to end the day. A cosy enough home gives one more daylight.
+- **Little Puddling**, by taxi: plant an allotment, feed the ducks and shop for antiques.
+- **Gullhaven**, by plane: fish off the pier, collect shells to sell and pick up seaside furniture and hats.
+
 Along the way: neighbours tell their stories, a stray cat can be befriended, there's a market on Fridays, hats to wear and a scrapbook of stamps.
 
 Flatley makes moves at night, and the council votes at the end of week four. You can't lose: a failed vote is put back a week.
@@ -53,5 +59,6 @@ Art: edit the files in `art/`, then redraw:
 | `jobs.js`, `days.js` | Jobs and talking; the managed days |
 | `panel.js`, `games.js`, `games2.js` | Morning and evening boards; the shop games |
 | `town.js`, `book.js` | Weather, cat, market, hats and tap-to-walk; scrapbook and menu |
+| `places.js`, `home.js` | Trips, village and seaside; the house, decorating and wardrobe |
 | `world.js`, `draw.js`, `street.js` | Movement, drawing and upgrades |
 | `audio.js`, `talk.js`, `main.js` | Sound, speech boxes and start-up |

@@ -7,20 +7,21 @@ function splash(x){
   for(let i=0;i<26;i++)parts.push({x:x+(Math.random()-.5)*30,y:196,vx:(Math.random()-.5)*60,vy:-60-Math.random()*90,life:.8,c:i%3?'#b9d4ea':'#eef6ff',g:300});
 }
 // Taps that carry on after a conversation closes are ignored, so they can't spill anything.
-const press=()=>{if(S.panel)return;if(S.guard>0){S.guard=C.talkGuard;return}P.buffer=C.jumpBuffer};
+const press=()=>{if(S.panel||S.deco||S.trip)return;if(S.guard>0){S.guard=C.talkGuard;return}P.buffer=C.jumpBuffer};
 const release=()=>{const q=S.job,full=C.jump*(q&&q.j.jumpMul&&!remaining()?q.j.jumpMul:1);if(!P.ground&&P.vy<full*C.jumpCut)P.vy=full*C.jumpCut};
 function move(dt){
   const q=S.job,heavy=q&&q.j.speed&&!remaining();
   const keys=(key.right?1:0)-(key.left?1:0);if(keys)S.goto=null;
-  const d=S.talk||S.panel||S.stun>0?0:keys||steer();
-  P.go=d;if(d){P.left=d<0;const v=C.walk*(perk('bun')?.walk||1)*(heavy?q.j.speed:1);P.x+=d*v*dt;P.dist+=v*dt}
+  const d=S.talk||S.panel||S.deco||S.stun>0?0:keys||steer();
+  P.go=d;if(d){P.left=d<0;const v=C.walk*(perk('bun')?.walk||1)*(S.cuppa===S.day?C.cuppaWalk:1)*(heavy?q.j.speed:1);P.x+=d*v*dt;P.dist+=v*dt}
   P.coyote=P.ground?C.coyote:P.coyote-dt;P.buffer-=dt;P.drop-=dt;
   if(S.talk||S.panel||S.stun>0)P.buffer=0;
   if(P.buffer>0&&P.coyote>0){
     P.vy=C.jump*(heavy?q.j.jumpMul:1);P.ground=false;P.coyote=P.buffer=0;beep('jumpUp');
     if(q&&q.j.fragile&&!perk('flask'))failJob(TXT.spilled);
   }
-  const cx=P.x+9,on=p=>mod(cx-p.x0+3,C.town)<=p.x1-p.x0+6;
+  if(away())P.x=Math.max(-1,Math.min(roomWidth()-17,P.x));
+  const cx=P.x+9,on=p=>!away()&&mod(cx-p.x0+3,C.town)<=p.x1-p.x0+6;
   if(key.down&&P.ground&&P.y<C.ground){P.drop=.25;P.ground=false}
   if(P.ground&&P.y<C.ground&&!platforms.some(p=>p.y===P.y&&on(p)))P.ground=false;
   if(!P.ground){
@@ -36,6 +37,8 @@ function step(dt){
   T+=dt;
   S.guard-=dt;S.stun-=dt;S.party-=dt;
   stepGame(dt);
+  if(S.trip){if((S.trip.t+=dt)>C.tripSecs)S.trip=null;return stepFx(dt)}
+  if(away()){stepAway(dt);return stepFx(dt)}
   if(S.drive!==null&&!S.talk)S.drive+=dt;
   if(S.dev&&S.dev.leave>0){S.dev.x+=S.dev.dir*C.leaveSpeed*dt;if((S.dev.leave-=dt)<=0)S.dev=null}
   const free=!S.talk&&!S.job&&!S.panel&&!S.game;
@@ -49,6 +52,10 @@ function step(dt){
       say(devId,b.say,()=>{S.dev.leave=C.leaveSecs;save()});
     }
   }else if(S.evening>0&&free&&!S.dev&&(S.evening-=dt)<=0)evening();
+  // Older saves hear about the house and the trips out.
+  if(S.intro&&free&&!S.talk&&!S.dev&&!S.seen.includes('moved')&&(S.phase==='day'||S.phase==='story')){
+    const m=one('moved');S.seen.push('moved');say(m.getAttribute('who'),lines(m));save();
+  }
   move(dt);
   cam=P.x-VW*C.camLead;
   stepTown(dt);
@@ -94,6 +101,10 @@ function step(dt){
     if(!b.t&&Math.abs(gap(b.x+4,P.x+9))<16&&P.y>C.ground-10)b.t=.01;
     if(b.t){b.t+=dt;if(b.t>7)b.t=0}
   }
+  stepFx(dt);
+}
+// Confetti, splashes, shutters and messages carry on wherever you are.
+function stepFx(dt){
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life-=dt;p.vy+=p.g*dt;p.vx*=.99;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.g<200&&p.vy>30)p.vy=30;if(p.life<=0)parts.splice(i,1)}
   for(const k in S.opening){S.opening[k]+=dt/C.shutterSecs;if(S.opening[k]>=1)delete S.opening[k]}
   if(S.toast>0&&(S.toast-=dt)<=0)$('toast').hidden=true;
