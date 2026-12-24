@@ -6,7 +6,7 @@
     splashHalf="32" splashWarn="90" splashBelow="12" gullNear="26" gullReach="4"
     cloudDrift="2.2" beatDelay="2.2" leaveSecs="3" leaveSpeed="45" foeSpeed="22" bumpReach="9" bumpHeight="18" bumpCool="4" stunSecs="1.5"
     diggerX="985" signX="1046" driveSecs="9" driveSpeed="30" clouds="0.05" far="0.15" mid="0.4" basePeds="1" confetti="160" burst="40" partySecs="40" camLead="0.42"
-    mapW="180" mapY="12" perchBelow="140" duskAlpha="0.22" tapReach="14" tapStop="3" rainDrops="90" snowFlakes="70" fogAlpha="0.45" catDelay="34" roomW="360" roomTop="72" roomFloor="168" furnBase="172" rugBase="190" wallLow="150" wallHigh="102" nudge="4" panEdge="24" panSpeed="90" tripSecs="3.2" cuppaWalk="1.2" biteMin="2" biteMax="5" biteSecs="1.3" shellCount="4" shellFrom="430" shellTo="600" growPad="7" dogLag="18" catFind="12" heartSecs="1.4" duskColour="#141238" ledgeTop="#eccb78" ledgeEdge="#96703a" ledgeShade="#1d1a2e"/>
+    mapW="180" mapY="12" perchBelow="140" duskAlpha="0.22" tapReach="14" tapStop="3" rainDrops="90" snowFlakes="70" fogAlpha="0.45" catDelay="34" roomW="360" roomTop="72" roomFloor="168" furnBase="172" rugBase="190" wallLow="150" wallHigh="102" nudge="4" panEdge="24" panSpeed="90" tripSecs="3.2" cuppaWalk="1.2" biteMin="2" biteMax="5" biteSecs="1.3" shellCount="4" shellFrom="430" shellTo="600" growPad="7" dogLag="18" snapSecs="0.35" gondolaSeat="208" gondolaHull="1" takeoffSecs="11" catFind="12" heartSecs="1.4" duskColour="#141238" ledgeTop="#eccb78" ledgeEdge="#96703a" ledgeShade="#1d1a2e"/>
   <save key="drizzleton-high-street-2" old="drizzleton-high-street-1"/>
   <text title="Save the High Street" shops="Week 1 · {n} of {total} shops open" days="Monday,Tuesday,Wednesday,Thursday,Friday"
     dayLine="Week {week} · {day} · £{money}" talk="Talk" next="Next" which="What'll it be?"
@@ -17,7 +17,7 @@
     stampsHead="Stamps" forecast="Weather: {text}" market="Market day. Stalls are up and every till is busier." story="{name} gave you {what}."
     noJob="Find someone with a ! over them" planned="{n} left on your list" nothingPicked="Open Today to choose what to do"
     spilled="Spilled! Go back to {name} for another." splash="Splash!" dry="Splash! Good job you have wellies."
-    goIn="Go in" cabButton="Taxi" planeButton="Fly" trainButton="Train" homeButton="Go home" decorate="Decorate" decoHint="Drag things about" flip="Flip" putAway="Put away" shopWord="Shop" decoDone="Done"
+    goIn="Go in" cabButton="Taxi" planeButton="Fly" trainButton="Train" busButton="Bus" jetButton="Fly home" flyTo="{name} · £{n}" ticket="Ticket to {place}. Gate 4, far end." hasTicket="You've already got a ticket to {place}. Gate 4." noTicket="No ticket yet. Try check-in." boardWord="Board" photoWord="Photo" photoNew="Click! It'll be waiting at home." photoHad="You've already got that one." wishWord="Wish" homeButton="Go home" decorate="Decorate" decoHint="Drag things about" flip="Flip" putAway="Put away" shopWord="Shop" decoDone="Done"
     homeName="Home" gratis="Free" leave="Go out" sleep="Sleep" change="Change" listen="Radio" brew="Cuppa" pet="Pet" look="Look" cast="Cast" reel="Reel in!" plant="Plant" harvest="Pick" check="Look" feed="Feed" sell="Sell shells · £{n}" noShells="No shells yet. Try the sand."
     busy="Finish what you're doing first." needMoney="You need £{n} for that." sleepAsk="Call it a night?" sleepYes="Sleep till morning" notYet_="Not yet" notTired="Not tired yet. There are shutters to open." cuppaDone="Lovely cuppa. There's a spring in your step." cuppaHad="One's enough for today."
     goAsk="Return trip to {place}: £{n}." goYes="Let's go" goNo="Not today" tripTo="Off to {place}" tripHome="Heading home"
@@ -90,7 +90,7 @@
     <a id="flatley" name="Gideon Flatley" sprite="flatley" x="332" hidden="true" idle="Alright. The chips are very good."/>
   </actors>
 
-  <intro who="bev"><l>Oh, you're back! Look at the state of the place. Shutters everywhere.</l><l>At the end of next month the council votes on flattening the High Street for a car park.</l><l>That digger is Gideon Flatley's. He has the car park all drawn up already.</l><l>Get six shops open, keep them busy, and the council won't dare.</l><l>Anything with a gold edge, you can climb. Priya at Crumbs, just along there, is the one to start with.</l><l>And your house keys came through! It's the first terrace on Marmalade Row, with the little house sign.</l><l>Fancy a day out? There's a taxi stand and an airfield bus just past the church. And the train to the city leaves from under the arches.</l></intro>
+  <intro who="bev"><l>Oh, you're back! Look at the state of the place. Shutters everywhere.</l><l>At the end of next month the council votes on flattening the High Street for a car park.</l><l>That digger is Gideon Flatley's. He has the car park all drawn up already.</l><l>Get six shops open, keep them busy, and the council won't dare.</l><l>Anything with a gold edge, you can climb. Priya at Crumbs, just along there, is the one to start with.</l><l>And your house keys came through! It's the first terrace on Marmalade Row, with the little house sign.</l><l>Fancy a day out? There's a taxi stand and an airfield bus just past the church. And the train to the city leaves from under the arches. The number 42 goes to the airport.</l></intro>
 
   <!-- Week one. type: collect (pick up items), chase (catch the gull), visit (reach people) -->
   <jobs>
@@ -150,7 +150,7 @@
     base="4" perStock="2" perRegular="5" rumourCut="0.5" chats="3" regularAt="2" chatAffinity="2" errandAffinity="1"
     supportNeeded="70" supportStory="3" chapters="3" catAdopt="4" catGift="12" marketDay="4" marketBonus="5" perfectBonus="10" supportRegular="3" supportStock="1" supportUpgrade="2" supportDrone="10" droneDay="7"
     moveFrom="2" moveEvery="2" moveLasts="2" giftCost="40" giftStock="4" cheerStock="2" eveningDelay="1.5" wonBonus="100" openingGift="40"
-    cosyGoal="30" cosyDaylight="1" shellPrice="3" clawCost="5" duckBread="1" castsPerDay="3"/>
+    cosyGoal="30" cosyDaylight="1" shellPrice="3" clawCost="5" wishCost="1" duckBread="1" castsPerDay="3"/>
 
   <shops>
     <shop id="cod" name="Oh My Cod" owner="terry" slots="318,262,340" game="fry"/>
@@ -180,6 +180,24 @@
     <place id="seaside" name="Gullhaven" width="768" by="plane" fare="25" stand="684" back="36" fishAt="742">
       <person id="marge" name="Marge" sprite="marge" x="314" shop="seaside" title="Shells" sells="shells"><l>Shells, hats, fish tanks. Bring me shells and I'll pay you for them.</l></person>
       <person id="dev" name="Dev" sprite="dev" x="389" treat="3" offer="Ninety-nine" after="A ninety-nine with a flake."><l>Ninety-nine? Flake's included. I'm not an animal.</l></person>
+    </place>
+    <place id="airport" name="Drizzleton Airport" width="768" by="bus" fare="5" stand="752" back="34" gate="728" indoors="true">
+      <person id="pat" name="Pat" sprite="pat" x="250" desk="true"><l>Passport, smile, any liquids? Lovely. Where to?</l></person>
+      <person id="claire" name="Claire" sprite="claire" x="442" shop="dutyfree" title="Duty Free"><l>Everything's duty free. Nothing's cheap. Both are true.</l></person>
+    </place>
+    <place id="paris" name="Paris" width="768" by="jet" from="airport" fare="60" back="40" photo="430" photoItem="photoparis">
+      <ride id="carousel" x="616" centre="660" horses="4" radius="44" turn="2.4" idle="0.5" label="Ride" cost="4" secs="9" after="Round and round. You waved every time."/>
+      <person id="amelie" name="Amélie" sprite="amelie" x="168" treat="4" offer="Croissant" after="Buttery. Flaky. All down your coat."><l>Bonjour ! (Hello!) Sit, the croissants are still warm.</l></person>
+      <person id="louis" name="Louis" sprite="louis" x="338" shop="paris" title="Souvenirs"><l>Une petite tour Eiffel ? (A little Eiffel Tower?) Everyone needs one.</l></person>
+    </place>
+    <place id="venice" name="Venice" width="768" by="jet" from="airport" fare="75" back="40" photo="430" photoItem="photovenice">
+      <ride id="gondola" x="560" to="170" rower="marcel" label="Gondola" cost="8" secs="16" after="The gondolier sang. Mostly in tune."/>
+      <person id="gino" name="Gino" sprite="gino" x="212" treat="4" offer="Gelato" after="Three scoops. No regrets."><l>Ciao! (Hello!) Pistachio today. Trust me.</l></person>
+      <person id="rosa" name="Rosa" sprite="rosa" x="344" shop="venice" title="Masks"><l>Buongiorno! (Good day!) Behind a mask you can be anyone.</l></person>
+    </place>
+    <place id="kyoto" name="Kyoto" width="768" by="jet" from="airport" fare="110" back="40" photo="448" photoItem="photokyoto" wish="652">
+      <person id="hana" name="Hana" sprite="hana" x="170" treat="6" offer="Ramen" boost="true" after="Gochisosama! You could walk for miles."><l>Irasshaimase! (Welcome!) Sit down, you look cold.</l></person>
+      <person id="ken" name="Ken" sprite="ken" x="304" shop="kyoto" title="Little Things"><l>Konnichiwa. (Hello.) Small things, made slowly.</l></person>
     </place>
     <place id="city" name="Pouringham" width="1152" by="train" fare="20" stand="1405" back="52">
       <person id="mina" name="Mina" sprite="mina" x="292" shop="hartleys" title="Hartleys"><l>Welcome to Hartleys. Four floors. Don't ask about the lift.</l></person>
@@ -233,6 +251,19 @@
     <f id="plushbear" name="Claw bear" cost="0" cosy="3" at="small" where="claw"/>
     <f id="plushduck" name="Claw duck" cost="0" cosy="3" at="small" where="claw"/>
     <f id="plushgull" name="Claw gull" cost="0" cosy="3" at="small" where="claw"/>
+    <f id="suitcase" name="Old suitcase" cost="30" cosy="3" at="floor" surf="14" where="dutyfree" act="say"><l>Still smells faintly of sun cream.</l></f>
+    <f id="modelplane" name="Model plane" cost="25" cosy="3" at="small" where="dutyfree"/>
+    <f id="worldmap" name="World map" cost="40" cosy="4" at="wall" where="dutyfree" act="say"><l>You've been putting pins in it.</l><l>Next: anywhere with a beach.</l></f>
+    <f id="eiffel" name="Little Eiffel Tower" cost="20" cosy="4" at="small" where="paris" act="say"><l>Ah, Paris. You hum something.</l></f>
+    <f id="toyboat" name="Pond yacht" cost="30" cosy="3" at="small" where="paris"/>
+    <f id="mask" name="Carnival mask" cost="35" cosy="4" at="wall" where="venice"/>
+    <f id="modelgondola" name="Model gondola" cost="30" cosy="4" at="small" where="venice" act="say"><l>You sing to it. Nobody heard.</l></f>
+    <f id="lantern" name="Paper lantern" cost="30" cosy="5" at="wall" glow="true" where="kyoto"/>
+    <f id="bonsai" name="Bonsai" cost="45" cosy="5" at="small" where="kyoto" act="say"><l>You snip one leaf. Very gently.</l></f>
+    <f id="luckycat" name="Lucky cat" cost="25" cosy="4" at="small" where="kyoto" act="say"><l>It waves. You wave back.</l></f>
+    <f id="photoparis" name="Paris photo" cost="0" cosy="4" at="wall" where="photo"/>
+    <f id="photovenice" name="Venice photo" cost="0" cosy="4" at="wall" where="photo"/>
+    <f id="photokyoto" name="Kyoto photo" cost="0" cosy="4" at="wall" where="photo"/>
   </furniture>
   <start><i id="wardrobe" x="70"/><i id="kettle" x="140"/><i id="rug" x="200"/><i id="bed" x="320"/></start>
 
@@ -246,6 +277,7 @@
     <p id="meadow" name="Meadow" cost="40" cosy="4" pattern="flowers" a="#cfe0b0" b="#c8414b" where="village"/>
     <p id="waves" name="Sea waves" cost="40" cosy="4" pattern="waves" a="#8fc0d0" b="#e8f4f8" where="seaside"/>
   <p id="skyline" name="City lights" cost="60" cosy="4" pattern="skyline" a="#4a4272" b="#ffd98a" where="hartleys"/>
+  <p id="sakura" name="Blossom" cost="55" cosy="4" pattern="sakura" a="#f4d0dc" b="#d8789e" where="kyoto"/>
   </papers>
   <floorings>
     <p id="oak" name="Oak boards" cost="0" cosy="0" pattern="boards" a="#9a7250" b="#6e4a34"/>
@@ -268,6 +300,8 @@
   <!-- The city: records to play at home, the puppy, and the claw machine. -->
   <records><r id="jazz" name="Rainy day jazz" cost="30"/><r id="disco" name="Soggy disco" cost="40"/><r id="lullaby" name="Duck pond lullaby" cost="35"/></records>
   <dog name="Waffle" cost="150"/>
+  <!-- Holidays: what a wish at the Kyoto shrine tells you. -->
+  <fortunes><l>Great luck: a queue will move quickly.</l><l>Good luck: you will find a pound in an old coat.</l><l>Some luck: it will rain, but only on Mr Flatley.</l><l>Small luck: your next cuppa will be perfect.</l><l>Great luck: someone will put the kettle on for you.</l></fortunes>
   <claw speed="78" reach="10" secs="1.3"><prize id="plushbear" x="40"/><prize id="plushduck" x="100"/><prize id="plushgull" x="160"/></claw>
 
   <crops>
@@ -322,6 +356,7 @@
   <news>
     <n id="moved" who="bev"><l>Big news! Your house keys came through. First door on Marmalade Row, under the little house sign.</l><l>Make yourself at home. And there's a taxi stand and an airfield sign past the church, if you fancy a day out.</l></n>
     <n id="station" who="bev"><l>Heard? The station's open again, down by the railway arches.</l><l>The train goes to Pouringham. Proper shops, love. Six of them on one street.</l></n>
+    <n id="airport" who="bev"><l>Your passport still in date? The 42 goes to the airport now.</l><l>Paris, Venice, Kyoto. Bring me something back. Nothing with a dome on it.</l></n>
   </news>
 
   <weektwo who="bev"><l>Six shutters up. Now comes the hard bit: keeping them that way.</l><l>Each morning, pick what you'll do. There's never daylight for everything.</l><l>Look after a shop or it goes quiet. Send neighbours somewhere and they'll keep going.</l><l>The vote's at the end of week four. Make them love this street.</l></weektwo>
@@ -424,6 +459,7 @@
     <hat id="crown" name="Council-beater's crown" cost="0" prize="true"/>
     <hat id="flowers" name="Flower crown" cost="60" where="village"/><hat id="sunhat" name="Sun hat" cost="50" where="seaside"/><hat id="captain" name="Captain's cap" cost="110" where="seaside"/>
   <hat id="beret" name="Beret" cost="45" where="stitch"/><hat id="tophat" name="Top hat" cost="120" where="stitch"/>
+  <hat id="gondolier" name="Gondolier hat" cost="30" where="venice"/><hat id="hachimaki" name="Headband" cost="15" where="kyoto"/>
   </hats>
 
   <stamps>
@@ -432,6 +468,7 @@
     <stamp id="upgrades" name="Street of dreams"/><stamp id="vote" name="Saved the High Street"/>
     <stamp id="outfit" name="New look"/><stamp id="home" name="Cosy home"/><stamp id="village" name="Little Puddling"/><stamp id="seaside" name="Gullhaven"/><stamp id="harvest" name="Green fingers"/><stamp id="fish" name="Catch of the day"/>
   <stamp id="city" name="Pouringham"/><stamp id="dog" name="Best friend"/><stamp id="claw" name="Claw champion"/>
+  <stamp id="airport" name="Jet set"/><stamp id="paris" name="Paris"/><stamp id="venice" name="Venice"/><stamp id="kyoto" name="Kyoto"/><stamp id="globetrotter" name="Globetrotter"/>
   </stamps>
 
   <!-- Games at the other four shops. -->
@@ -517,6 +554,23 @@
     <track id="lullaby" bpm="66">
       <voice wave="triangle" gain="0.07" from="0">C3 - - G3 - - A2 - - E3 - - F2 - - C3 - - G2 - - D3 - - C3 - - - - - - -</voice>
       <voice wave="triangle" gain="0.04" from="0">E5 - G5 - - E5 C5 - E5 - - C5 A4 - C5 - - F5 B4 - D5 - - G4 C5 - - - - - . .</voice>
+    </track>
+  <track id="airport" bpm="96">
+      <voice wave="triangle" gain="0.06" from="0">C3 - G3 - A2 - E3 - F2 - C3 - G2 - D3 -</voice>
+      <voice wave="triangle" gain="0.035" from="0">E5 - . . C5 - . . A4 - C5 - B4 - . .</voice>
+    </track>
+    <track id="paris" bpm="132">
+      <voice wave="triangle" gain="0.07" from="0">A2 E3 E3 D3 A3 A3 E2 B2 B2 A2 E3 E3 F2 C3 C3 D2 A2 A2 E2 B2 B2 A2 E3 -</voice>
+      <voice wave="square" gain="0.016" from="0">C5 - E5 F5 - D5 G#4 - B4 A4 - - A4 C5 F5 E5 - D5 B4 D5 G#4 A4 - -</voice>
+    </track>
+    <track id="venice" bpm="90">
+      <voice wave="triangle" gain="0.07" from="0">D2 A2 D3 D2 A2 D3 G2 D3 G3 G2 D3 G3 A2 E3 A3 A2 E3 A3 D2 A2 D3 D2 A2 D3</voice>
+      <voice wave="triangle" gain="0.045" from="0">F#5 - A5 G5 - F#5 B4 - D5 E5 - D5 C#5 - E5 A5 - G5 F#5 - - D5 - -</voice>
+    </track>
+    <track id="kyoto" bpm="72">
+      <voice wave="triangle" gain="0.05" from="0">D3 - - - A2 - - - A#2 - - - A2 - - -</voice>
+      <voice wave="square" gain="0.014" from="0">A4 - A#4 D5 - - A#4 A4 D4 - D#4 G4 A4 - - .</voice>
+      <voice wave="drum" gain="0.02" from="0">k . . . . . . . . . . . h . . .</voice>
     </track>
   </music>
 

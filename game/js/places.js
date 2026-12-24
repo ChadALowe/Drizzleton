@@ -1,6 +1,7 @@
-// Out and about: doors and stands in town, taxi and plane trips, the village and the seaside.
+// Out and about: doors and stands in town, the trips, and what there is to do when you get there.
 const here=()=>places[S.where];
 const away=()=>S.where!=='town';
+const indoors=()=>S.where==='home'||String(places[S.where]?.indoors)==='true';
 const roomWidth=()=>S.where==='home'?C.roomW:here().width;
 const personOf=id=>Object.values(places).flatMap(p=>p.people).find(p=>p.id===id);
 // Anyone who can speak in a conversation box.
@@ -9,16 +10,18 @@ const speaker=id=>actors[id]||personOf(id)||{name:TXT.homeName};
 /* ---------- things you can walk up to ---------- */
 const thing=(id,x,label,act,more)=>({id,x,label,act,...more});
 function things(){
+  if(S.ride)return [];
   if(S.where==='town'){
     if(!S.intro)return [];
     return [thing('door',places.home.door,TXT.goIn,()=>enter('home')),
       thing('village',places.village.stand,TXT.cabButton,()=>ride('village')),
       thing('seaside',places.seaside.stand,TXT.planeButton,()=>ride('seaside')),
-      thing('city',places.city.stand,TXT.trainButton,()=>ride('city'))];
+      thing('city',places.city.stand,TXT.trainButton,()=>ride('city')),
+      thing('airport',places.airport.stand,TXT.busButton,()=>ride('airport'))];
   }
   if(S.where==='home')return homeThings();
   const p=here();
-  const out=[thing('back',p.back,TXT[p.by+'Button'],()=>travel('town',p.by)),
+  const out=[thing('back',p.back,TXT[p.by+'Button'],()=>travel(p.from||'town',p.by)),
     ...p.people.map(q=>thing(q.id,q.x,TXT.talk,()=>visit(q),{person:true}))];
   if(S.where==='village'){
     String(p.beds).split(',').forEach((x,i)=>{
@@ -27,13 +30,17 @@ function things(){
     });
     out.push(thing('ducks',p.ducksAt,TXT.feed,feed));
   }else if(S.where==='seaside')out.push(thing('pier',p.fishAt,S.fish?.state==='bite'?TXT.reel:TXT.cast,fish));
+  if(p.gate)out.push(thing('gate',p.gate,TXT.boardWord,board));
+  if(p.photo)out.push(thing('photo',p.photo,TXT.photoWord,takePhoto));
+  if(p.wish)out.push(thing('wish',p.wish,TXT.wishWord,makeWish));
+  for(const r of p.rides)out.push(thing(r.id,r.x,r.label,()=>startRide(r)));
   return out;
 }
 const nearThing=()=>things().filter(t=>Math.abs(gap(t.x,P.x+9))<=C.reach).sort((a,b)=>Math.abs(gap(a.x,P.x+9))-Math.abs(gap(b.x,P.x+9)))[0];
 
 /* ---------- going places ---------- */
 // Stands the player at a spot in the place they've just arrived in.
-function stand(x){P.x=x-9;P.y=C.ground;P.vy=0;P.ground=true;S.goto=null;S.fish=null;trail.length=0;hearts.length=0;cam=camFor()}
+function stand(x){S.ride=null;S.snap=0;P.x=x-9;P.y=C.ground;P.vy=0;P.ground=true;S.goto=null;S.fish=null;trail.length=0;hearts.length=0;cam=camFor()}
 function camFor(){
   if(!away())return P.x-VW*C.camLead;
   const w=roomWidth();
@@ -56,13 +63,57 @@ function ride(to){
     {label:TXT.goYes,pick:()=>{S.money-=p.fare;travel(to,p.by)}},{label:TXT.goNo,pick:()=>{}}]);
 }
 function travel(to,by){
-  const from=S.where;
-  if(to==='town'){goTown(places[from].stand)}else{if(!away())S.townX=P.x;S.where=to;stand(entry());award(to);save()}
-  S.trip={t:0,by,text:to==='town'?TXT.tripHome:fill(TXT.tripTo,{place:places[to].name})};beep('jumpUp');hud();
+  const from=S.where,homeward=to==='town'||places[from]?.from===to;
+  if(to==='town'){goTown(places[from].stand)}else{
+    if(!away())S.townX=P.x;
+    S.where=to;
+    // Flights land back at the gate they left from.
+    stand(places[from]?.from===to?places[to].gate:entry());award(to);save();
+  }
+  S.trip={t:0,by,text:homeward?TXT.tripHome:fill(TXT.tripTo,{place:places[to].name})};beep('jumpUp');hud();
+}
+
+/* ---------- the airport and holidays ---------- */
+const flights=()=>Object.entries(places).filter(([,p])=>p.from==='airport');
+function checkIn(q){
+  if(S.ticket)return say(q.id,[fill(TXT.hasTicket,{place:places[S.ticket].name})]);
+  say(q.id,[rand(q.l)],null,[...flights().map(([id,p])=>({label:fill(TXT.flyTo,{name:p.name,n:p.fare}),pick:()=>{
+    if(S.money<p.fare)return toast(fill(TXT.needMoney,{n:p.fare}));
+    S.money-=p.fare;S.ticket=id;beep('pick');toast(fill(TXT.ticket,{place:p.name}));save();
+  }})),{label:TXT.notYet_,pick:()=>{}}]);
+}
+function board(){
+  if(!S.ticket)return toast(TXT.noTicket);
+  const to=S.ticket;S.ticket='';travel(to,places[to].by);save();
+}
+function takePhoto(){
+  const id=here().photoItem;S.snap=C.snapSecs;beep('pick');
+  if(S.photos.includes(id))return toast(TXT.photoHad);
+  S.photos.push(id);S.home.stash[id]=(S.home.stash[id]||0)+1;toast(TXT.photoNew);
+  if(flights().every(([,p])=>S.photos.includes(p.photoItem)))award('globetrotter');
+  save();
+}
+function makeWish(){
+  if(S.money<M.wishCost)return toast(fill(TXT.needMoney,{n:M.wishCost}));
+  S.money-=M.wishCost;beep('open');love(P.x+9,P.y);toast(rand(fortunes));save();
+}
+function startRide(r){
+  if(S.money<r.cost)return toast(fill(TXT.needMoney,{n:r.cost}));
+  S.money-=r.cost;S.ride={r,t:0};S.goto=null;P.go=0;beep('open');save();hud();
+}
+// The gondola goes up the canal and back. The carousel goes nowhere, happily.
+const gondolaAt=()=>{const r=here().rides.find(r=>r.id==='gondola'),a=S.ride?.r===r?Math.sin(Math.PI*Math.min(1,S.ride.t/r.secs)):0;return r.x+(r.to-r.x)*a};
+function stepRide(dt){
+  const {r}=S.ride;S.ride.t+=dt;
+  if(r.id==='gondola'){
+    P.x=gondolaAt()-9;P.y=C.gondolaSeat-1;P.ground=true;P.left=(S.ride.t<r.secs/2)===(r.to<r.x);cam=camFor();
+  }
+  if(S.ride.t>=r.secs){stand(r.x);love(P.x+9,P.y);toast(r.after);hud()}
 }
 
 /* ---------- things to do away from home ---------- */
 function visit(q){
+  if(String(q.desk)==='true')return checkIn(q);
   const chat=rand(q.l),no={label:TXT.notYet_,pick:()=>{}};
   const offer=q.shop?{label:TXT.shopWord,pick:()=>{S.stall=q;overlay(showStall)}}
     :q.treat?{label:fill(TXT.buyTreat,{name:q.offer,n:q.treat}),pick:()=>treat(q)}
@@ -162,8 +213,9 @@ function sellShells(){
 
 /* ---------- each frame ---------- */
 function stepAway(dt){
-  S.fed-=dt;stepClaw(dt);
-  if(S.evening>0&&!S.talk&&!S.panel&&!S.game&&(S.evening-=dt)<=0)evening();
+  S.fed-=dt;stepClaw(dt);S.snap-=dt;
+  if(S.evening>0&&!S.talk&&!S.panel&&!S.game&&!S.ride&&(S.evening-=dt)<=0)evening();
+  if(S.ride)return stepRide(dt);
   move(dt);
   stepTown(dt);
   if(S.where==='home'){stepHome(dt);return}
@@ -193,19 +245,26 @@ function townSigns(){
   put('taxisign',near01(places.village.stand-11,30),C.ground);
   put('airsign',near01(places.seaside.stand-11,30),C.ground);
   put('trainsign',near01(places.city.stand-11,30),C.ground);
+  put('bussign',near01(places.airport.stand-11,30),C.ground);
 }
 function drawPlayer(){
   const px=Math.round(P.x-cam);
   put(!P.ground?'me0':P.go?'me'+Math.floor(P.dist/C.stride)%6:'mei',px,P.y,P.left);
   hatDraw(px,P.y,P.left);
-  if(S.weather==='rain'&&!S.hat&&S.where!=='home')umbrella(px,P.y,'#e4872e');
+  if(S.weather==='rain'&&!S.hat&&!indoors())umbrella(px,P.y,'#e4872e');
   return px;
 }
 function drawTrip(){
   const {t,by,text}=S.trip,road=by==='cab';
   for(let x=0;x<VW;x+=384)g.drawImage(img.sky,x,0);
   tile(img.clouds,t*(road?40:140),road?0:20);
-  if(by==='train'){
+  if(by==='jet'){
+    tile(img.clouds,t*260,70);put('jet',Math.round(VW/2-43+Math.sin(t*2)*6),Math.round(150+Math.sin(t*3)*4));
+  }else if(by==='bus'){
+    tile(img.far,t*60);tile(img.mid,t*130);
+    rect(0,C.ground-4,VW,40,'#3a3550');for(let x=-mod(t*220,40);x<VW;x+=40)rect(Math.round(x),C.ground+12,18,2,'#f4efe8');
+    put('bus',Math.round(VW/2-64),C.ground+10+Math.floor(t*10)%2);
+  }else if(by==='train'){
     tile(img.far,t*60);rect(0,C.ground-8,VW,44,'#5f8547');
     for(let x=-mod(t*90,70);x<VW;x+=70){rect(Math.round(x),C.ground-24,3,16,'#4b3440');rect(Math.round(x)-7,C.ground-34,17,13,'#3a5f45')}
     rect(0,C.ground+8,VW,8,'#6b5f66');for(let x=-mod(t*260,12);x<VW;x+=12)rect(Math.round(x),C.ground+9,4,6,'#4b3440');
@@ -222,6 +281,7 @@ function drawPlace(){
   const p=here(),x0=Math.round(-cam);
   for(let x=0;x<VW;x+=384)g.drawImage(img.sky,x,0);
   tile(img.clouds,cam*C.clouds+T*C.cloudDrift);
+  if(S.where==='airport')runway(p);
   g.drawImage(img[S.where],x0,0);
   if(S.where==='village'){
     const [a,b]=String(p.pond).split(',').map(Number);
@@ -233,13 +293,13 @@ function drawPlace(){
     put('cab',p.back-cam-40,C.ground-2);
   }else if(S.where==='city'){
     cityBustle(p);
-  }else{
+  }else if(S.where==='seaside'){
     for(const s of shellSpots())put('shell',s.x-cam-4,C.ground+3);
     put('plane0',p.back-cam-34,C.ground+2,true);
   }
   for(const q of p.people)put(q.sprite,q.x-cam-9,C.ground,P.x+9<q.x);
   catDraw();
-  const px=drawPlayer();
+  const px=drawRide(p);
   if(S.fish){
     const bite=S.fish.state==='bite',bx=px+44,by=C.ground+24+Math.round(Math.sin(T*(bite?20:3))*(bite?2:1));
     g.strokeStyle='#6e4a34';g.beginPath();g.moveTo(px+13,P.y-9);g.lineTo(px+24,P.y-22);g.stroke();
@@ -247,9 +307,43 @@ function drawPlace(){
     rect(bx-1,by-2,3,3,'#c8313c');rect(bx-1,by+1,3,1,'#f4efe8');
     if(bite)put('bang',px+5,P.y-28);
   }
-  nightfall();weatherDraw();heartsDraw();gotoDraw();
+  nightfall();if(!indoors())weatherDraw();heartsDraw();gotoDraw();
   for(const q of parts){g.fillStyle=q.c;g.fillRect(Math.round(q.x-cam),Math.round(q.y),2,2)}
   const a=near();if(a&&!S.talk&&a.person)put('chat',a.x-cam-6,C.ground-26+Math.round(Math.sin(T*5)));
+  // the camera flash
+  if(S.snap>0){g.globalAlpha=Math.min(1,S.snap/C.snapSecs);rect(0,0,VW,C.viewH,'#ffffff');g.globalAlpha=1}
+}
+// Planes seen through the terminal windows: one waiting, one always taking off.
+function runway(p){
+  rect(0,112,VW,26,'#6b6c7b');rect(0,106,VW,6,'#5f8547');
+  for(let x=-mod(cam,28);x<VW;x+=28)rect(Math.round(x),126,12,2,'#f4efe8');
+  put('jet',280-cam,136);
+  const k=mod(T/C.takeoffSecs,1),x=k*(p.width+300)-150,climb=Math.max(0,k-.35)*150;
+  put('jet',x-cam,122-climb);
+}
+// Draws the player, along with whatever they're riding, and the rides waiting for someone.
+function drawRide(p){
+  const r=S.ride?.r;
+  if(S.where==='paris'){
+    const c=p.rides[0],spin=T*(r?c.turn:c.idle),base=C.ground-10;
+    const horses=Array.from({length:c.horses},(_,i)=>({i,a:spin+i*2*Math.PI/c.horses})).sort((a,b)=>Math.cos(a.a)-Math.cos(b.a));
+    let px=Math.round(P.x-cam);
+    for(const h of horses){
+      const x=Math.round(c.centre+Math.sin(h.a)*c.radius-cam),y=base+Math.round(Math.sin(T*4+h.i*2)*3),left=Math.cos(h.a)<0;
+      g.globalAlpha=left?.75:1;
+      if(r&&!h.i){px=x-9;put('mei',px,y-9,left);hatDraw(px,y-9,left)}
+      put('horse',x-12,y,left);g.globalAlpha=1;
+    }
+    return r?px:drawPlayer();
+  }
+  if(S.where==='venice'){
+    const gx=Math.round(gondolaAt()-cam),bob=Math.round(Math.sin(T*2));
+    const px=r?drawPlayer():null;
+    put(p.rides[0].rower,gx+14,C.gondolaSeat-1+bob,true);put('hat_gondolier',gx+16,C.gondolaSeat-21+bob);
+    put('gondola',gx-36,C.gondolaSeat+C.gondolaHull+bob);
+    return px??drawPlayer();
+  }
+  return drawPlayer();
 }
 const CITY_WALKERS=[['p1',90,22],['p0',380,-18],['p3',640,-24],['p2',900,17],['p1',1100,-20]];
 const CITY_CARS=[['car1',60,70,24],['cab',520,70,24],['car3',900,70,24],['car2',200,-86,44],['car0',700,-86,44]];

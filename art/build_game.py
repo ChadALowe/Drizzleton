@@ -256,7 +256,7 @@ def flowers_(l): l.r(0,3,11,2,'#3a5f45'); [l.el(x,1+(x%2),3,3,c) for x,c in ((0,
 def sunhat(l): l.r(3,0,7,3,'#f6e4b8'); l.r(3,3,7,1,'#ee7a6a'); l.r(0,4,13,2,'#f6e4b8'); l.r(0,5,13,1,'#c9ab74')
 def captain(l): l.r(1,0,9,3,W); l.r(1,3,9,2,'#24415f'); l.r(7,5,5,1,K); l.r(5,1,2,2,'#ffd24a')
 S.update({'hat_flowers':item(11,5,flowers_),'hat_sunhat':item(13,6,sunhat),'hat_captain':item(12,6,captain)})
-for n,f in (('village',places.village),('seaside',places.seaside),('city',places.city)): f().im.save(ROOT/f'game/{n}.png',optimize=True)
+for n,f in (('village',places.village),('seaside',places.seaside),('city',places.city),('airport',places.airport),('paris',places.paris),('venice',places.venice),('kyoto',places.kyoto)): f().im.save(ROOT/f'game/{n}.png',optimize=True)
 # ---- the city: a station sign, a puppy, smarter furniture, prizes and hats
 def trainsign(l):
     l.r(10,11,2,21,'#8b8aa5'); l.r(0,0,23,12,K); l.r(1,1,21,10,RD); l.r(3,4,17,3,W); [l.r(a,2,2,8,W) for a in (6,15)]
@@ -292,6 +292,52 @@ for k,(w,h,f) in {'piano':(34,28,piano),'bathtub':(36,18,bathtub),'globe':(16,24
 def beret(l): l.el(0,0,11,6,'#c8313c'); l.r(2,4,8,1,'#8a2340'); l.px(5,0,K)
 def tophat(l): l.r(2,0,7,8,'#2a2236'); l.r(2,5,7,2,'#c8313c'); l.r(0,8,11,2,'#2a2236'); l.r(3,1,1,4,'#5a4a68')
 S.update({'hat_beret':item(11,6,beret),'hat_tophat':item(11,10,tophat)})
+# ---- abroad: the airport, the rides, the faces you meet and what you bring home
+def bussign(l):
+    l.r(10,11,2,21,'#8b8aa5'); l.r(0,0,23,12,K); l.r(1,1,21,10,'#e4872e'); l.t(6,4,'BUS',W)
+S['bussign']=item(23,32,bussign)
+def jet(l):
+    l.d.rounded_rectangle([4,13,82,26],6,fill=C('#f4efe8')); l.r(10,20,68,3,'#24609a'); l.poly([(6,15),(2,1),(12,1),(24,13)],'#c8313c')
+    for x in range(28,68,6): l.r(x,16,3,3,'#2c3654')
+    l.poly([(72,15),(78,15),(81,19),(72,19)],'#8fb0cb'); l.poly([(34,23),(52,23),(36,33),(28,33)],'#a9acb8'); l.el(40,26,12,6,'#6b6c7b'); l.poly([(8,22),(20,22),(8,27),(3,27)],'#a9acb8')
+S['jet']=item(86,34,jet)
+def horse(l):
+    l.r(9,0,2,30,'#d8a21f'); l.el(3,12,16,9,W); l.poly([(14,14),(17,5),(21,6),(19,16)],W); l.r(18,4,5,5,W); l.px(21,6,K); l.r(15,5,2,8,'#c8313c')
+    l.r(6,19,2,7,W); l.r(14,19,2,7,W); l.r(2,13,3,7,'#c8313c'); l.r(8,12,6,3,'#24609a')
+S['horse']=item(24,30,horse)
+def gondola(l):
+    l.poly([(0,3),(5,8),(12,11),(56,11),(64,7),(70,0),(68,9),(58,15),(10,15)],'#1d1a2e'); l.r(12,11,44,1,'#c8313c'); l.r(69,0,2,6,'#d8a21f'); l.r(24,7,14,4,'#8a2340')
+    l.r(8,0,2,12,'#2a2236'); l.ln((2,15),(14,2),'#8b6a48')
+S['gondola']=item(72,16,gondola)
+S.update({'pat':idle('#c08058','#22202f','#24609a','#22202f',1),'amelie':idle('#f0c39c','#7c4b34','#c8313c','#22202f',1),
+ 'pat':idle('#e0a37e','#4b3440','#24415f','#22202f',1),'louis':idle('#e0a37e','#22202f','#f4efe8','#3a3550',0),'marcel':idle('#f0c39c','#b9b4b6','#24415f','#6b5f66',2),
+ 'rosa':idle('#e0a37e','#4b3440','#8a4a78','#22202f',1),'gino':idle('#e0a37e','#22202f','#f4efe8','#c8414b',2),
+ 'hana':idle('#f0c39c','#22202f','#d878a0','#3a3550',1),'ken':idle('#e0a37e','#22202f','#2f3349','#2f3349',0),'claire':idle('#6b4236','#22202f','#2b9f9a','#22202f',1)})
+def eiffel(l):
+    for y in range(3,32):
+        h=1+round(8*((y-3)/28)**2.2); l.px(9-h,y,'#8b6a5e'); l.px(9+h,y,'#8b6a5e'); l.px(9-h+1,y,'#6e4f48'); l.px(9+h-1,y,'#6e4f48')
+    for y,h in ((9,3),(18,5),(25,7)): l.r(9-h,y,h*2+1,2,'#5a3f3a')
+    l.r(9,0,1,4,'#6e4f48')
+def toyboat(l): l.poly([(0,1),(4,6),(18,6),(23,0),(21,8),(4,8)],K); l.r(5,6,12,1,'#c8313c'); l.r(2,9,19,2,DK); l.r(8,0,1,6,DK); l.r(9,1,3,3,W)
+def mask(l): l.el(1,1,14,16,W); l.r(3,6,4,3,K); l.r(9,6,4,3,K); l.r(6,12,4,2,'#c8313c'); l.d.arc([0,0,16,18],180,360,fill=C('#d8a21f'),width=2); [l.el(x,y,4,4,c) for x,y,c in ((0,0,'#8a4a78'),(12,0,'#2b9f9a'),(6,-1,'#c8313c'))]
+def lantern(l): l.r(7,0,1,5,K); l.r(4,5,7,2,K); l.el(1,6,13,15,'#ee6a55'); [l.r(3,y,9,1,'#c8413a') for y in (10,13,16)]; l.r(4,20,7,2,K); l.r(7,22,1,4,'#d8a21f')
+def bonsai(l): l.r(2,12,12,4,'#3a5f7e'); l.r(7,7,2,6,'#5a4038'); l.ln((8,9),(12,6),'#5a4038'); l.el(1,2,9,6,'#5f8547'); l.el(8,1,8,6,'#4c8f6a'); l.el(4,0,8,5,'#9aae55')
+def luckycat(l): l.el(2,8,10,9,W); l.el(2,1,10,9,W); l.poly([(3,4),(3,0),(6,2)],W); l.poly([(11,4),(11,0),(8,2)],W); l.px(5,5,K); l.px(8,5,K); l.r(6,7,2,1,'#c8313c'); l.r(3,9,8,1,'#c8313c'); l.el(5,10,4,4,'#d8a21f'); l.r(11,3,3,7,W)
+def suitcase(l): l.r(0,4,22,14,'#8b6a48'); l.r(0,4,22,2,'#b79a78'); l.r(7,0,8,4,DK); l.r(9,2,4,2,(0,0,0,0)); l.r(4,4,2,14,DK); l.r(16,4,2,14,DK); l.r(8,8,6,4,'#c8313c'); l.el(9,12,6,4,'#2b9f9a')
+def modelplane(l): l.el(2,4,20,6,W); l.poly([(3,5),(1,0),(5,0),(9,5)],'#c8313c'); l.poly([(10,7),(17,7),(11,12),(8,12)],'#a9acb8'); l.r(11,12,2,4,'#8b8aa5'); l.r(7,16,10,2,DK); [l.px(x,6,'#24609a') for x in (10,13,16,19)]
+def worldmap(l): l.r(0,0,34,22,DK); l.r(2,2,30,18,'#8fb8d0'); l.poly([(4,5),(11,4),(10,10),(7,13),(5,9)],'#5f8547'); l.poly([(9,13),(12,13),(11,18),(9,16)],'#5f8547'); l.poly([(15,5),(21,4),(20,8),(17,9),(19,15),(15,12)],'#eab054'); l.poly([(21,4),(30,5),(29,11),(23,10)],'#c97a3c'); l.r(26,14,4,3,'#9aae55'); [l.px(x,y,'#c8313c') for x,y in ((16,6),(18,6),(28,8))]
+def postcard(scene):
+    def d(l):
+        l.r(0,0,26,20,W); l.r(2,2,22,16,'#efbf9f'); scene(l); l.r(2,2,3,3,'#ffe27a')
+    return d
+def pparis(l): l.r(2,15,22,3,'#8b7d78'); [(l.px(13-round(6*((y-4)/11)**2),y,'#5a3f3a'),l.px(13+round(6*((y-4)/11)**2),y,'#5a3f3a')) for y in range(4,15)]; l.r(9,12,9,1,'#5a3f3a'); l.r(11,8,5,1,'#5a3f3a')
+def pvenice(l): l.r(2,11,22,7,'#3f7a86'); l.r(3,5,7,6,'#c8707a'); l.r(17,4,6,7,'#e0a37e'); l.d.arc([6,8,20,18],180,360,fill=C('#efe6d8'),width=2); l.poly([(6,14),(9,16),(18,16),(21,13),(19,17),(9,17)],K)
+def pkyoto(l): l.poly([(3,15),(11,5),(15,5),(23,15)],'#7a8ac0'); l.poly([(9,8),(11,5),(15,5),(17,8),(14,7),(12,9)],W); l.r(2,15,22,3,'#8a9a5a'); l.r(5,10,1,7,'#c8413a'); l.r(10,10,1,7,'#c8413a'); l.r(3,9,10,2,'#c8413a'); l.el(17,10,7,6,'#f4a0c0')
+for k,(w,h,f) in {'eiffel':(19,32,eiffel),'toyboat':(24,11,toyboat),'mask':(16,18,mask),'lantern':(15,26,lantern),'bonsai':(16,16,bonsai),'luckycat':(14,17,luckycat),
+  'suitcase':(22,18,suitcase),'modelgondola':(26,9,lambda l:(l.poly([(0,1),(3,4),(7,6),(20,6),(23,3),(25,0),(24,5),(20,8),(5,8)],K),l.r(10,3,6,3,'#8a2340'),l.r(25,0,1,3,'#d8a21f'))),'modelplane':(24,18,modelplane),'worldmap':(34,22,worldmap),'photoparis':(26,20,postcard(pparis)),'photovenice':(26,20,postcard(pvenice)),'photokyoto':(26,20,postcard(pkyoto))}.items(): S['f_'+k]=item(w,h,f)
+def gondolier(l): l.r(2,0,9,3,'#f6e4b8'); l.r(2,3,9,1,'#c8313c'); l.r(0,4,13,2,'#f6e4b8'); l.r(11,3,2,4,'#c8313c')
+def hachimaki(l): l.r(0,2,11,2,W); l.r(4,2,3,2,'#c8313c'); l.r(0,3,2,4,W)
+S.update({'hat_gondolier':item(13,7,gondolier),'hat_hachimaki':item(11,7,hachimaki)})
 x=y=rh=0; M={}; sh=Image.new('RGBA',(512,800))
 for k,o in sorted(S.items(),key=lambda q:-q[1].h):
     if x+o.w>512: x=0;y+=rh+1;rh=0

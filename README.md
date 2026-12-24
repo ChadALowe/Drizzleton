@@ -24,6 +24,7 @@ Week one: get six shutters up. After that, each day has three parts.
 - **Little Puddling**, by taxi: plant an allotment, feed the ducks and shop for antiques.
 - **Gullhaven**, by plane: fish off the pier, collect shells to sell and pick up seaside furniture and hats.
 - **Pouringham**, by train from under the railway arches: six shops (Hartleys department store, Stitch clothes, Groove records, the Paws pet shop, a noodle bar and an arcade claw machine). Adopt Waffle the puppy and play your records at home.
+- **Holidays abroad**: the number 42 bus goes to Drizzleton Airport. Buy a ticket at check-in, board at Gate 4 and fly to Paris (carousel), Venice (gondola) or Kyoto (shrine wishes). Take a photo in each and hang it at home.
 
 Along the way: neighbours tell their stories, a stray cat can be befriended, there's a market on Fridays, hats to wear and a scrapbook of stamps.
 

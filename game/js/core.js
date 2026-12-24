@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id), cv=$('game'), g=cv.getContext('2d'), im
 const mod=(a,n)=>((a%n)+n)%n;
 const rand=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-let places,furniture,papers,floorings,clothes,crops,catches,news,records,dog,claw;
+let places,furniture,papers,floorings,clothes,crops,catches,news,records,dog,claw,fortunes;
 let C,M,X,TXT,ATLAS,FRY,SORT,CAKES,TEAS,BOOKS,QUIZ,weathers,catName,stories,hats,stamps,marketAt,jobs,errands,moves,drone,petition,perks,beats,pitches,tracks,devId,actors,neighbours,platforms,zones,spots,shops,upgrades,shifts;
 let spr={},hidden=0,VW=384,cam=0,T=0,last=0;
 const P={x:0,y:0,vy:0,ground:true,left:false,go:0,dist:0,coyote:0,buffer:0,drop:0};
@@ -11,8 +11,8 @@ const P={x:0,y:0,vy:0,ground:true,left:false,go:0,dist:0,coyote:0,buffer:0,drop:
 const fresh=()=>({done:[],intro:false,seen:[],music:true,sound:true,day:0,phase:'story',money:0,stock:{},affinity:{},owned:[],plan:[],
   move:null,moveCount:0,droneDone:false,won:false,delay:0,report:null,
   weather:'clear',cat:{love:0},story:{},hats:[],hat:'',stamps:[],
-  where:'town',townX:0,home:null,look:{},wardrobe:[],beds:[null,null,null],beach:{day:-1,got:[]},shells:0,casts:{day:-1,n:0},cuppa:-1,dog:false,records:[],record:''});
-const S=Object.assign(fresh(),{job:null,talk:null,guard:0,dev:null,deco:null,fish:null,trip:null,fed:0,stall:null,claw:null,beatWait:0,stun:0,drive:null,toast:0,opening:{},panel:null,game:null,evening:0,party:0,goto:null});
+  where:'town',townX:0,home:null,look:{},wardrobe:[],beds:[null,null,null],beach:{day:-1,got:[]},shells:0,casts:{day:-1,n:0},cuppa:-1,dog:false,records:[],record:'',ticket:'',photos:[]});
+const S=Object.assign(fresh(),{job:null,talk:null,guard:0,dev:null,deco:null,fish:null,trip:null,fed:0,stall:null,claw:null,ride:null,snap:0,beatWait:0,stun:0,drive:null,toast:0,opening:{},panel:null,game:null,evening:0,party:0,goto:null});
 const key={}, birds=[], parts=[], prevVeh={};
 
 const num=v=>v!==null&&v!==''&&!isNaN(v)?+v:v;
@@ -53,7 +53,8 @@ function read(){
   stories=all('stories > story').map(e=>({...attrs(e),chapters:all('c',e).map(lines)}));
   hats=all('hats > hat').map(attrs);stamps=all('stamps > stamp').map(attrs);
   places=Object.fromEntries(all('places > place').map(e=>[e.getAttribute('id'),
-    {...attrs(e),people:all('person',e).map(q=>({...attrs(q),l:lines(q)}))}]));
+    {...attrs(e),rides:all('ride',e).map(attrs),people:all('person',e).map(q=>({...attrs(q),l:lines(q)}))}]));
+  fortunes=lines(one('fortunes'));
   furniture=all('furniture > f').map(e=>({...attrs(e),say:lines(e)}));
   papers=all('papers > p').map(attrs);floorings=all('floorings > p').map(attrs);
   clothes=Object.fromEntries([...one('clothes').children].map(part=>[part.tagName,all('o',part).map(attrs)]));

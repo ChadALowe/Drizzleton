@@ -279,6 +279,7 @@ function paint(q,x,y,w,h,p,shift){
   if(p.pattern==='stars')each(18,14,(X0,Y,i,j)=>{const k=mod(i*7+j*3,11),a=X0+mod(k*5,13),b=Y+mod(k*3,9);r(a,b+1,3,1,p.b);r(a+1,b,1,3,p.b)});
   if(p.pattern==='flowers')each(16,16,(X0,Y,i,j)=>{const a=X0+(j%2)*8+3,b=Y+5;r(a+1,b,2,1,p.b);r(a,b+1,4,2,p.b);r(a+1,b+3,2,1,p.b);r(a+1,b+1,2,2,'#ffe27a');r(a+1,b+4,1,4,'#5f8547')});
   if(p.pattern==='waves')each(12,12,(X0,Y,i,j)=>{const a=X0+(j%2)*6;r(a,Y+5,3,1,p.b);r(a+3,Y+4,3,1,p.b);r(a+6,Y+5,3,1,p.b)});
+  if(p.pattern==='sakura')each(26,18,(X0,Y,i,j)=>{const x=X0+mod(i*11+j*7,16)+3,y=Y+mod(i*5+j*13,10)+3;r(x,y-2,2,6,p.b);r(x-2,y,6,2,p.b);r(x,y,2,2,'#fff4d8');r(X0+mod(j*9+i,20),Y+14,2,1,p.b)});
   if(p.pattern==='skyline')each(16,h,(X0,Y,i)=>{const top=18+mod(i*13,30);r(X0+1,Y+h-top,13,top,'#2f2a50');for(let j=3;j<top-2;j+=6){r(X0+3,Y+h-top+j,2,2,p.b);if(mod(i+j,4))r(X0+9,Y+h-top+j,2,2,p.b)}r(X0+mod(i*7,12),Y+mod(i*11,22)+3,1,1,p.b)});
   if(p.pattern==='marble')each(22,11,(X0,Y,i,j)=>{r(X0,Y+10,22,1,p.b);r(X0+(j%2)*11,Y,1,10,p.b);r(X0+mod(i*7+j*5,15)+2,Y+3,5,1,p.b);r(X0+mod(i*7+j*5,15)+6,Y+4,3,1,p.b)});
   if(p.pattern==='boards')each(34,7,(X0,Y,i,j)=>{r(X0,Y+6,34,1,p.b);r(X0+(j*13)%34,Y,1,6,p.b)});

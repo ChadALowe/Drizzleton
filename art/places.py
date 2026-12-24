@@ -313,3 +313,252 @@ def city():
     for x in (144, 448, 716, 1004):
         l.r(x, G - 52, 2, 52, '#2a2236'); l.r(x - 4, G - 54, 10, 3, '#2a2236'); l.r(x - 3, G - 51, 8, 4, '#ffe8a8')
     return l
+
+
+def cobbles(l, y0, base, shades, seed):
+    R = random.Random(seed)
+    l.r(0, y0, W, H - y0, base)
+    for j in range(y0 + 1, H, 4):
+        for i in range(j % 8, W, 9):
+            l.r(i, j, 7, 3, R.choice(shades))
+
+
+def airport():
+    """The terminal. The windows are left empty so the game can fly planes past them."""
+    l = L(W, H)
+    l.r(0, 30, W, G - 30, '#d9d6e0')
+    l.r(0, 30, W, 8, '#4a4662')
+    for x in range(20, W, 64):
+        l.r(x, 38, 14, 3, '#fff6cf')
+    # windows onto the runway
+    for x in range(70, W - 70, 112):
+        for j in range(62, 138):
+            for i in range(x, x + 104):
+                l.p[i, j] = (0, 0, 0, 0)
+        l.frame(x - 2, 60, 108, 80, '#6b6c7b')
+        l.r(x + 51, 62, 2, 76, '#8b8aa5')
+        l.r(x, 98, 104, 1, '#8b8aa5')
+    l.r(0, G - 6, W, 6, '#8b8aa5')
+    # polished floor
+    l.r(0, G, W, H - G, '#b9b4c4')
+    for i in range(0, W, 32):
+        l.r(i, G, 1, H - G, '#a39db0')
+    for j in (G + 14, G + 32):
+        l.r(0, j, W, 1, '#a39db0')
+    for i in range(10, W, 41):
+        l.ln((i, G + 6), (i + 8, G + 2), '#e8e4f0')
+    # sliding doors and the way back to the bus
+    l.r(8, G - 60, 52, 60, '#2a2540'); l.r(10, G - 58, 23, 58, '#9fd4e8'); l.r(35, G - 58, 23, 58, '#9fd4e8')
+    l.ln((14, G - 20), (26, G - 50), '#ffffff'); l.ln((39, G - 20), (51, G - 50), '#ffffff')
+    l.r(8, G - 70, 52, 10, '#24415f'); l.tc(8, 52, G - 68, 'WAY OUT', '#ffffff')
+    # departures board
+    l.r(148, 44, 110, 44, '#1d1a2e'); l.tc(148, 110, 47, 'DEPARTURES', '#ffd24a', F5)
+    for k, (city, when, col) in enumerate((('PARIS', '10 40', '#9af07a'), ('VENICE', '12 15', '#9af07a'), ('KYOTO', '21 00', '#ffb24a'))):
+        l.t(156, 60 + k * 9, city, '#f4efe8'); l.t(226, 60 + k * 9, when, col)
+    # check-in desk
+    l.r(166, G - 24, 74, 24, '#c8414b'); l.r(164, G - 27, 78, 4, '#f4efe8'); l.tc(166, 74, G - 16, 'CHECK IN', '#ffffff', F5)
+    l.r(214, G - 40, 16, 12, '#2a2540'); l.r(216, G - 38, 12, 8, '#6af0e0')
+    # queue posts
+    for x in (262, 290, 318):
+        l.r(x, G - 16, 2, 16, '#8b8aa5'); l.r(x - 1, G - 18, 4, 3, '#d8a21f')
+    l.r(264, G - 14, 54, 2, '#c8313c')
+    # duty free
+    l.r(362, G - 56, 96, 56, '#5a3a5c'); l.r(362, G - 68, 96, 12, '#1d1a2e'); l.tc(362, 96, G - 65, 'DUTY FREE', '#ffd98a', F5)
+    l.r(368, G - 50, 58, 46, '#ffe9b0')
+    for y in (G - 36, G - 22, G - 8):
+        l.r(368, y, 58, 2, '#8b6a48')
+        for i in range(372, 422, 9):
+            l.r(i, y - 9, 5, 9, ['#2b9f9a', '#c8414b', '#eab054', '#8a4a78'][(i + y) % 4]); l.r(i + 1, y - 11, 3, 2, '#d6c5a4')
+    # benches and suitcases
+    for x in (500, 572):
+        l.r(x, G - 12, 48, 4, '#3a5f7e'); l.r(x, G - 22, 48, 6, '#4a7294'); l.r(x + 3, G - 8, 3, 8, '#2a2540'); l.r(x + 42, G - 8, 3, 8, '#2a2540')
+    for x, c, h in ((552, '#c8414b', 16), (624, '#3f7e55', 13), (636, '#eab054', 10)):
+        l.r(x, G - h, 10, h - 2, c); l.r(x + 3, G - h - 4, 4, 4, '#2a2540'); l.px(x + 2, G - 1, INK); l.px(x + 7, G - 1, INK)
+    # the gate
+    l.r(700, G - 62, 56, 62, '#2a2540'); l.r(704, G - 58, 48, 58, '#6f93b8'); l.r(727, G - 58, 2, 58, '#2a2540')
+    l.r(694, G - 76, 68, 13, '#ffd24a'); l.tc(694, 68, G - 73, 'GATE 4', '#1d1a2e', F5)
+    return l
+
+
+def haussmann(l, x, w, seed):
+    R = random.Random(seed)
+    top = G - R.randrange(78, 92)
+    render(l, x, top, w, G - top, '#e8dcc0', '#b5a58c')
+    roof(l, x - 2, top - 16, w + 4, 16, SLATE, 8, 8, seed)
+    for i in range(x + 7, x + w - 10, 17):
+        l.r(i + 1, top - 10, 6, 7, '#d6c5a4'); l.r(i + 2, top - 9, 4, 5, '#ffd98a')
+    for y in range(top + 8, G - 34, 20):
+        for i in range(x + 6, x + w - 10, 17):
+            sash(l, i, y, 8, 13, int(R.random() < .5), seed=R.randrange(99))
+            l.r(i - 2, y + 14, 12, 1, INK)
+            for k in range(i - 2, i + 11, 3):
+                l.r(k, y + 11, 1, 3, INK)
+
+
+def paris():
+    l = L(W, H)
+    for x, w, s in ((0, 108, 41), (112, 116, 42), (236, 104, 43), (520, 74, 44)):
+        haussmann(l, x, w, s)
+    # the tower
+    cx = 430
+    for y in range(18, G):
+        k = (y - 18) / (G - 18)
+        half = 2 + round(46 * k ** 2.2)
+        leg = 2 + round(9 * k)
+        for side in (-1, 1):
+            l.r(cx + side * half - (leg if side > 0 else 0), y, leg, 1, '#6e4f48')
+        if y % 7 == 0 and half > leg:
+            l.r(cx - half, y, half * 2, 1, '#8b6a5e')
+        if half > 8 and y < 140:
+            l.px(cx - half + (y * 3) % (half * 2), y, '#8b6a5e')
+    for y, extra in ((60, 3), (104, 4), (138, 5)):
+        half = 2 + round(46 * ((y - 18) / (G - 18)) ** 2.2) + extra
+        l.r(cx - half, y, half * 2, 5, '#5a3f3a'); l.r(cx - half, y, half * 2, 1, '#b08a70')
+    l.d.arc([cx - 30, 128, cx + 30, 196], 190, 350, fill=C('#6e4f48'), width=3)
+    l.r(cx, 6, 1, 14, '#6e4f48'); l.px(cx, 5, '#ff6a6a')
+    # pavement
+    cobbles(l, G, '#a89c90', ['#b6a99c', '#958a80', '#c0b4a6'], 3)
+    l.r(0, G, W, 1, '#d6cdc0')
+    # cafe
+    l.r(126, G - 34, 88, 34, '#3f6e55'); glass(l, 132, G - 24, 52, 22, 1, 4); door(l, 192, G - 24, 14, 24, '#2f5340', 1)
+    l.tc(126, 88, G - 32, 'CAFE', '#ffd98a', F5)
+    for i in range(122, 219):
+        c = '#f4efe8' if (i // 7) % 2 else '#c8313c'
+        l.r(i, G - 44, 1, 9, c)
+        if i % 7 < 5:
+            l.px(i, G - 35, c)
+    for x in (108, 222):
+        l.r(x, G - 12, 14, 2, '#8b8aa5'); l.r(x + 6, G - 10, 2, 10, '#8b8aa5')
+    # souvenir stall
+    l.r(272, G - 30, 56, 30, '#24415f'); l.r(276, G - 24, 48, 14, '#ffe9b0')
+    for i, c in enumerate(('#c8313c', '#eab054', '#2b9f9a', '#8a4a78', '#c8313c')):
+        l.poly([(280 + i * 9, G - 11), (283 + i * 9, G - 22), (286 + i * 9, G - 11)], c)
+    l.poly([(266, G - 30), (300, G - 46), (334, G - 30)], '#c8313c'); l.poly([(286, G - 36), (300, G - 46), (314, G - 36)], '#f4efe8')
+    # carousel: roof and floor, the game spins the horses
+    l.r(604, G - 6, 112, 6, '#8a2340'); l.r(604, G - 6, 112, 1, '#ffd24a')
+    l.r(658, G - 56, 4, 50, '#d8a21f')
+    l.r(600, G - 62, 120, 7, '#f4efe8')
+    for i in range(600, 720, 10):
+        l.poly([(i, G - 55), (i + 10, G - 55), (i + 5, G - 50)], '#c8313c' if (i // 10) % 2 else '#24609a')
+    for k in range(12):
+        l.poly([(600 + k * 10, G - 62), (610 + k * 10, G - 62), (660, G - 88)], '#c8313c' if k % 2 else '#f4efe8')
+    l.r(659, G - 96, 2, 9, '#d8a21f'); l.poly([(661, G - 96), (672, G - 93), (661, G - 90)], '#ffd24a')
+    for x in (100, 362, 498, 744):
+        tree(l, x, G, 52, 14, 12, AUT if x % 2 else GRN, seed=x)
+    for x in (246, 384, 476):
+        l.r(x, G - 46, 2, 46, '#2a2236'); l.r(x - 4, G - 50, 10, 4, '#2a2236'); l.r(x - 3, G - 46, 8, 5, '#ffe8a8')
+    return l
+
+
+def palazzo(l, x, w, wall, shade, seed):
+    R = random.Random(seed)
+    top = G - R.randrange(74, 100)
+    render(l, x, top, w, G - top, wall, shade)
+    l.r(x - 2, top - 3, w + 4, 4, '#d6c5a4')
+    for y in range(top + 9, G - 26, 24):
+        for i in range(x + 8, x + w - 12, 18):
+            lit = int(R.random() < .45)
+            l.d.ellipse([i - 1, y - 4, i + 9, y + 6], fill=C('#efe6d8'))
+            l.r(i - 1, y + 1, 11, 16, '#efe6d8')
+            l.d.ellipse([i, y - 3, i + 8, y + 5], fill=C('#ffd98a' if lit else '#33405f'))
+            glass(l, i, y + 1, 9, 15, lit, R.randrange(99))
+            l.r(i - 3, y + 2, 2, 14, '#3f6e55'); l.r(i + 10, y + 2, 2, 14, '#3f6e55')
+    door(l, x + w // 2 - 6, G - 24, 12, 24, '#5a4038', 1)
+
+
+def venice():
+    l = L(W, H)
+    x = 0
+    for i, (w, wall, shade) in enumerate(((104, '#e0a37e', '#a86c58'), (112, '#e8d0a0', '#b59a70'), (118, '#c8707a', '#8a4450'),
+                                          (60, '#d8b57e', '#9a7a57'), (60, '#cf8fa0', '#9a6478'), (112, '#e8c088', '#b08a5a'), (96, '#d98a68', '#9a5a44'), (106, '#e8dcc0', '#b5a58c'))):
+        if not 340 <= x < 500:
+            palazzo(l, x, w, wall, shade, 50 + i)
+        x += w
+    # a dome behind the bridge, then the bridge
+    l.d.pieslice([396, 66, 466, 136], 180, 360, fill=C('#7fa8a0')); l.r(428, 54, 6, 14, '#d6c5a4'); l.px(431, 52, '#ffd24a')
+    l.r(400, 101, 62, G - 101, '#d6c5a4')
+    for i in range(408, 456, 14):
+        l.r(i, 112, 8, 20, '#5a5060')
+    for i in range(350, 512):
+        rise = round(34 * math.sin((i - 350) / 161 * math.pi))
+        l.r(i, G - rise - 6, 1, rise + 6, '#c9c0b4'); l.r(i, G - rise - 8, 1, 3, '#efe6d8')
+        if i % 8 < 2 and rise > 6:
+            l.r(i, G - rise - 16, 1, 8, '#efe6d8')
+        if rise > 6:
+            l.px(i, G - rise - 17, '#efe6d8')
+    l.d.pieslice([386, G - 26, 476, G + 26], 180, 360, fill=C('#3a5f7e'))
+    # quay
+    l.r(0, G, W, 19, '#b6a58f'); l.r(0, G, W, 1, '#d6c5a4'); l.r(0, G + 17, W, 2, '#7e6e5e')
+    for i in range(0, W, 18):
+        l.r(i, G + 1, 1, 16, '#9a8a76')
+    # canal
+    R = random.Random(8)
+    l.r(0, G + 19, W, H - G - 19, '#3f7a86')
+    for _ in range(260):
+        l.r(R.randrange(W - 8), R.randrange(G + 21, H), R.randrange(3, 9), 1, R.choice(['#6aa8b0', '#2f5f6e', '#9fd4d0']))
+    # gelato cart and mask shop
+    l.r(150, G - 22, 40, 18, '#f4efe8'); l.el(152, G - 8, 9, 9, INK); l.el(179, G - 8, 9, 9, INK)
+    for i, c in enumerate(('#ff9ab0', '#c9e08a', '#8d5a3e')):
+        l.el(156 + i * 10, G - 27, 9, 8, c)
+    for i in range(146, 194):
+        l.r(i, G - 46, 1, 8, '#2b9f9a' if (i // 6) % 2 else '#f4efe8')
+    l.r(148, G - 38, 2, 16, '#8b8aa5'); l.r(190, G - 38, 2, 16, '#8b8aa5')
+    l.r(266, G - 38, 70, 38, '#5a3a5c'); glass(l, 272, G - 28, 40, 24, 1, 4); door(l, 318, G - 26, 12, 26, '#2a2236', 1)
+    l.tc(266, 70, G - 36, 'MASKS', '#ffd98a', F5)
+    for i, c in enumerate(('#f4efe8', '#d8a21f', '#c8313c')):
+        l.el(275 + i * 12, G - 20, 9, 11, c); l.px(277 + i * 12, G - 16, INK); l.px(281 + i * 12, G - 16, INK)
+    # striped mooring poles
+    for x in (560, 586, 660, 690, 40):
+        for j in range(G - 12, H - 6):
+            l.r(x, j, 3, 1, '#f4efe8' if (j // 4) % 2 else '#c8313c')
+        l.r(x - 1, G - 15, 5, 4, '#d8a21f')
+    return l
+
+
+def kyoto():
+    l = L(W, H)
+    # the mountain
+    l.poly([(150, G), (318, 58), (338, 52), (366, 52), (386, 58), (560, G)], '#7a8ac0')
+    l.poly([(291, 76), (318, 58), (338, 52), (366, 52), (386, 58), (413, 76), (398, 72), (388, 86), (372, 72), (356, 90), (340, 72), (324, 84), (312, 72)], '#f4f8ff')
+    for base, col in ((34, '#8fb08a'), (18, '#5f8a5c')):
+        for x in range(W):
+            h = round(base + 7 * math.sin(x / 47 + base) + 3 * math.sin(x / 17))
+            l.r(x, G - h, 1, h, col)
+    # ground and stone path
+    l.r(0, G, W, H - G, '#8a9a5a'); l.r(0, G, W, 1, '#aabc70')
+    l.r(0, G + 6, W, 20, '#b6a58f')
+    for i in range(0, W, 26):
+        l.r(i, G + 6, 1, 20, '#8b7d78')
+    l.r(0, G + 16, W, 1, '#8b7d78')
+    R = random.Random(12)
+    for _ in range(260):
+        l.px(R.randrange(W), R.randrange(G + 28, H), R.choice(['#aabc70', '#6e7e46', '#ffc0d0']))
+    # ramen stall and shop, wooden fronts
+    for x, w, sign, curtain in ((128, 84, 'RAMEN', '#c8313c'), (262, 84, 'SHOP', '#24415f')):
+        l.r(x, G - 40, w, 40, '#6e4a34')
+        for i in range(x + 4, x + w, 8):
+            l.r(i, G - 40, 1, 40, '#5a4038')
+        l.poly([(x - 8, G - 40), (x + 6, G - 56), (x + w - 6, G - 56), (x + w + 8, G - 40)], '#2f3349')
+        l.r(x - 8, G - 41, w + 16, 2, '#525a72')
+        l.tc(x, w, G - 52, sign, '#f4efe8', F5)
+        l.r(x + 8, G - 30, w - 16, 26, '#ffe9b0')
+        for i in range(x + 8, x + w - 12, 14):
+            l.r(i, G - 30, 12, 9, curtain)
+    for x in (122, 218, 256, 352):
+        l.r(x, G - 36, 1, 5, INK); l.el(x - 4, G - 31, 9, 11, '#ee6a55'); l.r(x - 2, G - 32, 5, 1, INK); l.r(x - 2, G - 21, 5, 1, INK)
+    # torii gate
+    for x in (420, 476):
+        l.r(x, G - 60, 6, 60, '#c8413a'); l.r(x, G - 60, 2, 60, '#ee6a55'); l.r(x - 1, G - 5, 8, 5, INK)
+    l.r(406, G - 70, 90, 6, '#c8413a'); l.r(402, G - 76, 98, 6, '#2a2236'); l.r(416, G - 54, 70, 5, '#c8413a'); l.r(448, G - 64, 7, 10, '#2a2236')
+    # shrine
+    l.r(622, G - 30, 60, 30, '#c8413a'); l.r(636, G - 24, 32, 24, '#4b3440'); l.r(640, G - 8, 24, 8, '#6e4a34')
+    for y, w in ((G - 46, 80), (G - 64, 60), (G - 80, 42)):
+        l.poly([(652 - w // 2 - 6, y + 16), (652 - w // 4, y + 4), (652 + w // 4, y + 4), (652 + w // 2 + 6, y + 16)], '#2f3349')
+        l.r(652 - w // 2 - 6, y + 15, w + 12, 2, '#525a72')
+        if y < G - 46:
+            l.r(640, y + 17, 24, 3, '#c8413a')
+    l.r(651, G - 92, 2, 16, '#d8a21f')
+    # cherry trees
+    for x, r in ((70, 22), (236, 17), (384, 20), (556, 25), (734, 21)):
+        tree(l, x, G, 66, r, r - 3, ('#8a4a62', '#d878a0', '#f4a0c0', '#ffd0e0'), seed=x)
+    return l

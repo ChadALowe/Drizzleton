@@ -84,7 +84,7 @@ function resume(){
 }
 const get=async(u,t)=>{const r=await fetch(u);if(!r.ok)throw Error(u);return r[t]()};
 const pic=n=>new Promise((ok,no)=>{const i=img[n]=new Image();i.onload=ok;i.onerror=no;i.src=n+'.png'});
-Promise.all([get('game.xml','text'),get('atlas.json','json'),...['sky','clouds','far','mid','main','sprites','closed','village','seaside','city'].map(pic)]).then(([xml,atlas])=>{
+Promise.all([get('game.xml','text'),get('atlas.json','json'),...['sky','clouds','far','mid','main','sprites','closed','village','seaside','city','airport','paris','venice','kyoto'].map(pic)]).then(([xml,atlas])=>{
   X=new DOMParser().parseFromString(xml,'application/xml');if(X.querySelector('parsererror'))throw Error('xml');
   ATLAS=atlas;read();load();settleIn();cut();dress();size();bind();place();
   $('title').textContent=TXT.title;$('hint').textContent=matchMedia('(pointer: coarse)').matches?TXT.hintTouch:TXT.hintKeys;

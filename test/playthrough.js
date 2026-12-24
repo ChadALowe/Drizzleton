@@ -1,5 +1,5 @@
 // Plays the game end to end in a real browser: week one, the managed weeks, every shop game,
-// the vote, the house and the trips to the village, sea and city, then checks saves, controls, reachable places and takes pictures.
+// the vote, the house and the trips to the village, sea, city and abroad, then checks saves, controls, reachable places and takes pictures.
 const {chromium}=require('playwright');
 const http=require('http'),fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..','game'),OUT=path.join(__dirname,'..','build');
@@ -389,7 +389,62 @@ const kept=await run(()=>JSON.stringify([S.dog,S.records,S.record,S.wardrobe,S.h
 await reload(cp);
 city.survivesReload=await run(k=>JSON.stringify([S.dog,S.records,S.record,S.wardrobe,S.home,S.hats])===k,kept);
 
-// 12. Pictures.
+// 12. The airport and holidays abroad.
+const ap=await open(touch),hols=out.holidays={};
+const go=(fn,a)=>ap.evaluate(fn,a);
+await go(()=>{skip();S.seen.push(...beats.map(b=>b.id),...news.map(n=>n.id));weekOne();toWeekTwo();startDay();skip();settle();S.money=2000;S.weather='rain';$('toast').hidden=true;at(places.airport.stand)});
+hols.busStopOffersBus=await go(()=>{hud();return $('act').textContent===TXT.busButton});
+hols.busDoesNotSplash=await go(()=>zones.every(z=>Math.abs(gap(z,places.airport.stand))>=C.splashHalf));
+await ap.click('#act');await go(()=>{skip();S.talk.choices[0].pick();S.talk=null;showTalk()});
+hols.byBus=await go(()=>{const ok=S.where==='airport'&&S.money===2000-places.airport.fare&&S.trip.by==='bus'&&indoors();wait(C.tripSecs+.2);return ok&&!S.trip&&S.stamps.includes('airport')});
+const press=id=>go(id=>{$('toast').hidden=true;const t=things().find(t=>t.id===id);at(t.x);t.act()},id);
+const said=()=>go(()=>$('toast').textContent);
+await press('gate');hols.gateNeedsTicket=await go(()=>S.where==='airport'&&$('toast').textContent===TXT.noTicket);
+const tickets=async i=>{await press('pat');await go(()=>skip());await ap.locator('#choices button').nth(i).click()};
+let cash=await go(()=>S.money);await tickets(0);
+hols.ticketBought=await go(m=>S.ticket==='paris'&&S.money===m-places.paris.fare,cash);
+await press('pat');hols.oneTicketAtATime=await go(()=>{skip();const ok=!S.talk?.choices;S.talk=null;showTalk();return ok});
+const fly=async()=>{await press('gate');return go(()=>{const by=S.trip?.by;wait(C.tripSecs+.2);return by==='jet'&&!S.ticket})};
+hols.boards=await fly()&&await go(()=>S.where==='paris'&&S.stamps.includes('paris'));
+const home=()=>go(()=>{$('toast').hidden=true;const t=things().find(t=>t.id==='back');at(t.x);const label=t.label;t.act();wait(C.tripSecs+.2);return label===TXT.jetButton&&S.where==='airport'&&Math.abs(P.x+9-places.airport.gate)<2});
+const meetAt=id=>go(id=>{$('toast').hidden=true;at(personOf(id).x);things().find(t=>t.id===id).act();skip();const c=S.talk.choices[0];S.talk=null;showTalk();c.pick()},id);
+const get=id=>ap.click(`#panel [data-buy="${id}"]`);
+const close=()=>go(()=>closeOverlay());
+const photo=async()=>{await press('photo');return go(()=>S.snap>0)};
+hols.photoTaken=await photo()&&await go(()=>S.photos.join()==='photoparis'&&S.home.stash.photoparis===1);
+await photo();hols.onePhotoEach=await go(()=>S.home.stash.photoparis===1&&$('toast').textContent===TXT.photoHad);
+cash=await go(()=>S.money);await meetAt('amelie');hols.croissant=await go(m=>S.money===m-personOf('amelie').treat,cash);
+await meetAt('louis');await get('eiffel');await get('toyboat');await close();
+hols.parisSouvenirs=await go(()=>S.home.stash.eiffel===1&&S.home.stash.toyboat===1);
+cash=await go(()=>S.money);await press('carousel');
+hols.carouselSpins=await go(m=>{const paid=S.money===m-places.paris.rides[0].cost,x=P.x;key.right=1;wait(2);key.right=0;return paid&&!!S.ride&&P.x===x&&things().length===0},cash);
+hols.carouselEnds=await go(()=>{wait(places.paris.rides[0].secs);return !S.ride&&things().length>0});
+hols.fliesBack=await home();
+await tickets(1);await fly();hols.venice=await go(()=>S.where==='venice');
+await photo();await meetAt('gino');await meetAt('rosa');await get('mask');await get('gondolier');await close();
+hols.veniceSouvenirs=await go(()=>S.home.stash.mask===1&&S.hat==='gondolier');
+await press('gondola');
+hols.gondolaGoes=await go(()=>{const r=places.venice.rides[0],start=P.x+9;wait(r.secs/2);const far=P.x+9;return Math.abs(start-r.x)<=C.reach&&Math.abs(far-r.to)<20&&!!S.ride});
+hols.gondolaReturns=await go(()=>{const r=places.venice.rides[0];wait(r.secs/2+.3);return !S.ride&&Math.abs(P.x+9-r.x)<2&&P.y===C.ground});
+await press('gondola');await go(()=>{wait(2);closeOverlay();goTown();enter('home')});
+hols.canLeaveMidRide=await go(()=>S.where==='home'&&!S.ride&&things().length>0);
+await go(()=>{goTown();travel('airport','bus');wait(C.tripSecs+.2)});
+await tickets(2);await fly();hols.kyoto=await go(()=>S.where==='kyoto');
+await photo();hols.globetrotter=await go(()=>S.stamps.includes('globetrotter'));
+cash=await go(()=>S.money);await press('wish');hols.wish=await go(m=>S.money===m-M.wishCost&&fortunes.includes($('toast').textContent),cash);
+await meetAt('hana');hols.ramenPerksYouUp=await go(()=>S.cuppa===S.day);
+await meetAt('ken');await get('lantern');await get('sakura');await get('hachimaki');await close();
+hols.kyotoSouvenirs=await go(()=>S.home.stash.lantern===1&&S.home.paper==='sakura'&&S.hats.includes('hachimaki'));
+await home();await meetAt('claire');await get('worldmap');await get('suitcase');await close();
+hols.dutyFree=await go(()=>S.home.stash.worldmap===1&&S.home.stash.suitcase===1);
+hols.busHome=await go(()=>{things().find(t=>t.id==='back').act();const by=S.trip.by;wait(C.tripSecs+.2);return by==='bus'&&S.where==='town'&&Math.abs(P.x+9-places.airport.stand)<2});
+await go(()=>{travel('airport','bus');wait(C.tripSecs+.2)});await tickets(0);
+const carried=await go(()=>JSON.stringify([S.ticket,S.photos,S.home,S.hats,S.stamps,S.where]));
+await reload(ap);
+hols.survivesReload=await go(k=>JSON.stringify([S.ticket,S.photos,S.home,S.hats,S.stamps,S.where])===k&&S.ticket==='paris',carried);
+hols.skintCannotFly=await go(()=>{S.ticket='';S.money=0;at(personOf('pat').x);checkIn(personOf('pat'));skip();S.talk.choices[0].pick();return !S.ticket&&S.money===0});
+
+// 13. Pictures.
 const phone={viewport:{width:390,height:780},hasTouch:true,isMobile:true,deviceScaleFactor:2};
 const wide={viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:2};
 const shot=async(name,o,fn)=>{const p=await open(o);await p.evaluate(fn);await p.waitForTimeout(600);await p.screenshot({path:path.join(OUT,name)})};
@@ -400,6 +455,7 @@ await Promise.all([
   shot('book-phone.png',phone,()=>{weekOne();toWeekTwo();S.cat.love=2;S.story={nan:3,kev:1};like('nan','crumbs',9);S.money=300;S.hats=['cap'];S.hat='cap';S.stamps=['open','regular','story'];overlay(showBook);$('panel').scrollTop=0}),
   outing('home',180,[undefined]),outing('home',180,[phone],'-phone'),outing('village',600,[undefined]),outing('seaside',350,[undefined]),outing('seaside',742,[phone],'-phone'),
   outing('city',300,[undefined]),outing('city',980,[phone],'-phone'),
+  outing('airport',300,[undefined]),outing('paris',420,[phone],'-phone'),outing('venice',420,[undefined]),outing('kyoto',330,[phone],'-phone'),
   shot('rain.png',phone,()=>{weekOne();toWeekTwo();S.weather='rain';S.hat='bobble';S.day=M.marketDay+1;closePanel();startDay();settle();$('toast').hidden=true;at(1100);wait(.5)}),
   shot('snow.png',undefined,()=>{weekOne();toWeekTwo();S.weather='snow';S.cat.love=M.catAdopt;S.hat='party';S.day=M.marketDay+1;closePanel();startDay();settle();$('toast').hidden=true;at(1060);key.left=1;wait(.6);key.left=0}),
   shot('cakes-phone.png',phone,()=>{weekOne();toWeekTwo();closePanel();openGame('cakes',()=>{});Object.assign(S.game.mine,{base:1,icing:0});cakesDraw(S.game)}),
