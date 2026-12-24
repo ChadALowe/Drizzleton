@@ -361,6 +361,19 @@ def minitree(l): l.r(4,19,6,3,'#8d5a3e'); l.poly([(7,3),(1,11),(13,11)],'#2f5f45
 def stocking(l): l.r(2,0,7,3,'#f4efe8'); l.r(2,3,7,9,RD); l.r(0,10,9,6,RD); l.r(0,13,3,3,'#f4efe8'); l.r(4,5,2,2,'#ffd24a')
 def snowman(l): l.el(1,12,16,14,'#f4f8ff'); l.el(4,4,10,10,'#f4f8ff'); l.r(5,0,8,5,K); l.r(3,5,12,1,K); l.px(7,8,K); l.px(11,8,K); l.r(9,9,5,1,'#e4872e'); l.r(5,13,9,2,RD); l.r(11,14,3,6,RD); l.px(9,18,K); l.px(9,21,K)
 S.update({'f_minitree':item(15,22,minitree),'f_stocking':item(10,16,stocking),'f_snowman':item(18,26,snowman)})
+# ---- the phone and the bicycle
+def phone(l): l.r(0,0,10,16,'#2a2236'); l.r(1,1,8,14,'#c8313c'); l.r(2,2,6,3,K); l.r(1,3,2,9,'#8a2340'); l.el(3,6,6,6,'#f4efe8'); l.px(5,8,K); l.px(6,9,K); l.r(4,13,4,1,'#ffd24a')
+S['phone']=item(10,16,phone)
+def bike(f):
+    def d(l):
+        for cx in (5,18):
+            l.d.ellipse([cx-4,6,cx+4,14],outline=C(K)); l.px(cx,10,'#a9acb8')
+            if f: l.ln((cx-3,7),(cx+3,13),'#6b6c7b')
+            else: l.r(cx,7,1,7,'#6b6c7b')
+        l.ln((5,10),(9,5),RD); l.ln((9,5),(16,5),RD); l.ln((16,5),(11,10),RD); l.ln((5,10),(11,10),RD); l.ln((9,5),(11,10),RD); l.ln((16,3),(18,10),RD)
+        l.r(7,3,5,2,K); l.r(14,2,5,1,K); l.px(19,3,'#ffd24a')
+    return d
+S['bike0']=item(24,15,bike(0)); S['bike1']=item(24,15,bike(1))
 x=y=rh=0; M={}; sh=Image.new('RGBA',(512,800))
 for k,o in sorted(S.items(),key=lambda q:-q[1].h):
     if x+o.w>512: x=0;y+=rh+1;rh=0

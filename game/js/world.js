@@ -13,7 +13,7 @@ function move(dt){
   const q=S.job,heavy=q&&q.j.speed&&!remaining();
   const keys=(key.right?1:0)-(key.left?1:0);if(keys)S.goto=null;
   const d=S.talk||S.panel||S.deco||S.stun>0?0:keys||steer();
-  P.go=d;if(d){P.left=d<0;const v=C.walk*(perk('bun')?.walk||1)*(S.cuppa===S.day?C.cuppaWalk:1)*(heavy?q.j.speed:1);P.x+=d*v*dt;P.dist+=v*dt}
+  P.go=d;if(d){P.left=d<0;const v=C.walk*(riding()?BIKE.speed:1)*(perk('bun')?.walk||1)*(S.cuppa===S.day?C.cuppaWalk:1)*(heavy?q.j.speed:1);P.x+=d*v*dt;P.dist+=v*dt}
   P.coyote=P.ground?C.coyote:P.coyote-dt;P.buffer-=dt;P.drop-=dt;
   if(S.talk||S.panel||S.stun>0)P.buffer=0;
   if(P.buffer>0&&P.coyote>0){
@@ -53,8 +53,10 @@ function step(dt){
     }
   }else if(S.evening>0&&free&&!S.dev&&(S.evening-=dt)<=0)evening();
   // Older saves hear about the house and the trips out.
-  const fresh_=S.intro&&free&&!S.talk&&!S.dev&&(S.phase==='day'||S.phase==='story')&&news.find(n=>!S.seen.includes(n.id)&&(!n.phase||n.phase===S.phase)&&(!n.season||festive()));
-  if(fresh_){S.seen.push(fresh_.id);say(fresh_.who,fresh_.l);save()}
+  // One piece of news a day, and anything seasonal jumps the queue.
+  const fresh_=S.intro&&free&&!S.talk&&!S.dev&&S.newsDay!==S.day&&(S.phase==='day'||S.phase==='story')&&
+    news.filter(n=>!S.seen.includes(n.id)&&(!n.phase||n.phase===S.phase)&&(!n.season||festive())).sort((a,b)=>!!b.season-!!a.season)[0];
+  if(fresh_){S.newsDay=S.day;S.seen.push(fresh_.id);say(fresh_.who,fresh_.l);save()}
   move(dt);
   cam=P.x-VW*C.camLead;
   stepTown(dt);

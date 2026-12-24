@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id), cv=$('game'), g=cv.getContext('2d'), im
 const mod=(a,n)=>((a%n)+n)%n;
 const rand=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-let places,furniture,papers,floorings,clothes,crops,catches,news,records,dog,claw,fortunes,parcels,FEST;
+let places,furniture,papers,floorings,clothes,crops,catches,news,records,dog,claw,fortunes,parcels,FEST,PARTY,BIKE;
 let C,M,X,TXT,ATLAS,FRY,SORT,CAKES,TEAS,BOOKS,QUIZ,weathers,catName,stories,hats,stamps,marketAt,jobs,errands,moves,drone,petition,perks,beats,pitches,tracks,devId,actors,neighbours,platforms,zones,spots,shops,upgrades,shifts;
 let spr={},hidden=0,VW=384,cam=0,T=0,last=0;
 const P={x:0,y:0,vy:0,ground:true,left:false,go:0,dist:0,coyote:0,buffer:0,drop:0};
@@ -11,7 +11,7 @@ const P={x:0,y:0,vy:0,ground:true,left:false,go:0,dist:0,coyote:0,buffer:0,drop:
 const fresh=()=>({done:[],intro:false,seen:[],music:true,sound:true,day:0,phase:'story',money:0,stock:{},affinity:{},owned:[],plan:[],
   move:null,moveCount:0,droneDone:false,won:false,delay:0,report:null,
   weather:'clear',cat:{love:0},story:{},hats:[],hat:'',stamps:[],
-  where:'town',townX:0,home:null,look:{},wardrobe:[],beds:[null,null,null],beach:{day:-1,got:[]},shells:0,casts:{day:-1,n:0},cuppa:-1,dog:false,records:[],record:'',ticket:'',photos:[],parcels:{},present:'',presents:0});
+  where:'town',townX:0,home:null,look:{},wardrobe:[],beds:[null,null,null],beach:{day:-1,got:[]},shells:0,casts:{day:-1,n:0},cuppa:-1,dog:false,records:[],record:'',ticket:'',photos:[],parcels:{},present:'',presents:0,guests:[],partyDay:-1,bike:false,riding:false,newsDay:-1});
 const S=Object.assign(fresh(),{job:null,talk:null,guard:0,dev:null,deco:null,fish:null,trip:null,fed:0,stall:null,claw:null,ride:null,snap:0,beatWait:0,stun:0,drive:null,toast:0,opening:{},panel:null,game:null,evening:0,party:0,goto:null});
 const key={}, birds=[], parts=[], prevVeh={};
 
@@ -56,6 +56,10 @@ function read(){
     {...attrs(e),rides:all('ride',e).map(attrs),people:all('person',e).map(q=>({...attrs(q),l:lines(q)}))}]));
   fortunes=lines(one('fortunes'));
   parcels=all('parcels > p').map(e=>({...attrs(e),ask:lines(one('ask',e)),thanks:lines(one('thanks',e))}));
+  const gs=one('guests');
+  PARTY={...attrs(gs),seats:list(gs,'seats').map(Number),list:all('g',gs).map(e=>({...attrs(e),likes:list(e,'likes'),
+    love:lines(one('love',e)),meh:lines(one('meh',e)),after:lines(one('after',e))}))};
+  BIKE=attrs(one('bike'));
   const fe=one('festive');
   FEST={...attrs(fe),colours:list(fe,'colours'),singers:all('singer',fe).map(attrs),presents:all('present',fe).map(attrs)};
   furniture=all('furniture > f').map(e=>({...attrs(e),say:lines(e)}));

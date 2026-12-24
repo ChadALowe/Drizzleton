@@ -53,6 +53,7 @@ const USES={
 const LABELS={sleep:'sleep',wardrobe:'change',music:'listen',cuppa:'brew',cat:'pet',say:'use',piano:'playWord',dog:'pet',records:'recordsWord'};
 function homeThings(){
   const out=[thing('exit',places.home.exit,TXT.leave,()=>goTown())];
+  out.push(thing('phone',places.home.phone,TXT.inviteWord,phone),...guestThings());
   S.home.items.forEach((it,i)=>{const f=item(it.id);if(f.act)out.push(thing('item'+i,it.x,TXT[LABELS[f.act]],()=>USES[f.act](f)))});
   return out;
 }
@@ -324,6 +325,7 @@ function drawHome(){
   String(places.home.windows).split(',').forEach(x=>windowDraw(+x));
   const exit=places.home.exit;
   put('f_door',exit-11-cam,floor+2);rect(Math.round(exit-12-cam),floor+9,26,6,'#6b4a44');
+  put('phone',places.home.phone-5-cam,C.phoneY);
   for(const n of drawOrder()){
     const it=S.home.items[n],f=item(it.id),{w,h}=sizeOf(it.id);
     if(String(f.glow)==='true'){
@@ -339,7 +341,7 @@ function drawHome(){
     }
   }
   if(!S.deco){
-    catDraw();drawPlayer();
+    guestsDraw();catDraw();drawPlayer();
     heartsDraw();gotoDraw();
   }
   for(const p of parts){g.fillStyle=p.c;g.fillRect(Math.round(p.x-cam),Math.round(p.y),2,2)}

@@ -6,7 +6,7 @@
     splashHalf="32" splashWarn="90" splashBelow="12" gullNear="26" gullReach="4"
     cloudDrift="2.2" beatDelay="2.2" leaveSecs="3" leaveSpeed="45" foeSpeed="22" bumpReach="9" bumpHeight="18" bumpCool="4" stunSecs="1.5"
     diggerX="985" signX="1046" driveSecs="9" driveSpeed="30" clouds="0.05" far="0.15" mid="0.4" basePeds="1" confetti="160" burst="40" partySecs="40" camLead="0.42"
-    mapW="180" mapY="12" perchBelow="140" duskAlpha="0.22" tapReach="14" tapStop="3" rainDrops="90" snowFlakes="70" fogAlpha="0.45" catDelay="34" roomW="360" roomTop="72" roomFloor="168" furnBase="172" rugBase="190" wallLow="150" wallHigh="102" nudge="4" panEdge="24" panSpeed="90" tripSecs="3.2" cuppaWalk="1.2" biteMin="2" biteMax="5" biteSecs="1.3" shellCount="4" shellFrom="430" shellTo="600" growPad="7" dogLag="18" snapSecs="0.35" gondolaSeat="208" gondolaHull="1" takeoffSecs="11" catFind="12" heartSecs="1.4" duskColour="#141238" ledgeTop="#eccb78" ledgeEdge="#96703a" ledgeShade="#1d1a2e"/>
+    mapW="180" mapY="12" perchBelow="140" duskAlpha="0.22" tapReach="14" tapStop="3" rainDrops="90" snowFlakes="70" fogAlpha="0.45" catDelay="34" roomW="360" roomTop="72" roomFloor="168" furnBase="172" rugBase="190" wallLow="150" wallHigh="102" nudge="4" panEdge="24" panSpeed="90" tripSecs="3.2" cuppaWalk="1.2" biteMin="2" biteMax="5" biteSecs="1.3" shellCount="4" shellFrom="430" shellTo="600" growPad="7" dogLag="18" phoneY="154" snapSecs="0.35" gondolaSeat="208" gondolaHull="1" takeoffSecs="11" catFind="12" heartSecs="1.4" duskColour="#141238" ledgeTop="#eccb78" ledgeEdge="#96703a" ledgeShade="#1d1a2e"/>
   <save key="drizzleton-high-street-2" old="drizzleton-high-street-1"/>
   <text title="Save the High Street" shops="Week 1 · {n} of {total} shops open" days="Monday,Tuesday,Wednesday,Thursday,Friday"
     dayLine="Week {week} · {day} · £{money}" talk="Talk" next="Next" which="What'll it be?"
@@ -17,7 +17,8 @@
     stampsHead="Stamps" forecast="Weather: {text}" market="Market day. Stalls are up and every till is busier." story="{name} gave you {what}."
     noJob="Find someone with a ! over them" planned="{n} left on your list" nothingPicked="Open Today to choose what to do"
     spilled="Spilled! Go back to {name} for another." splash="Splash!" dry="Splash! Good job you have wellies."
-    goIn="Go in" cabButton="Taxi" planeButton="Fly" trainButton="Train" openWord="Open" presentHad="Come back tomorrow for another present." presentMoney="A card with £{n} in it!" presentThing="{name}! Merry Christmas."
+    goIn="Go in" cabButton="Taxi" planeButton="Fly" trainButton="Train" inviteWord="Invite" partyTitle="Have friends round" partyHelp="Ask up to {n}. Put out things they like before they arrive." askRound="Ask round" coming="Coming" partyGo="Put the kettle on · £{n}" partyOn="They're here! Go and say hello." partyHad="One get-together a day is plenty." partyLater="Get the shops open first. Then ring round." guestThanks="{name} brought you £{n}." partyGreat="What a do! Everyone chips in £{n}."
+    bikeWord="Bike" walkWord="Walk" bikeAsk="Bit of rust, good bell. Yours if you want it." bikeGot="It's yours. Ring ring!" openWord="Open" presentHad="Come back tomorrow for another present." presentMoney="A card with £{n} in it!" presentThing="{name}! Merry Christmas."
     parcelBuy="Buy {item} · £{n}" parcelGot="Got the {item}. Take it to {name}." parcelPaid="{name} pays you £{reward}." parcelRemind="Don't forget the {item}! Ask {seller}, in {place}." parcelsHead="Parcels" parcelRow="{item}, from {seller} in {place} · £{reward}" parcelNew="Go and see {name}" parcelFind="Go and get it" parcelBack="Take it to {name}" busButton="Bus" jetButton="Fly home" flyTo="{name} · £{n}" ticket="Ticket to {place}. Gate 4, far end." hasTicket="You've already got a ticket to {place}. Gate 4." noTicket="No ticket yet. Try check-in." boardWord="Board" photoWord="Photo" photoNew="Click! It'll be waiting at home." photoHad="You've already got that one." wishWord="Wish" homeButton="Go home" decorate="Decorate" decoHint="Drag things about" flip="Flip" putAway="Put away" shopWord="Shop" decoDone="Done"
     homeName="Home" gratis="Free" leave="Go out" sleep="Sleep" change="Change" listen="Radio" brew="Cuppa" pet="Pet" look="Look" cast="Cast" reel="Reel in!" plant="Plant" harvest="Pick" check="Look" feed="Feed" sell="Sell shells · £{n}" noShells="No shells yet. Try the sand."
     busy="Finish what you're doing first." needMoney="You need £{n} for that." sleepAsk="Call it a night?" sleepYes="Sleep till morning" notYet_="Not yet" notTired="Not tired yet. There are shutters to open." cuppaDone="Lovely cuppa. There's a spring in your step." cuppaHad="One's enough for today."
@@ -173,7 +174,7 @@
 
   <!-- Your house, the village and the seaside. "stand" is where you set off from in town. -->
   <places>
-    <place id="home" name="Home" door="38" exit="22" windows="104,262"/>
+    <place id="home" name="Home" door="38" exit="22" phone="180" windows="104,262"/>
     <place id="village" name="Little Puddling" width="768" by="cab" fare="10" stand="606" back="30" pond="427,521" beds="624,669,714" ducksAt="470">
       <person id="hettie" name="Hettie" sprite="hettie" x="352" shop="village" title="Bibs and Bobs"><l>Everything in here has had a previous life. So have I.</l></person>
       <person id="rupert" name="Rupert" sprite="rupert" x="588"><l>Beds are yours if you want them. Plant something.</l><l>Pumpkins take patience. I have none, so I grow carrots.</l></person>
@@ -331,6 +332,24 @@
     <present money="10"/><present money="20"/><present money="15"/>
   </festive>
 
+  <!-- Friends round: the first of their likes you've put out wins them over. One visit a day. -->
+  <guests snack="4" thanks="15" bonus="30" seats="132,222,282">
+    <g who="nan" likes="armchair,rocker,bonsai,plant" hint="Something green, or a comfy chair"><love><l>Ooh, the {item}. I could stop here all night.</l></love><meh><l>Nowhere to rest me knees and nothing to look at.</l></meh><after><l>Lovely spread.</l><l>Don't mind me, I'll just finish these crisps.</l></after></g>
+    <g who="kev" likes="mirror,mask,poster" hint="A good mirror, or something with style"><love><l>Now the {item}. That's got style.</l></love><meh><l>Nice walls. Lot of wall.</l></meh><after><l>Lovely spread.</l><l>Don't mind me, I'll just finish these crisps.</l></after></g>
+    <g who="mick" likes="sofa,beanbag,fireplace" hint="Somewhere soft, or a real fire"><love><l>Get in. The {item}. Don't wake me.</l></love><meh><l>Where's a man meant to sit?</l></meh><after><l>Lovely spread.</l><l>Don't mind me, I'll just finish these crisps.</l></after></g>
+    <g who="ash" likes="worldmap,wallclock,modelplane,suitcase" hint="Anything about getting away, or a clock"><love><l>The {item}! Right on time, unlike the 42.</l></love><meh><l>Doesn't make me want to go anywhere.</l></meh><after><l>Lovely spread.</l><l>Don't mind me, I'll just finish these crisps.</l></after></g>
+    <g who="lin" likes="plant,jug,fishtank" hint="Flowers, plants or fish"><love><l>I love the {item}. So fresh.</l></love><meh><l>Could do with something alive in here.</l></meh><after><l>Lovely spread.</l><l>Don't mind me, I'll just finish these crisps.</l></after></g>
+    <g who="omar" likes="radio,recordplayer,piano" hint="A bit of music"><love><l>A {item}! Turn it up.</l></love><meh><l>Bit quiet, isn't it?</l></meh><after><l>Lovely spread.</l><l>Don't mind me, I'll just finish these crisps.</l></after></g>
+    <g who="grace" likes="dresser,painting,photoparis,photovenice,photokyoto" hint="Old furniture, or pictures of places"><love><l>The {item}. My mum would have loved that.</l></love><meh><l>Ever so new. Where are the memories?</l></meh><after><l>Lovely spread.</l><l>Don't mind me, I'll just finish these crisps.</l></after></g>
+    <g who="sunil" likes="tv,widescreen,globe" hint="A telly, or a globe"><love><l>The {item}! Is the cricket on?</l></love><meh><l>No telly? What do you do of an evening?</l></meh><after><l>Lovely spread.</l><l>Don't mind me, I'll just finish these crisps.</l></after></g>
+    <g who="bev" likes="chandelier,jug,quilt,lantern" hint="A bit of glamour"><love><l>Would you look at the {item}. Posh!</l></love><meh><l>It's clean, love. I'll give you that.</l></meh><after><l>Lovely spread.</l><l>Don't mind me, I'll just finish these crisps.</l></after></g>
+    <g who="jo" likes="table,chair,luckycat" hint="Somewhere to put a cup down"><love><l>A {item}. Lovely. Kettle on.</l></love><meh><l>Where does one put one's tea?</l></meh><after><l>Lovely spread.</l><l>Don't mind me, I'll just finish these crisps.</l></after></g>
+    <g who="terry" likes="anchor,shelllamp,deckchair,toyboat,fishtank" hint="Anything seaside"><love><l>The {item}! Smells of holidays.</l></love><meh><l>Needs more sea.</l></meh><after><l>Lovely spread.</l><l>Don't mind me, I'll just finish these crisps.</l></after></g>
+    <g who="dot" likes="plushbear,plushduck,plushgull,catbed,dogbed" hint="Something cuddly"><love><l>Oh, the {item}. I'm taking it. Joking. Mostly.</l></love><meh><l>Nothing to squeeze. Shame.</l></meh><after><l>Lovely spread.</l><l>Don't mind me, I'll just finish these crisps.</l></after></g>
+  </guests>
+
+  <bike cost="60" speed="1.7" spin="7" stand="478" seller="dot"/>
+
   <crops>
     <c id="carrot" name="Carrots" seed="5" sell="16" days="1" colour="#e4872e"/>
     <c id="berry" name="Strawberries" seed="10" sell="32" days="2" colour="#d8313c"/>
@@ -386,6 +405,8 @@
     <n id="airport" who="bev"><l>Your passport still in date? The 42 goes to the airport now.</l><l>Paris, Venice, Kyoto. Bring me something back. Nothing with a dome on it.</l></n>
     <n id="parcels" who="nan" phase="day"><l>Are you off gallivanting? Some of us can't. Me knees.</l><l>See a little parcel over someone? They want something fetching. It pays, and it's all in your scrapbook.</l></n>
     <n id="festive" who="bev" season="true"><l>It's Christmas on the High Street! Look at them lights.</l><l>There's a tree up by Nip In, with a present under it. One a day, mind. No shaking.</l></n>
+    <n id="party" who="priya" phase="day"><l>That phone on your wall works, you know. Ring round some time.</l><l>I'll bring an appetite. We've all got opinions on soft furnishings.</l></n>
+    <n id="bike" who="dot" phase="day"><l>Had a bicycle donated. It's outside the shop, if your legs are tired.</l></n>
   </news>
 
   <weektwo who="bev"><l>Six shutters up. Now comes the hard bit: keeping them that way.</l><l>Each morning, pick what you'll do. There's never daylight for everything.</l><l>Look after a shop or it goes quiet. Send neighbours somewhere and they'll keep going.</l><l>The vote's at the end of week four. Make them love this street.</l></weektwo>
@@ -500,6 +521,7 @@
   <stamp id="city" name="Pouringham"/><stamp id="dog" name="Best friend"/><stamp id="claw" name="Claw champion"/>
   <stamp id="airport" name="Jet set"/><stamp id="paris" name="Paris"/><stamp id="venice" name="Venice"/><stamp id="kyoto" name="Kyoto"/><stamp id="globetrotter" name="Globetrotter"/>
   <stamp id="postie" name="Special delivery"/><stamp id="neighbourly" name="Best neighbour"/><stamp id="christmas" name="Merry Christmas"/>
+  <stamp id="host" name="Host with the most"/><stamp id="wheels" name="On your bike"/>
   </stamps>
 
   <!-- Games at the other four shops. -->

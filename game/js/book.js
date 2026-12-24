@@ -1,6 +1,6 @@
 // The scrapbook and the menu. Either can open over a board, and closing returns to it.
 let under=null;
-const OVER=['book','menu','shop','wardrobe','claw'];
+const OVER=['book','menu','shop','wardrobe','claw','invite'];
 function overlay(show){
   if(S.game||S.talk)return;
   if(!OVER.includes(S.panel))under=S.panel;

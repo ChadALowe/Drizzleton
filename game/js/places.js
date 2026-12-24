@@ -18,7 +18,8 @@ function things(){
       thing('seaside',places.seaside.stand,TXT.planeButton,()=>ride('seaside')),
       thing('city',places.city.stand,TXT.trainButton,()=>ride('city')),
       thing('airport',places.airport.stand,TXT.busButton,()=>ride('airport')),
-      ...(festive()?[thing('tree',FEST.tree,presentWaiting()?TXT.openWord:TXT.look,openPresent)]:[])];
+      ...(festive()?[thing('tree',FEST.tree,presentWaiting()?TXT.openWord:TXT.look,openPresent)]:[]),
+      ...(bikeForSale()?[thing('bike',BIKE.stand,TXT.bikeWord,buyBike)]:[])];
   }
   if(S.where==='home')return homeThings();
   const p=here();
@@ -251,9 +252,11 @@ function townSigns(){
 }
 function drawPlayer(){
   const px=Math.round(P.x-cam);
+  if(!riderDraw(px)){
   put(!P.ground?'me0':P.go?'me'+Math.floor(P.dist/C.stride)%6:'mei',px,P.y,P.left);
   hatDraw(px,P.y,P.left);
-  if(S.weather==='rain'&&!S.hat&&!indoors())umbrella(px,P.y,'#e4872e');
+  }
+  if(S.weather==='rain'&&!S.hat&&!indoors())umbrella(px,P.y-(riding()?5:0),'#e4872e');
   return px;
 }
 function drawTrip(){

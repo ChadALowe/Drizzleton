@@ -116,7 +116,7 @@ function tap(e){
   const list=[...(away()?[]:Object.values(actors).filter(shown)),...things()];
   let who=onStreet&&list.filter(a=>Math.abs(gap(a.x,p.x))<C.tapReach)
     .sort((a,b)=>Math.abs(gap(a.x,p.x))-Math.abs(gap(b.x,p.x)))[0];
-  if(S.where==='home'){const n=itemAt(p.x,p.y);if(n>=0)who=list.find(t=>t.id==='item'+n)||who}
+  if(S.where==='home'&&!who?.person){const n=itemAt(p.x,p.y);if(n>=0)who=list.find(t=>t.id==='item'+n)||who}
   const c=catFriend()&&catPos();
   if(c&&Math.abs(gap(c.x,p.x))<10&&Math.abs(c.y-6-p.y)<12)return love(c.x,c.y);
   const d=dogPos();

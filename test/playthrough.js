@@ -1,6 +1,6 @@
 // Plays the game end to end in a real browser: week one, the managed weeks, every shop game,
 // the vote, the house and the trips to the village, sea, city and abroad,
-// parcels and Christmas, then checks saves, controls, reachable places and takes pictures.
+// parcels, Christmas, friends round and the bicycle, then checks saves, controls, reachable places and takes pictures.
 const {chromium}=require('playwright');
 const http=require('http'),fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..','game'),OUT=path.join(__dirname,'..','build');
@@ -490,7 +490,50 @@ await xp.clock.setFixedTime(new Date('2027-01-05T12:00'));xmas.stillOnTwelfthNig
 await xp.clock.setFixedTime(new Date('2027-01-06T12:00'));
 xmas.goneInJanuary=await x(()=>{wait(.2);return !festive()&&!things().some(t=>t.id==='tree')&&trackNow()==='street'});
 
-// 15. Pictures.
+// 15. Friends round, and the bicycle.
+const fp=await open(touch),pal=out.friends={},vel=out.bike={};
+const fq=(fn,a)=>fp.evaluate(fn,a);
+await fq(()=>{skip();S.seen.push(...beats.map(b=>b.id),...news.map(n=>n.id));weekOne();toWeekTwo();startDay();skip();settle();S.money=1000;$('toast').hidden=true});
+pal.everyLikeExists=await fq(()=>PARTY.list.every(g=>actors[g.who]&&g.likes.every(id=>item(id))&&g.love.length&&g.meh.length&&g.after.length));
+await fq(()=>{enter('home');S.home.items.push({id:'plant',x:100,y:C.furnBase,flip:false});at(places.home.phone);hud()});
+pal.phoneOffered=await fq(()=>$('act').textContent===TXT.inviteWord);
+await fp.click('#act');pal.listOpens=await fq(()=>S.panel==='invite'&&$('party').disabled);
+for(const who of ['nan','sunil','kev'])await fp.click(`[data-ask=${who}]`);
+pal.threeAtMost=await fq(()=>[...$('panel').querySelectorAll('[data-ask]')].filter(b=>!b.disabled).length===PARTY.seats.length);
+let cash1=await fq(()=>S.money);await fp.click('#party');
+pal.theyArrive=await fq(m=>!S.panel&&guests().length===3&&S.money===m-PARTY.snack*3&&trackNow()==='festival'&&things().filter(t=>t.person).length===3,cash1);
+const visit_=who=>fq(who=>{$('toast').hidden=true;const i=guests().findIndex(g=>g.who===who);at(PARTY.seats[i]);things().find(t=>t.id==='guest-'+who).act();const said=S.talk.list[0];skip();S.talk=null;showTalk();return said},who);
+cash1=await fq(()=>S.money);const nice=await visit_('nan');
+pal.happyGuest=nice.includes('cheese plant')&&await fq(m=>S.money===m+PARTY.thanks,cash1);
+cash1=await fq(()=>S.money);await visit_('sunil');pal.unimpressedGuest=await fq(m=>S.money===m,cash1);
+await visit_('nan');pal.thankedOnce=await fq(m=>S.money===m,cash1);
+await visit_('kev');pal.noBonusUnlessAllHappy=await fq(()=>!S.stamps.includes('host'));
+await fq(()=>{at(places.home.phone);things().find(t=>t.id==='phone').act()});pal.oneADay=await fq(()=>!S.panel&&$('toast').textContent===TXT.partyHad);
+await reload(fp);pal.survivesReload=await fq(()=>guests().length===3&&guests().every(g=>g.done));
+await fq(()=>{skip();S.talk=null;showTalk();S.day++;enter('home')});
+pal.goneNextDay=await fq(()=>guests().length===0&&trackNow()==='street'||guests().length===0);
+pal.allHappyBonus=await fq(()=>{S.home.items.push({id:'sofa',x:250,y:C.furnBase,flip:false},{id:'tv',x:300,y:C.furnBase,flip:false});S.partyDay=S.day;S.guests=['nan','mick','sunil'].map(who=>({who,done:false,happy:false}));
+  const m=S.money;for(const g of guests()){chatGuest(g.who);skip();S.talk=null;showTalk()}return S.money===m+PARTY.thanks*3+PARTY.bonus&&S.stamps.includes('host')});
+
+await fq(()=>{goTown();S.money=1000;$('toast').hidden=true;at(BIKE.stand);hud()});
+vel.forSale=await fq(()=>$('act').textContent===TXT.bikeWord&&$('bike').hidden);
+await fp.click('#act');await fq(()=>{skip()});await fp.locator('#choices button').first().click();
+vel.bought=await fq(()=>S.bike&&S.riding&&S.money===1000-BIKE.cost&&S.stamps.includes('wheels')&&!things().some(t=>t.id==='bike'));
+const run_=()=>fq(()=>{S.talk=null;showTalk();S.stun=0;at(500);const a=P.x;key.right=1;wait(1);key.right=0;return P.x-a});
+const fast=await run_();await fq(()=>hud());await fp.click('#bike');const slow=await run_();
+vel.faster=fast>slow*1.4&&await fq(()=>!S.riding);
+await fp.keyboard.press('b');vel.keyToggles=await fq(()=>S.riding);
+vel.notIndoors=await fq(()=>{enter('home');hud();return !riding()&&$('bike').hidden});
+await reload(fp);vel.survivesReload=await fq(()=>S.bike&&S.riding);
+
+// News arrives one piece a day, not all at once.
+const np=await open(touch);
+out.oneNewsADay=await np.evaluate(()=>{skip();S.seen.push(...beats.map(b=>b.id));weekOne();toWeekTwo();startDay();skip();settle();
+  S.seen=S.seen.filter(i=>!news.some(n=>n.id===i));S.newsDay=-1;S.plan.forEach(t=>t.done=false);
+  const got=()=>news.filter(n=>S.seen.includes(n.id)).length,clear=()=>{skip();S.talk=null;showTalk()};
+  wait(1);clear();wait(3);clear();const first=got();S.day++;wait(1);clear();return first===1&&got()===2});
+
+// 16. Pictures.
 const phone={viewport:{width:390,height:780},hasTouch:true,isMobile:true,deviceScaleFactor:2};
 const wide={viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:2};
 const shot=async(name,o,fn)=>{const p=await open(o);await p.evaluate(fn);await p.waitForTimeout(600);await p.screenshot({path:path.join(OUT,name)})};

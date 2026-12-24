@@ -14,6 +14,8 @@ function hud(){
   if($('goal').textContent!==s)$('goal').textContent=s;
   $('hint').hidden=S.done.length>0||away();
   $('day').hidden=S.phase!=='day'||!!S.deco;
+  $('bike').hidden=!S.bike||indoors()||!!(S.ride||S.deco||S.talk||S.game||S.trip);
+  const wheels=S.riding?TXT.walkWord:TXT.bikeWord;if($('bike').textContent!==wheels)$('bike').textContent=wheels;
   $('decorate').hidden=S.where!=='home'||!!(S.deco||S.talk||S.game||S.trip);
   $('book').hidden=$('menu').hidden=!!(S.talk||S.game||S.deco);
   $('deco').hidden=!S.deco||!!S.panel;
@@ -38,6 +40,7 @@ function bind(){
     if(S.deco){if(k==='escape')decoDone();else if(map[k]&&DECO[map[k]]){e.preventDefault();DECO[map[k]]()}return}
     const pick=S.talk&&S.talk.i===S.talk.list.length-1&&S.talk.choices?.[k-1];
     if(pick)return choose(pick);
+    if(k==='b')return toggleBike();
     if(map[k]){key[map[k]]=1;e.preventDefault()}
     else if((k===' '||k==='arrowup'||k==='w')&&!S.talk&&!(btn&&k===' ')){e.preventDefault();if(!e.repeat)press()}
     else if(btn&&(k===' '||k==='enter'))return;
@@ -58,6 +61,7 @@ function bind(){
   $('act').addEventListener('click',()=>{interact();hud()});
   $('talk').addEventListener('click',advance);
   $('day').textContent=TXT.board;
+  $('bike').addEventListener('click',e=>{e.currentTarget.blur();toggleBike()});
   $('day').addEventListener('click',e=>{e.currentTarget.blur();if(S.phase==='day'&&!S.talk&&!S.panel)showBoard()});
   for(const [id,show] of [['book',showBook],['menu',showMenu]]){
     $(id).textContent=TXT[id];$(id).addEventListener('click',e=>{e.currentTarget.blur();if(S.panel===id)closeOverlay();else overlay(show)});
