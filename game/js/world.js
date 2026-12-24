@@ -11,7 +11,8 @@ const press=()=>{if(S.panel)return;if(S.guard>0){S.guard=C.talkGuard;return}P.bu
 const release=()=>{const q=S.job,full=C.jump*(q&&q.j.jumpMul&&!remaining()?q.j.jumpMul:1);if(!P.ground&&P.vy<full*C.jumpCut)P.vy=full*C.jumpCut};
 function move(dt){
   const q=S.job,heavy=q&&q.j.speed&&!remaining();
-  const d=S.talk||S.panel||S.stun>0?0:(key.right?1:0)-(key.left?1:0);
+  const keys=(key.right?1:0)-(key.left?1:0);if(keys)S.goto=null;
+  const d=S.talk||S.panel||S.stun>0?0:keys||steer();
   P.go=d;if(d){P.left=d<0;const v=C.walk*(perk('bun')?.walk||1)*(heavy?q.j.speed:1);P.x+=d*v*dt;P.dist+=v*dt}
   P.coyote=P.ground?C.coyote:P.coyote-dt;P.buffer-=dt;P.drop-=dt;
   if(S.talk||S.panel||S.stun>0)P.buffer=0;
@@ -50,6 +51,7 @@ function step(dt){
   }else if(S.evening>0&&free&&!S.dev&&(S.evening-=dt)<=0)evening();
   move(dt);
   cam=P.x-VW*C.camLead;
+  stepTown(dt);
   const q=S.job;
   if(q&&!S.talk&&!S.panel){
     const j=q.j,cx=P.x+9,f=q.foe;

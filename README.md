@@ -14,9 +14,11 @@ A small British town in pixel art, and **Save the High Street**, a cosy side-scr
 
 Week one: get six shutters up. After that, each day has three parts.
 
-- **Morning:** pick what to do. There isn't daylight for everything.
-- **Day:** run errands, work a shift at the chippy or the charity shop, and send neighbours to the shops.
+- **Morning:** check the weather and pick what to do. There isn't daylight for everything.
+- **Day:** run errands, work a shift (each of the six shops has its own game) and stop for a chat.
 - **Evening:** count the takings and spend the fund on the street.
+
+Along the way: neighbours tell their stories, a stray cat can be befriended, there's a market on Fridays, hats to wear and a scrapbook of stamps.
 
 Flatley makes moves at night, and the council votes at the end of week four. You can't lose: a failed vote is put back a week.
 
@@ -28,7 +30,7 @@ Browsers won't load the game straight from a file, so serve the folder:
 
 Then open http://localhost:8000/game/ (or `/scene/`).
 
-Arrows walk, Space jumps (hold for higher), E talks and Down drops off a ledge. Gold edges can be climbed.
+Arrows walk, or tap/click where you want to go. Space jumps (hold for higher), E talks and Down drops off a ledge. Gold edges can be climbed.
 
 ## Change things
 
@@ -49,6 +51,7 @@ Art: edit the files in `art/`, then redraw:
 |---|---|
 | `core.js` | Shared state, loading and saving |
 | `jobs.js`, `days.js` | Jobs and talking; the managed days |
-| `panel.js`, `games.js` | Morning and evening boards; the shop games |
+| `panel.js`, `games.js`, `games2.js` | Morning and evening boards; the shop games |
+| `town.js`, `book.js` | Weather, cat, market, hats and tap-to-walk; scrapbook and menu |
 | `world.js`, `draw.js`, `street.js` | Movement, drawing and upgrades |
 | `audio.js`, `talk.js`, `main.js` | Sound, speech boxes and start-up |

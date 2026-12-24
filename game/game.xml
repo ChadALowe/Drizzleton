@@ -6,14 +6,18 @@
     splashHalf="32" splashWarn="90" splashBelow="12" gullNear="26" gullReach="4"
     cloudDrift="2.2" beatDelay="2.2" leaveSecs="3" leaveSpeed="45" foeSpeed="22" bumpReach="9" bumpHeight="18" bumpCool="4" stunSecs="1.5"
     diggerX="985" signX="1046" driveSecs="9" driveSpeed="30" clouds="0.05" far="0.15" mid="0.4" basePeds="1" confetti="160" burst="40" partySecs="40" camLead="0.42"
-    mapW="180" mapY="12" perchBelow="140" duskAlpha="0.22" duskColour="#141238" ledgeTop="#eccb78" ledgeEdge="#96703a" ledgeShade="#1d1a2e"/>
+    mapW="180" mapY="12" perchBelow="140" duskAlpha="0.22" tapReach="14" tapStop="3" rainDrops="90" snowFlakes="70" fogAlpha="0.45" catDelay="34" catFind="12" heartSecs="1.4" duskColour="#141238" ledgeTop="#eccb78" ledgeEdge="#96703a" ledgeShade="#1d1a2e"/>
   <save key="drizzleton-high-street-2" old="drizzleton-high-street-1"/>
   <text title="Save the High Street" shops="Week 1 · {n} of {total} shops open" days="Monday,Tuesday,Wednesday,Thursday,Friday"
     dayLine="Week {week} · {day} · £{money}" talk="Talk" next="Next" which="What'll it be?"
-    restart="Start over" restartSure="Tap again to reset" soundOn="Sound on" soundOff="Sound off" musicOn="Music on" musicOff="Music off" board="Today"
+    restart="Start over" restartSure="Tap again to reset" soundOn="Sound on" soundOff="Sound off" musicOn="Music on" musicOff="Music off" board="Today" book="Book" menu="Menu" menuTitle="Menu" close="Close" errandButton="Errand · {n}" shiftButton="Shift · {n}" people="People" shopsHead="Shops" perfect="Perfect shift! £{n} extra."
+    bookTitle="Scrapbook" neighboursHead="Neighbours" shopsAt="Shops at {shop}" undecided="Still making their mind up" keepsake="Keepsake: {what}"
+    catHead="{name} the cat" catStray="A stray. Find them on the rooftops to make friends." catYours="{name} has adopted you." catFound="{name} purrs." catPresent="{name} left you a present: £{n}"
+    hatsHead="Hats" wear="Wear" wearing="Wearing" prize="Win the vote"
+    stampsHead="Stamps" forecast="Weather: {text}" market="Market day. Stalls are up and every till is busier." story="{name} gave you {what}."
     noJob="Find someone with a ! over them" planned="{n} left on your list" nothingPicked="Open Today to choose what to do"
     spilled="Spilled! Go back to {name} for another." splash="Splash!" dry="Splash! Good job you have wellies."
-    hintKeys="Arrows walk, hold Space to jump higher, E talks, Down drops" hintTouch="Hold Jump to go higher"
+    hintKeys="Arrows or click to walk. Hold Space to jump higher, E talks, Down drops." hintTouch="Tap the street to walk. Hold Jump to climb."
     left="{n} left" closedOwner="Not open yet. Come back when you've helped a few others." loadFail="The game did not load. Reload the page to try again."
     morningTitle="{day}, week {week}" daylight="Daylight used: {used} of {total}" start="Start the day" back="Back to the street" closeUp="Close up for today"
     errandRow="{name}: {title}" shiftRow="{name}: {title}" chatRow="{name} wants a word" moveRow="Answer Flatley: {title}"
@@ -28,6 +32,10 @@
     gameDone="Finish shift" gamePay="You made £{n}"
     fryTitle="Friday rush at Oh My Cod" fryHelp="Drop fish or chips. Lift them when they turn golden." order="Order: {want}" fish="fish" chips="chips" served="Served {n} of {total}"
     dropFish="Fish" dropChips="Chips" empty="Empty" cooking="Cooking" golden="Lift it!" burnt="Burnt. Bin it." notWanted="Nobody ordered that." notYet="Not done yet." tip="Perfect order! Tip."
+    cakesTitle="Icing at Crumbs" cakesHelp="Make the cake in the picture." wanted="Wanted" yours="Yours" serve="Serve" cakeRight="Lovely! Just the one." cakeWrong="Not quite. They'll eat it anyway." cakeCount="Cake {n} of {total}"
+    teasTitle="Orders at Stewed" teasHelp="Remember who wants what. Take as long as you like." gotIt="Got it" whoWants="What did {who} want?" teaRight="Spot on." teaWrong="It was {drink}." roundCount="Table {n} of {total}"
+    booksTitle="The missing title" booksHelp="Tap the book they mean." clue="&quot;It's a {words} one.&quot;" tall="tall" short="short" gold="gold-banded" plain="plain" customer="Customer {n} of {total}" bookRight="That's the one!" bookWrong="No, not that one."
+    quizTitle="Quiz night at the Soggy Duck" quizHelp="Read them out, and pick the answer." question="Question {n} of {total}" quizRight="Correct!" quizWrong="It was: {answer}." next_="Next one"
     sortTitle="Donations at Second Go" sortHelp="Put each thing where it belongs. Broken things go in the bin." right="Right!" wrong="That one was for the {bin}." streak="{n} in a row" item="Item {n} of {total}"/>
   <splashZones><zone x="640"/><zone x="1010"/><zone x="1370"/></splashZones>
 
@@ -129,17 +137,17 @@
   <!-- The managed days. All the numbers that tune them are here. -->
   <management weekLength="5" voteWeek="4" daylight="6" errandCost="2" shiftCost="2" chatCost="1" answerCost="2" offerCost="1"
     tip="8" maxStock="5" startStock="3" decay="1" errandStock="3" shiftStock="2" quietAt="0"
-    base="4" perStock="2" perRegular="5" rumourCut="0.5" chats="2" regularAt="2" chatAffinity="2" errandAffinity="1"
-    supportNeeded="50" supportRegular="3" supportStock="1" supportUpgrade="2" supportDrone="10" droneDay="7"
+    base="4" perStock="2" perRegular="5" rumourCut="0.5" chats="3" regularAt="2" chatAffinity="2" errandAffinity="1"
+    supportNeeded="70" supportStory="3" chapters="3" catAdopt="4" catGift="12" marketDay="4" marketBonus="5" perfectBonus="10" supportRegular="3" supportStock="1" supportUpgrade="2" supportDrone="10" droneDay="7"
     moveFrom="2" moveEvery="2" moveLasts="2" giftCost="40" giftStock="4" cheerStock="2" eveningDelay="1.5" wonBonus="100" openingGift="40"/>
 
   <shops>
     <shop id="cod" name="Oh My Cod" owner="terry" slots="318,262,340" game="fry"/>
     <shop id="secondgo" name="Second Go" owner="dot" slots="422,440,384" game="sort"/>
-    <shop id="duck" name="The Soggy Duck" owner="raj" slots="186,240,258"/>
-    <shop id="stewed" name="Stewed" owner="jo" slots="1178,1160,1144"/>
-    <shop id="spine" name="Spine" owner="okafor" slots="1214,1250,1100"/>
-    <shop id="crumbs" name="Crumbs" owner="priya" slots="1262,1298,1316"/>
+    <shop id="duck" name="The Soggy Duck" owner="raj" slots="186,240,258" game="quiz"/>
+    <shop id="stewed" name="Stewed" owner="jo" slots="1178,1160,1144" game="teas"/>
+    <shop id="spine" name="Spine" owner="okafor" slots="1214,1250,1100" game="books"/>
+    <shop id="crumbs" name="Crumbs" owner="priya" slots="1262,1298,1316" game="cakes"/>
   </shops>
 
   <!-- Places things can be left. Anything with y under the ground is a climb. -->
@@ -196,6 +204,10 @@
   <shifts>
     <shift shop="cod" title="work the fryers"><l>Queue's out the door. Get behind that fryer!</l></shift>
     <shift shop="secondgo" title="sort the donations"><l>Bags and bags of it. Help me sort?</l></shift>
+    <shift shop="duck" title="run the pub quiz"><l>Quizmaster's lost their voice. You're up.</l></shift>
+    <shift shop="stewed" title="take the tea orders"><l>The knitting circle's in. Can you remember who wants what?</l></shift>
+    <shift shop="spine" title="find books for customers"><l>Nobody ever remembers a title. See what you can do.</l></shift>
+    <shift shop="crumbs" title="ice the cake orders"><l>Six cakes, all different. Fancy a go at icing?</l></shift>
   </shifts>
 
   <!-- Stage 2: what the fund buys. "at" is where it stands on the street. -->
@@ -229,6 +241,98 @@
     <rule text="Today: it's book week. Books go in the window." kind="book" bin="window"/>
     <rule text="Today: no special rules." bin=""/>
   </sorting>
+
+  <!-- Each morning picks one, by weight. "shops" do better in it. -->
+  <weathers>
+    <weather id="clear" weight="4" text="clear and still."/>
+    <weather id="sun" weight="3" shops="crumbs,secondgo" bonus="3" text="sunny. People fancy a cake and a browse."/>
+    <weather id="rain" weight="3" shops="stewed,spine" bonus="4" text="rain. Folk are hiding in Stewed and Spine."/>
+    <weather id="snow" weight="1" shops="cod,duck" bonus="5" text="snow. Chips and the pub fire are calling."/>
+    <weather id="fog" weight="1" text="fog rolling in off the canal."/>
+  </weathers>
+
+  <cat name="Biscuit"/>
+  <market at="880,1095,1140"/>
+
+  <!-- A chapter plays each time you stop for a chat. Three earns the keepsake. -->
+  <stories>
+    <story who="nan" keepsake="a 1962 photo of the street">
+      <c><l>I met my husband outside where Spine is now. He dropped a whole bag of plums.</l></c>
+      <c><l>Sixty-odd shops down here, there were. I could name them. I often do.</l></c>
+      <c><l>I found the photo. That's me, by the post box, in the good coat. You keep it.</l></c></story>
+    <story who="kev" keepsake="a lucky pair of scissors">
+      <c><l>Twelve years at Fade In. I've heard every secret on this street and told almost none.</l></c>
+      <c><l>Thought about moving to the city. Then who'd do Sunil's fringe?</l></c>
+      <c><l>I'm staying. First scissors I ever owned. Don't run with them.</l></c></story>
+    <story who="ash" keepsake="a perfectly punched bus ticket">
+      <c><l>I've waited for the 42 for a total of nine days. I worked it out.</l></c>
+      <c><l>I started a novel on this bench. It's about a bus that arrives.</l></c>
+      <c><l>Finished it! It's fiction, obviously. Have the first ticket I ever saved.</l></c></story>
+    <story who="sunil" keepsake="a jar of humbugs">
+      <c><l>My dad ran the shop. I said I'd never. That was nineteen years ago.</l></c>
+      <c><l>I open at six. You see the whole town wake up, one light at a time.</l></c>
+      <c><l>Dad's recipe humbugs. Not for sale. For you.</l></c></story>
+    <story who="mick" keepsake="a brass tap">
+      <c><l>Every boiler on this street, I've had my head in.</l></c>
+      <c><l>My van says Drip and Co. There's no Co. I just liked the sound of company.</l></c>
+      <c><l>My first tap. Polished it up. Makes a lovely paperweight.</l></c></story>
+    <story who="lin" keepsake="a knitted bookmark">
+      <c><l>I only came out for milk. That was two hours ago.</l></c>
+      <c><l>New here, really. Didn't know a soul till the shutters started going up.</l></c>
+      <c><l>I've joined the knitting circle. My first effort. It's meant to be that shape.</l></c></story>
+    <story who="omar" keepsake="a sketch of the clock tower">
+      <c><l>I draw the rooftops. You're in some of them, mid-jump.</l></c>
+      <c><l>Art college said my town was boring. They've not seen it at dusk.</l></c>
+      <c><l>The library wants to hang my drawings. Here's the one I like best.</l></c></story>
+    <story who="grace" keepsake="an old shop bell">
+      <c><l>Mum's shop was a haberdashery. Buttons in jars to the ceiling.</l></c>
+      <c><l>I've walked past that shutter for years without looking.</l></c>
+      <c><l>Her door bell. I think it should be somewhere with doors opening.</l></c></story>
+  </stories>
+
+  <!-- prize="true" hats are won, not bought. -->
+  <hats>
+    <hat id="bobble" name="Bobble hat" cost="90"/>
+    <hat id="cap" name="Flat cap" cost="120"/>
+    <hat id="straw" name="Straw boater" cost="150"/>
+    <hat id="party" name="Party hat" cost="200"/>
+    <hat id="crown" name="Council-beater's crown" cost="0" prize="true"/>
+  </hats>
+
+  <stamps>
+    <stamp id="open" name="Six shutters up"/><stamp id="regular" name="First regular"/><stamp id="perfect" name="Perfect shift"/>
+    <stamp id="cat" name="Cat's friend"/><stamp id="story" name="Good listener"/><stamp id="allstories" name="Heart of the street"/>
+    <stamp id="upgrades" name="Street of dreams"/><stamp id="vote" name="Saved the High Street"/>
+  </stamps>
+
+  <!-- Games at the other four shops. -->
+  <cakes count="6" pay="3" bonus="4">
+    <base name="Sponge" colour="#eab054"/><base name="Chocolate" colour="#6e4a34"/><base name="Red velvet" colour="#a8323c"/>
+    <icing name="Pink" colour="#ff9ab0"/><icing name="White" colour="#f4efe8"/><icing name="Mint" colour="#8fd8b0"/>
+    <topping name="Cherry" kind="cherry" colour="#c8313c"/><topping name="Sprinkles" kind="sprinkles" colour="#3a63b8"/><topping name="Candle" kind="candle" colour="#ffd24a"/>
+  </cakes>
+  <teas rounds="4" start="2" pay="4" drinks="Tea,Coffee,Cocoa,Squash" who="the woman with the yarn,the man in the cap,the quiet one,the one with the dog,the twin on the left,the twin on the right"/>
+  <books count="6" shelf="6" pay="6" miss="0">
+    <colour name="red" value="#b8323f"/><colour name="blue" value="#3a63b8"/><colour name="green" value="#3f7e55"/><colour name="yellow" value="#d8a21f"/>
+  </books>
+  <quiz count="5" pay="7">
+    <q ask="What number is the bus that's always late?" right="42" wrong="7,88,101"/>
+    <q ask="What's the barber's shop called?" right="Fade In" wrong="Short Cuts,Mane Street,Snips"/>
+    <q ask="Which bird pinched Terry's keys?" right="A gull" wrong="A pigeon,A magpie,A crow"/>
+    <q ask="What does the board outside the pub say?" right="Pie now" wrong="Quiz tonight,Beer garden,Dogs welcome"/>
+    <q ask="Who runs the chippy?" right="Terry" wrong="Raj,Kev,Sunil"/>
+    <q ask="What flies from the top of the Market Hall?" right="The Union flag" wrong="A windsock,Bunting,A pair of socks"/>
+    <q ask="What's the plumber's van called?" right="Drip and Co" wrong="Leaky Bros,Tap Dancers,Pipe Dreams"/>
+    <q ask="What's the bakery called?" right="Crumbs" wrong="Loaf Actually,Rise Up,The Bap"/>
+    <q ask="Who's usually waiting at the bus stop?" right="Ash" wrong="Nan,Mick,Grace"/>
+    <q ask="Which shop lends out wellies and takes teapots?" right="Second Go" wrong="Spine,Stewed,Vape Bay"/>
+    <q ask="What goes on chips before you wrap them?" right="Salt and vinegar" wrong="Jam,Custard,Icing"/>
+    <q ask="How many days are in a fortnight?" right="14" wrong="10,12,15"/>
+    <q ask="What do you call the little cake with a cherry, iced white?" right="A Bakewell tart" wrong="A Chelsea bun,An Eccles cake,A flapjack"/>
+    <q ask="What's Mr Okafor's bookshop called?" right="Spine" wrong="Dog Ear,The Nook,Page Turner"/>
+    <q ask="Which word describes a shop that's shut for good with metal over the window?" right="Shuttered" wrong="Thatched,Glazed,Pebbledashed"/>
+    <q ask="Whose name is on the car park sign?" right="Flatley" wrong="Bev,Okafor,Priya"/>
+  </quiz>
 
   <!-- Flatley turns up. "shops" counts shops opened in week one; "on" is a later moment. -->
   <beats who="flatley">
@@ -268,5 +372,5 @@
     </track>
   </music>
 
-  <sounds jumpUp="330,520" pick="660,990" talk="420" open="523,659,784,1047" fail="300,200" splash="180,140" step="0.08" gain="0.04"/>
+  <sounds jumpUp="330,520" pick="660,990" talk="420" open="523,659,784,1047" fail="300,200" purr="180,220,180,220,180" splash="180,140" step="0.08" gain="0.04"/>
 </game>

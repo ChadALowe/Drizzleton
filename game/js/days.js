@@ -22,7 +22,7 @@ function favourite(n){
 const regulars=shop=>neighbours.filter(n=>favourite(n)===shop);
 function like(n,shop,by){
   const before=favourite(n),a=S.affinity[n]||(S.affinity[n]={});a[shop]=(a[shop]||0)+by;
-  if(favourite(n)!==before&&favourite(n)===shop)toast(fill(TXT.newRegular,{name:actors[n].name,shop:shopBy(shop).name}));
+  if(favourite(n)!==before&&favourite(n)===shop){award('regular');toast(fill(TXT.newRegular,{name:actors[n].name,shop:shopBy(shop).name}))}
   place();
 }
 // Regulars stand outside the shop they've taken to.
@@ -45,15 +45,17 @@ function todaysTasks(){
     out.push(task({id:'errand-'+s.id,kind:'errand',actor:s.owner,shop:s.id,errand:n,cost:M.errandCost,title:e.title}));
   });
   for(const h of shifts){const s=shopBy(h.shop);out.push(task({id:'shift-'+s.id,kind:'shift',actor:s.owner,shop:s.id,cost:M.shiftCost,title:h.title}))}
-  for(const n of shuffle(neighbours).slice(0,M.chats+(perk('crowd')?.chats||0)))out.push(task({id:'chat-'+n,kind:'chat',actor:n,cost:M.chatCost}));
+  // Neighbours with more to tell come first.
+  const told=shuffle(neighbours).sort((a,b)=>(chapters(a)>=M.chapters)-(chapters(b)>=M.chapters));
+  for(const n of told.slice(0,M.chats+(perk('crowd')?.chats||0)))out.push(task({id:'chat-'+n,kind:'chat',actor:n,cost:M.chatCost}));
   return out;
 }
 function startWeekTwo(){
   S.day=1;S.phase='morning';S.report=null;S.job=null;closePanel();
   say(one('weektwo').getAttribute('who'),lines(one('weektwo')),morning);save();
 }
-function morning(){S.phase='morning';S.plan=todaysTasks();S.report=null;place();save();showBoard()}
-function startDay(){S.phase='day';closePanel();save();hud()}
+function morning(){S.phase='morning';S.weather=pickWeather();S.cat.found=0;newCatSpot();S.plan=todaysTasks();S.report=null;place();save();showBoard()}
+function startDay(){S.phase='day';S.goto=null;closePanel();save();hud()}
 
 function doTask(t){
   const who=t.actor,shop=t.shop&&shopBy(t.shop);
@@ -66,8 +68,11 @@ function doTask(t){
   }
   if(t.kind==='chat'){
     const picks=shuffle(shops).slice(0,3);
-    return say(who,[rand(lines(one('chats > ask')))],null,picks.map(s=>({label:s.name,pick:()=>{
+    const ask=()=>say(who,[rand(lines(one('chats > ask')))],null,picks.map(s=>({label:s.name,pick:()=>{
       like(who,s.id,M.chatAffinity);say(who,[fill(TXT.thanks,{shop:s.name})],()=>finishTask(t))}})));
+    const story=stories.find(s=>s.who===who),n=chapters(who);
+    if(n>=story.chapters.length)return ask();
+    return say(who,story.chapters[n],()=>{S.story[who]=n+1;if(n+1===story.chapters.length)keepsake(who,story);save();ask()});
   }
   if(t.kind==='shift'){const h=shifts.find(h=>h.shop===t.shop);return say(who,h.say,()=>openGame(shop.game,pay=>{S.money+=pay;addStock(shop.id,M.shiftStock);finishTask(t)}))}
   const m=moves.find(m=>m.type===S.move.type);
@@ -92,18 +97,24 @@ function finishTask(t){
   save();hud();
 }
 
+function keepsake(who,story){
+  award('story');if(finished().length===stories.length)award('allstories');
+  toast(fill(TXT.story,{name:actors[who].name,what:story.keepsake}));
+}
 // What one shop takes today.
 function takings(shop){
   const m=S.move;
   if(m&&m.shop===shop&&m.type==='notice')return 0;
   const each=M.perRegular+total('perRegular');
   let n=M.base+M.perStock*stockOf(shop)+each*regulars(shop).length+bought().filter(u=>u.shop===shop).reduce((a,u)=>a+u.bonus,0);
+  if(weather().shops.includes(shop))n+=weather().bonus;
+  if(marketDay())n+=M.marketBonus;
   if(m&&m.shop===shop&&m.type==='rumour')n=Math.round(n*M.rumourCut);
   return n;
 }
 function support(){
   return M.supportRegular*neighbours.filter(favourite).length+M.supportStock*shops.reduce((n,s)=>n+stockOf(s.id),0)
-    +M.supportUpgrade*S.owned.length+total('support')+(S.droneDone?M.supportDrone:0);
+    +M.supportUpgrade*S.owned.length+total('support')+(S.droneDone?M.supportDrone:0)+M.supportStory*finished().length;
 }
 // Flatley goes after whichever shop is doing best.
 function nextMove(){
@@ -125,9 +136,9 @@ function evening(){
   if(S.phase==='story'){S.report={weekOne:true,shops:shops.map(s=>[s.id,takings(s.id)]),street:total('street'),gift:M.openingGift}}
   else{
     const rows=shops.map(s=>[s.id,takings(s.id)]);
-    const r={shops:rows,street:total('street'),news:null,vote:null};
+    const r={shops:rows,street:total('street'),news:null,vote:null,market:marketDay(),cat:catFriend()?M.catGift:0};
     if(!S.plan.some(t=>t.kind==='petition'&&!t.done)&&S.plan.some(t=>t.kind==='petition')){
-      if(support()>=M.supportNeeded){S.won=true;S.move=null;S.money+=M.wonBonus;r.vote='won';S.party=C.partySecs}
+      if(support()>=M.supportNeeded){S.won=true;S.move=null;S.money+=M.wonBonus;r.vote='won';S.party=C.partySecs;award('vote')}
       else{S.delay+=M.weekLength;r.vote='lost'}
     }
     for(const s of shops)addStock(s.id,-M.decay);
@@ -136,7 +147,8 @@ function evening(){
     if(m){S.move=m;r.news=fill(moves.find(x=>x.type===m.type).news,{shop:shopBy(m.shop).name})}
     S.report=r;
   }
-  S.money+=S.report.shops.reduce((n,[,v])=>n+v,0)+S.report.street+(S.report.gift||0);
+  S.money+=S.report.shops.reduce((n,[,v])=>n+v,0)+S.report.street+(S.report.gift||0)+(S.report.cat||0);
+  if(S.report.weekOne)award('open');
   S.phase='evening';place();save();showEvening();beep('open');
 }
 function nextDay(){
@@ -146,5 +158,5 @@ function nextDay(){
 }
 function buy(u){
   if(owns(u.id)||S.money<u.cost)return;
-  S.money-=u.cost;S.owned.push(u.id);beep('pick');save();showEvening();hud();
+  S.money-=u.cost;S.owned.push(u.id);beep('pick');if(upgrades.every(x=>owns(x.id)))award('upgrades');save();showEvening();hud();
 }

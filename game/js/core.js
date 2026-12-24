@@ -3,13 +3,14 @@ const $=id=>document.getElementById(id), cv=$('game'), g=cv.getContext('2d'), im
 const mod=(a,n)=>((a%n)+n)%n;
 const rand=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-let C,M,X,TXT,ATLAS,FRY,SORT,jobs,errands,moves,drone,petition,perks,beats,pitches,tracks,devId,actors,neighbours,platforms,zones,spots,shops,upgrades,shifts;
+let C,M,X,TXT,ATLAS,FRY,SORT,CAKES,TEAS,BOOKS,QUIZ,weathers,catName,stories,hats,stamps,marketAt,jobs,errands,moves,drone,petition,perks,beats,pitches,tracks,devId,actors,neighbours,platforms,zones,spots,shops,upgrades,shifts;
 let spr={},hidden=0,VW=384,cam=0,T=0,last=0;
 const P={x:0,y:0,vy:0,ground:true,left:false,go:0,dist:0,coyote:0,buffer:0,drop:0};
 // Saved between visits.
 const fresh=()=>({done:[],intro:false,seen:[],music:true,sound:true,day:0,phase:'story',money:0,stock:{},affinity:{},owned:[],plan:[],
-  move:null,moveCount:0,droneDone:false,won:false,delay:0,report:null});
-const S=Object.assign(fresh(),{job:null,talk:null,guard:0,dev:null,beatWait:0,stun:0,drive:null,toast:0,opening:{},panel:null,game:null,evening:0,party:0});
+  move:null,moveCount:0,droneDone:false,won:false,delay:0,report:null,
+  weather:'clear',cat:{love:0},story:{},hats:[],hat:'',stamps:[]});
+const S=Object.assign(fresh(),{job:null,talk:null,guard:0,dev:null,beatWait:0,stun:0,drive:null,toast:0,opening:{},panel:null,game:null,evening:0,party:0,goto:null});
 const key={}, birds=[], parts=[], prevVeh={};
 
 const num=v=>v!==null&&v!==''&&!isNaN(v)?+v:v;
@@ -45,6 +46,16 @@ function read(){
   const so=one('sorting');
   SORT={...attrs(so),bins:list(so,'bins'),items:all('item',so).map(attrs),rules:all('rule',so).map(attrs),
     good:lines(one('good',so)),bad:lines(one('bad',so)),badChance:+one('badChance',so).textContent};
+  weathers=all('weathers > weather').map(e=>({...attrs(e),shops:list(e,'shops')}));
+  catName=one('cat').getAttribute('name');marketAt=list(one('market'),'at').map(Number);
+  stories=all('stories > story').map(e=>({...attrs(e),chapters:all('c',e).map(lines)}));
+  hats=all('hats > hat').map(attrs);stamps=all('stamps > stamp').map(attrs);
+  const cake=one('cakes'),bk=one('books');
+  CAKES={...attrs(cake),base:all('base',cake).map(attrs),icing:all('icing',cake).map(attrs),topping:all('topping',cake).map(attrs)};
+  TEAS={...attrs(one('teas'))};TEAS.drinks=list(one('teas'),'drinks');TEAS.who=one('teas').getAttribute('who').split(',');
+  BOOKS={...attrs(bk),colours:all('colour',bk).map(attrs)};
+  const qz=one('quiz');
+  QUIZ={...attrs(qz),q:all('q',qz).map(e=>({ask:e.getAttribute('ask'),right:e.getAttribute('right'),wrong:e.getAttribute('wrong').split(',')}))};
 }
 const store=()=>one('save').getAttribute('key');
 const KEEP=Object.keys(fresh());

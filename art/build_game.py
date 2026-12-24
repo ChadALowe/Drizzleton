@@ -128,6 +128,41 @@ def flowers(l):
     l.r(1,8,1,3,'#5f8547'); l.r(7,8,1,2,'#5f8547')
 def zz(l): l.r(0,0,13,9,'#1d1a2e'); l.r(1,1,11,7,'#cfe0ff'); l.t(2,2,'Z',K); l.t(7,1,'Z',K); l.r(5,9,3,1,K)
 S.update({'planter':item(18,16,planter),'bench':item(26,16,bench),'tree':item(28,38,tree_),'basket_flowers':item(9,11,flowers),'zz':item(13,10,zz)})
+# ---- town life: Biscuit, market stalls and hats
+def cat(pose):
+    l=L(12,9); F='#d8863a'; D='#a85f2c'
+    if pose=='sit':
+        l.r(3,4,5,5,F); l.r(6,1,5,4,F); l.px(6,0,D); l.px(10,0,D); l.px(8,2,K); l.px(10,2,K); l.r(8,4,3,1,W); l.r(0,7,3,1,D); l.px(0,6,D); l.r(4,8,4,1,W); l.r(4,5,1,2,D)
+    else:
+        l.r(2,3,7,3,F); l.r(7,1,5,4,F); l.px(7,0,D); l.px(11,0,D); l.px(9,2,K); l.px(11,2,K); l.r(9,4,3,1,W); l.r(0,1,1,3,D); l.r(1,3,1,1,D); l.r(4,3,1,2,D)
+        for x in ((2,7) if pose==0 else (4,9)): l.r(x,6,1,3,D)
+    return l
+S.update({'catsit':cat('sit'),'cat0':cat(0),'cat1':cat(1)})
+def heart(l):
+    for y,row in enumerate(['.##.##.','#######','#######','.#####.','..###..','...#...']):
+        for x,c in enumerate(row):
+            if c=='#': l.px(x,y,'#ff5f7e')
+S['heart']=item(7,6,heart)
+def stall(a,b,goods):
+    def d(l):
+        for i in range(30):
+            c=a if (i//5)%2==0 else b
+            l.r(i,2,1,6,c); l.px(i,8,c) if i%5 in (1,2,3) else None
+        l.r(1,1,28,1,a); l.r(2,9,1,14,'#5a4038'); l.r(27,9,1,14,'#5a4038'); l.r(1,17,28,3,'#8b6a48'); l.r(1,17,28,1,'#b79a78'); l.r(3,20,24,4,mix(a,K,.4))
+        for n,c in enumerate(goods*3): l.el(3+n*3,13+n%2,4,4,c)
+    return item(30,24,d)
+S.update({'stall0':stall('#c8313c',W,['#5f8547','#e4872e','#c8313c']),'stall1':stall('#2f7f74','#ffd98a',['#eab054','#ff9ab0','#8d4b3e'])})
+def bobble(l): l.el(3,0,3,3,W); l.r(2,2,5,1,RD); l.r(1,3,7,2,RD); l.r(1,5,7,2,'#8a2340'); [l.px(x,5,W) for x in (2,4,6)]
+def cap(l): l.r(2,0,6,1,'#6b5f66'); l.r(1,1,8,2,'#8b7d78'); l.r(7,3,4,1,'#4e4650'); l.px(3,1,'#b6a58f'); l.px(6,2,'#b6a58f')
+def straw(l): l.r(3,0,7,2,'#eab054'); l.r(3,2,7,1,RD); l.r(0,3,13,2,'#eab054'); l.r(0,4,13,1,'#c98a22')
+def party(l):
+    l.px(3,0,'#ffd24a')
+    for y in range(1,8):
+        w=1+(y*6)//7; l.r(3-w//2,y,w,1,'#3a63b8' if (y//2)%2 else '#ff6ac0')
+def crown(l): l.r(0,2,9,3,'#ffd24a'); [l.r(x,0,1,2,'#ffd24a') for x in (0,4,8)]; l.px(2,3,RD); l.px(6,3,BL); l.r(0,4,9,1,'#c98a22')
+S.update({'hat_bobble':item(9,7,bobble),'hat_cap':item(11,4,cap),'hat_straw':item(13,5,straw),'hat_party':item(7,8,party),'hat_crown':item(9,5,crown)})
+# the van driving left needs its lettering the right way round
+vl=flip(S['van']); body='#f0ece4'; vl.r(27,6,42,16,body); vl.tc(27,42,7,'DRIP & CO','#24609a',F5); vl.tc(27,42,17,'PLUMBERS',mix('#24609a',body,.2)); S['van_l']=vl
 x=y=rh=0; M={}; sh=Image.new('RGBA',(512,600))
 for k,o in sorted(S.items(),key=lambda q:-q[1].h):
     if x+o.w>512: x=0;y+=rh+1;rh=0

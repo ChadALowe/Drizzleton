@@ -21,31 +21,56 @@ function meter(){
 }
 function rowText(t){
   const a=actors[t.actor].name;
-  return fill(TXT[{errand:'errandRow',shift:'shiftRow',chat:'chatRow',move:'moveRow'}[t.kind]]||'{title}',{name:a,title:t.title});
+  if(t.kind==='chat')return fill(TXT.chatRow,{name:a});
+  return fill(TXT[{errand:'errandRow',shift:'shiftRow',move:'moveRow'}[t.kind]]||'{title}',{name:a,title:t.title});
 }
+// One thing you could do today, as a button you can tick and untick.
+function taskButton(t,cls,...kids){
+  const b=button('',()=>{t.picked=!t.picked;save();showBoard();hud()},cls+(t.picked?' on':'')+(t.done?' done':''));
+  b.disabled=t.done||(S.job&&S.job.task===t)||(!t.picked&&spent()+t.cost>daylight())||t.kind==='petition';
+  b.setAttribute('aria-pressed',t.picked);b.dataset.task=t.id;b.append(...kids);return b;
+}
+const price=t=>t.done?TXT.done:t.cost?fill(TXT.cost,{n:t.cost}):TXT.free;
 function showBoard(){
-  const planning=S.phase==='morning';
-  const rows=S.plan.map(t=>{
-    const full=!t.picked&&spent()+t.cost>daylight(),busy=S.job&&S.job.task===t;
-    const b=button('',()=>{t.picked=!t.picked;save();showBoard();hud()},'row'+(t.picked?' on':'')+(t.done?' done':'')+(t.kind==='move'?' warn':''));
-    b.disabled=t.done||busy||full||t.kind==='petition';b.setAttribute('aria-pressed',t.picked);
-    const sub=[t.done?TXT.done:t.cost?fill(TXT.cost,{n:t.cost}):TXT.free];
-    if(t.shop)sub.push(fill(TXT.shopStock,{shop:shopBy(t.shop).name,pips:pips(t.shop)}),...(fans(t.shop)?[fans(t.shop)]:[]));
-    b.append(el('span','mark',t.picked?'✓':''),el('span','what',rowText(t)),el('small',null,sub.join(' · ')));
-    return b;
-  });
-  const body=[];
+  const planning=S.phase==='morning',body=[];
+  body.push(el('p','sky',fill(TXT.forecast,{text:weather().text})));
+  if(marketDay())body.push(el('p','news',TXT.market));
   if(S.move){const m=moves.find(m=>m.type===S.move.type);body.push(el('p','news',fill(TXT.flatleyNews,{text:fill(m.news,{shop:shopBy(S.move.shop).name})})))}
-  body.push(meter(),el('p','light',fill(TXT.daylight,{used:spent(),total:daylight()})),...rows);
-  const foot=el('div','foot');
-  if(planning)foot.append(button(TXT.start,startDay,'go'));
-  else foot.append(button(TXT.back,closePanel,'go'),button(TXT.closeUp,()=>{S.job=null;closePanel();evening()}));
+  body.push(meter());
+  for(const t of S.plan.filter(t=>['petition','move','drone'].includes(t.kind)))
+    body.push(taskButton(t,'row'+(t.kind==='move'?' warn':''),el('span','mark',t.picked?'✓':''),el('span','what',rowText(t)),
+      el('small',null,[price(t),...(t.shop?[fill(TXT.shopStock,{shop:shopBy(t.shop).name,pips:pips(t.shop)})]:[])].join(' · '))));
+  const grid=el('div','grid');
+  for(const s of shops){
+    const card=el('div','card shop'),words=el('div');
+    const bonus=(weather().shops.includes(s.id)?weather().bonus:0)+(marketDay()?M.marketBonus:0);
+    words.append(el('b',null,s.name+(bonus?' +£'+bonus:'')),el('small','pips',[pips(s.id),fans(s.id)].filter(Boolean).join(' · ')));
+    const acts=el('div','acts');
+    for(const t of S.plan.filter(t=>t.shop===s.id&&(t.kind==='errand'||t.kind==='shift'))){
+      const b=taskButton(t,'pick',el('span',null,(t.picked?'✓ ':'')+fill(TXT[t.kind+'Button'],{n:t.cost})),el('small',null,t.done?TXT.done:t.title));
+      acts.append(b);
+    }
+    card.append(words,acts);grid.append(card);
+  }
+  const folk=el('div','grid people');
+  for(const t of S.plan.filter(t=>t.kind==='chat')){
+    const story=stories.find(s=>s.who===t.actor);
+    folk.append(taskButton(t,'pick',el('span',null,(t.picked?'✓ ':'')+actors[t.actor].name),el('small','hearts',heartsFor(chapters(t.actor),story.chapters.length)+' · '+price(t))));
+  }
+  body.push(el('h3',null,TXT.shopsHead),grid,el('h3',null,TXT.people),folk);
+  const foot=el('div','foot'),acts=el('div','acts');
+  if(planning)acts.append(button(TXT.start,startDay,'go'));
+  else acts.append(button(TXT.back,closePanel,'go'),button(TXT.closeUp,()=>{S.job=null;closePanel();evening()}));
+  acts.append(button(TXT.book,()=>overlay(showBook)),button(TXT.menu,()=>overlay(showMenu)));
+  foot.append(el('p','light',fill(TXT.daylight,{used:spent(),total:daylight()})),acts);
   body.push(foot);
   openPanel('board',head(),...body);
 }
 function showEvening(){
   const r=S.report,body=[];
   if(r.weekOne)body.push(el('p',null,TXT.weekOne));
+  if(r.market)body.push(el('p','news',TXT.market));
+  if(r.cat)body.push(el('p','news',fill(TXT.catPresent,{name:catName,n:r.cat})));
   if(r.vote)body.push(el('p','news',r.vote==='won'?TXT.voteWon:TXT.voteLost));
   if(r.news)body.push(el('p','news',fill(TXT.flatleyNews,{text:r.news})));
   const sum=el('ul','takings');
@@ -66,6 +91,8 @@ function showEvening(){
     if(b.tagName==='BUTTON')b.disabled=S.money<u.cost;
     row.append(words,b);body.push(row);
   }
-  const foot=el('div','foot');foot.append(button(r.weekOne?TXT.startWeek:TXT.nextDay,nextDay,'go'));body.push(foot);
+  const foot=el('div','foot'),acts=el('div','acts');
+  acts.append(button(r.weekOne?TXT.startWeek:TXT.nextDay,nextDay,'go'),button(TXT.book,()=>overlay(showBook)),button(TXT.menu,()=>overlay(showMenu)));
+  foot.append(acts);body.push(foot);
   openPanel('evening',r.weekOne?TXT.weekOneTitle:TXT.eveningTitle+' · '+dayName(),...body);
 }

@@ -37,11 +37,27 @@ background:#fff4d8;color:#1d1a2e;border:3px solid #1d1a2e;box-shadow:0 0 0 3px #
 #panel button{height:auto;min-height:44px}#panel button:disabled{opacity:.45;cursor:default}
 .news{background:#ffe3a8;border-left:5px solid #c8313c;padding:6px 10px}
 .light,.fund{font-weight:700}.fund{font-size:20px;color:#2f6e45}
+.sky{font-size:14px;color:#24415f}
 #panel .row{display:grid;grid-template-columns:24px 1fr;width:100%;text-align:left;margin:6px 0;padding:6px 10px;background:#2f3349}
 #panel .row .mark{grid-row:span 2;align-self:center;color:#9af07a;font-size:20px}#panel .row small{color:#c9c6e0}
-#panel .row.on{background:#2f6e45}#panel .row.on small{color:#e4f7e8}#panel .row.warn{border-color:#c8313c}#panel .row.done{background:#6b6c7b}
-.foot{display:flex;gap:8px;position:sticky;bottom:-14px;background:#fff4d8;padding:10px 0 14px}.foot button{flex:1}
-#panel .go{background:#c8313c;font-weight:700}
+#panel .row.warn{border-color:#c8313c}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.card{border:2px solid #c9b48a;background:#fbe8c0;padding:6px;display:flex;gap:8px;align-items:center}.card.on{border-color:#2f8b5c;background:#e2f2d8}
+.card.shop{flex-direction:column;align-items:stretch;gap:6px}
+.acts{display:flex;gap:6px}.acts>button{flex:1}.shop .acts{flex-direction:column}.shop .acts>button{flex:none}
+#panel .pick{background:#2f3349;padding:4px 6px}#panel .pick span{display:block}#panel .pick small{color:#c9c6e0;line-height:1.15}
+#panel .row.on,#panel .pick.on{background:#2f6e45}#panel .row.on small,#panel .pick.on small{color:#e4f7e8}#panel .row.done,#panel .pick.done{background:#6b6c7b}
+.hearts{color:#c8313c!important;letter-spacing:2px}#panel .pick .hearts{color:#ff9ab0!important}.keep{color:#2f6e45!important}
+.foot{position:sticky;bottom:-14px;background:#fff4d8;padding:6px 0 14px;margin-top:8px}.foot p{margin:0 0 6px}
+#panel .go{background:#c8313c;font-weight:700}.foot .acts>button{flex:0 1 auto}.foot .acts>.go{flex:1}
+.stamps{display:flex;flex-wrap:wrap;gap:6px}.stamp{border:2px dashed #c9b48a;color:#a8987c;padding:4px 8px;font-size:13px}.stamp.got{border:2px solid #8a2340;color:#8a2340;background:#ffe3a8;transform:rotate(-2deg)}
+.menu{display:flex;flex-direction:column;gap:10px}
+.pair{display:flex;justify-content:center;gap:24px}.pair figure{margin:0;text-align:center}
+.orders{font-size:18px;line-height:1.6}
+.shelf{display:flex;justify-content:center;align-items:flex-end;gap:6px;border-bottom:8px solid #8b6a48;padding:0 4px;height:140px}
+#panel .shelf .spine{min-width:0;width:44px;padding:0;border:3px solid #1d1a2e}#panel .spine.tall{height:128px}#panel .spine.short{height:84px}
+.answers{flex-direction:column}#panel .answers button.right{background:#2f6e45}#panel .answers button.wrong{background:#c8313c}#panel .answers button:disabled{opacity:1}
+#panel .bins button.on{background:#2f6e45}#panel .serve{width:100%;margin-top:8px}#panel .gotit{width:100%}
 .takings{list-style:none;margin:0;padding:0;columns:2 200px}.takings li{break-inside:avoid;padding:2px 0}.takings small{display:inline!important}
 .up{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:2px dashed #c9b48a;padding:6px 0}.up button{flex:none}.have{color:#2f6e45;font-weight:700}
 .bar{height:8px;background:#c9b48a;margin:4px 0}.bar i{display:block;height:100%;background:#2f8b5c}
@@ -53,12 +69,12 @@ background:#fff4d8;color:#1d1a2e;border:3px solid #1d1a2e;box-shadow:0 0 0 3px #
 .thing{height:100px;display:flex;align-items:center;justify-content:center}.thing.bad .icon{filter:sepia(.7) brightness(.75);transform:rotate(-14deg)}
 .bins{display:flex;flex-wrap:wrap;gap:8px}.bins button{flex:1 1 90px}
 @media(max-height:500px){#panel{padding:8px 12px;font-size:15px}#panel h2{font-size:19px}#panel h3{margin:6px 0 2px;font-size:16px}#panel p{margin:3px 0}
-#panel .row{margin:4px 0;padding:3px 10px;min-height:36px}#panel button{min-height:36px}.foot{bottom:-8px;padding:6px 0 8px}.thing{height:70px}.thing .icon{zoom:.7}.basket .acts{flex-direction:row}.basket .pic{height:40px}}
+#panel .row{margin:4px 0;padding:3px 10px;min-height:36px}#panel button{min-height:36px}.foot{bottom:-8px;padding:4px 0 8px}.foot p{margin:0;font-size:13px}.shelf{height:100px}#panel .spine.tall{height:92px}#panel .spine.short{height:60px}#panel{width:min(720px,calc(100% - 20px))}.grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.shop .acts{flex-direction:row}.shop .acts>button{flex:1}#panel .shop .pick small{display:none}.pair figure canvas{zoom:.7}.answers{flex-direction:row}.thing{height:70px}.thing .icon{zoom:.7}.basket .acts{flex-direction:row}.basket .pic{height:40px}}
 [hidden]{display:none!important}
 </style></head><body>
 <canvas id="game" role="img" aria-label="Pixel art British high street, scrolling sideways as your character walks, climbs and talks to shop owners"></canvas>
 <header><h1 id="title">Save the High Street</h1><p id="count"></p><p id="goal"></p><p id="hint"></p></header>
-<div id="tools"><button id="day" hidden></button><button id="music"></button><button id="sound"></button><button id="restart"></button></div>
+<div id="tools"><button id="day" hidden></button><button id="book"></button><button id="menu"></button></div>
 <div id="talk" hidden role="dialog" aria-live="polite"><b id="who"></b><span id="line"></span><div id="choices"></div><small id="more"></small></div>
 <div id="panel" hidden role="dialog" aria-modal="true"></div>
 <div id="toast" hidden aria-live="polite"></div>
@@ -70,6 +86,9 @@ background:#fff4d8;color:#1d1a2e;border:3px solid #1d1a2e;box-shadow:0 0 0 3px #
 <script src="js/days.js"></script>
 <script src="js/panel.js"></script>
 <script src="js/games.js"></script>
+<script src="js/games2.js"></script>
+<script src="js/town.js"></script>
+<script src="js/book.js"></script>
 <script src="js/world.js"></script>
 <script src="js/draw.js"></script>
 <script src="js/street.js"></script>

@@ -53,11 +53,14 @@ function draw(){
   tile(img.clouds,cam*C.clouds+T*C.cloudDrift);tile(img.far,cam*C.far);tile(img.mid,cam*C.mid);
   const tr=ATLAS.sprites.train,run=mod(T*95+330,900);
   for(let o=near01(1301,300);o<VW;o+=C.town){g.save();g.beginPath();g.rect(Math.round(o),0,111,109);g.clip();put('train',o-tr[2]+run,105);g.restore()}
-  tile(img.main,cam);shutters();ledges();upgradesDraw();shopSigns();
+  tile(img.main,cam);shutters();ledges();snowCaps();upgradesDraw();marketDraw();shopSigns();
   if(!S.won||!S.seen.includes('won')){put('digger'+Math.floor(T*1.2)%2,near01(C.diggerX-32,80),C.ground);put('board',near01(C.signX-25,60),C.ground)}
   else if(S.drive!==null&&S.drive<C.driveSecs)put('digger0',near01(C.diggerX-32-S.drive*C.driveSpeed,80),C.ground);
-  const count=S.won?peds.length:Math.min(peds.length,C.basePeds+S.done.length+neighbours.filter(favourite).length);
-  peds.slice(0,count).forEach(([k,x,s],i)=>put(k+Math.floor(T*Math.abs(s)/3.2+i)%6,near01(x+T*s,40),C.ground-3+i%2,s<0));
+  const count=S.won||marketDay()?peds.length:Math.min(peds.length,C.basePeds+S.done.length+neighbours.filter(favourite).length);
+  peds.slice(0,count).forEach(([k,x,s],i)=>{
+    const at=near01(x+T*s,40),base=C.ground-3+i%2;put(k+Math.floor(T*Math.abs(s)/3.2+i)%6,at,base,s<0);
+    if(S.weather==='rain')umbrella(at,base,UMBRELLAS[i%UMBRELLAS.length]);
+  });
   actorsDraw();
   for(const b of birds){
     if(!b.t)put('pig'+(Math.floor(T*2+b.x*.37)%3?0:1),near01(b.x,40),C.ground-1,b.x%2);
@@ -74,8 +77,11 @@ function draw(){
       put((q.j.flyer||'gull')+flap,x,p.y);put(q.j.loot,x+2,p.y+3);
     }
   }
+  catDraw();
   const px=Math.round(P.x-cam);
   put(!P.ground?'player0':P.go?'player'+Math.floor(P.dist/C.stride)%6:'playeri',px,P.y,P.left);
+  hatDraw(px,P.y,P.left);
+  if(S.weather==='rain'&&!S.hat)umbrella(px,P.y,'#e4872e');
   if(q){
     const c=q.j.carry||(q.j.speed&&!remaining()?'sack':q.caught?q.j.loot:null);
     if(c){const s=ATLAS.sprites[c];put(c,px+(P.left?4-s[2]:13),P.y-6,P.left)}
@@ -84,11 +90,12 @@ function draw(){
     const hides=px+14>v.sx&&px+4<v.sx+ATLAS.sprites[v.name][2]&&P.y>C.laneFar-ATLAS.sprites[v.name][3];
     g.globalAlpha=hides?C.seeThrough:1;put(v.name,v.sx,C.laneFar+(v.k==='cyc'?-3:v.k==='bus'||v.k==='van'?1:0),false);g.globalAlpha=1;
   }
-  for(const v of vehicles(false))put(v.name,v.sx,C.laneNear,true);
+  for(const v of vehicles(false)){const own=spr[v.name+'_l'];put(own?v.name+'_l':v.name,v.sx,C.laneNear,!own)}
   // puddle warning while a vehicle is closing in
   if(vehicles(true).some(v=>zones.some(z=>{const d=near01(z,200)-v.centre;return d>0&&d<C.splashWarn&&Math.abs(gap(z,P.x+9))<80}))){
     for(const z of zones){const x=near01(z,200);if(Math.floor(T*8)%2)put('bang',x-4,194)}
   }
+  weatherDraw();heartsDraw();gotoDraw();
   for(const p of parts){g.fillStyle=p.c;g.fillRect(Math.round(p.x-cam),Math.round(p.y),2,2)}
   const bob=Math.round(Math.sin(T*5)),list=targets();
   if(perk('map'))townMap(list);

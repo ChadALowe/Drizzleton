@@ -37,6 +37,10 @@ Run a struggling high street, one day at a time, and watch it come back to life.
 | 3. Shop games | Fry at the chippy, sort at Second Go | Both are fun more than twice | Built, needs a person to judge |
 | 4. People and rival | Win regulars, answer Flatley | Two players' streets end up different | Built and checked |
 
+## Added since
+
+Tap to walk, weather, a game for each of the six shops, Biscuit the cat, neighbour stories with keepsakes, a scrapbook, hats and a Friday market.
+
 ## Next
 
-Play it. Things to watch for: whether a day feels long enough (the plan says five minutes), whether the morning choice matters, and whether the vote is too easy.
+Play it on a phone. Things to watch for: which shop games are worth repeating, whether the morning board is too long, and whether the vote is still too easy.

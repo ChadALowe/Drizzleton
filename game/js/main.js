@@ -13,6 +13,7 @@ function hud(){
   if($('goal').textContent!==s)$('goal').textContent=s;
   $('hint').hidden=S.done.length>0;
   $('day').hidden=S.phase!=='day';
+  $('book').hidden=$('menu').hidden=!!(S.talk||S.game);
   const b=near();$('act').textContent=S.talk?TXT.next:TXT.talk;$('act').style.opacity=S.talk||b?1:.55;
 }
 function size(){
@@ -26,7 +27,7 @@ function bind(){
   const map={arrowleft:'left',a:'left',arrowright:'right',d:'right',arrowdown:'down',s:'down'};
   addEventListener('keydown',e=>{
     wake();const k=e.key.toLowerCase(),btn=e.target.tagName==='BUTTON';
-    if(S.panel){if(k==='escape'&&S.panel==='board'&&S.phase==='day')closePanel();return}
+    if(S.panel){if(k==='escape'){if(S.panel==='book'||S.panel==='menu')closeOverlay();else if(S.panel==='board'&&S.phase==='day')closePanel()}return}
     const pick=S.talk&&S.talk.i===S.talk.list.length-1&&S.talk.choices?.[k-1];
     if(pick)return choose(pick);
     if(map[k]){key[map[k]]=1;e.preventDefault()}
@@ -39,8 +40,6 @@ function bind(){
   addEventListener('blur',()=>{key.left=key.right=key.down=0});
   addEventListener('pointerdown',wake);
   document.addEventListener('visibilitychange',()=>{if(audio)document.hidden?audio.suspend():audio.resume()});
-  const mlabel=()=>$('music').textContent=S.music?TXT.musicOn:TXT.musicOff;mlabel();
-  $('music').addEventListener('click',e=>{S.music=!S.music;tune.id=null;mlabel();save();e.currentTarget.blur()});
   for(const k of ['left','right']){
     const b=$(k);
     b.addEventListener('pointerdown',e=>{key[k]=1;b.setPointerCapture(e.pointerId)});
@@ -52,18 +51,17 @@ function bind(){
   $('talk').addEventListener('click',advance);
   $('day').textContent=TXT.board;
   $('day').addEventListener('click',e=>{e.currentTarget.blur();if(S.phase==='day'&&!S.talk&&!S.panel)showBoard()});
-  const label=()=>$('sound').textContent=S.sound?TXT.soundOn:TXT.soundOff;label();
-  $('sound').addEventListener('click',e=>{S.sound=!S.sound;label();save();e.currentTarget.blur()});
-  let sure=0;$('restart').textContent=TXT.restart;
-  $('restart').addEventListener('click',e=>{
-    if(!sure){e.currentTarget.textContent=TXT.restartSure;sure=setTimeout(()=>{sure=0;$('restart').textContent=TXT.restart},3000);return}
-    try{localStorage.removeItem(store());localStorage.removeItem(one('save').getAttribute('old'))}catch(x){}
-    removeEventListener('pagehide',save);location.reload();
-  });
+  for(const [id,show] of [['book',showBook],['menu',showMenu]]){
+    $(id).textContent=TXT[id];$(id).addEventListener('click',e=>{e.currentTarget.blur();if(S.panel===id)closeOverlay();else overlay(show)});
+  }
+  cv.addEventListener('pointerdown',e=>{wake();tap(e);if(e.pointerId!==undefined&&S.goto)cv.setPointerCapture(e.pointerId)});
+  // Holding a finger down keeps you heading for it.
+  cv.addEventListener('pointermove',e=>{if(e.buttons&&S.goto&&!S.goto.who)S.goto.x=spot(e).x});
   addEventListener('resize',size);addEventListener('pagehide',save);
 }
 // Puts the player back where the save says they were.
 function resume(){
+  if(S.day>0&&S.cat.x===undefined)newCatSpot();
   if(!S.intro){const i=one('intro');return say(i.getAttribute('who'),lines(i),()=>{S.intro=true;save()})}
   if(S.phase==='story'){if(opened()===storyShops().length)S.evening=M.eveningDelay;return}
   if(S.phase==='morning'){if(S.plan.length)showBoard();else morning();return}

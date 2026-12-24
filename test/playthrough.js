@@ -32,7 +32,13 @@ const helpers=()=>{
           else if(stage(b)==='golden'&&game.order&&game.order.left[b.kind])liftBasket(i);
           else if(stage(b)==='burnt')liftBasket(i)});
         step(1/30)}}
-    else while(!game.over){const i=game.queue[game.at];sortInto(good?rightBin(i,game.rule):SORT.bins.find(b=>b!==rightBin(i,game.rule)))}
+    else if(game.kind==='sort')while(!game.over){const i=game.queue[game.at];sortInto(good?rightBin(i,game.rule):SORT.bins.find(b=>b!==rightBin(i,game.rule)))}
+    else if(game.kind==='cakes')while(!game.over){const want=game.orders[game.at];for(const p of PARTS)game.mine[p]=good?want[p]:(want[p]+1)%CAKES[p].length;cakeServe()}
+    else if(game.kind==='teas')while(!game.over){
+      if(game.asking<0)document.querySelector('#panel .gotit').click();
+      else{const d=game.queue[game.asking].drink;teaServe(good?d:(d+1)%TEAS.drinks.length)}}
+    else if(game.kind==='books')while(!game.over)bookPick(good?game.want:(game.want+1)%game.shelf.length);
+    else if(game.kind==='quiz')while(!game.over){const q=game.qs[game.at];quizPick(good?q.right:q.options.find(o=>o!==q.right));document.querySelector('#panel .next').click()}
     const pay=game.pay;endGame();return pay};
   window.doOne=(t,pickShop)=>{
     talkTo(t.actor);
@@ -51,6 +57,7 @@ const helpers=()=>{
   // One whole managed day. Returns the names of any tasks that didn't complete.
   window.playDay=(opts={})=>{
     skip();if(!opts.idle)plan();startDay();const bad=[];
+    if(opts.cat&&!catFriend()){at(S.cat.x,S.cat.y);step(1/30);skip()}
     for(let n=0;n<30&&waiting().length;n++){const t=waiting()[0];if(!doOne(t,opts.pickShop)){bad.push(t.id+' '+(S.job?.j.title||''));S.job=null;t.done=true}}
     settle();if(S.phase==='day'){closePanel();evening()}
     while(S.money>0){const u=upgrades.filter(u=>!owns(u.id)&&u.cost<=S.money).sort((a,b)=>a.cost-b.cost)[0];if(!u||opts.idle)break;buy(u)}
@@ -85,17 +92,18 @@ out.buyingWorks=await p.evaluate(m=>S.owned.length===1&&S.money<m,money1);
 await p.locator('#panel .go').click();
 out.morning=await p.evaluate(()=>{skip();const r={board:S.panel==='board'&&S.phase==='morning',choices:S.plan.length,
   wanted:S.plan.reduce((n,t)=>n+t.cost,0),daylight:daylight()};
-  document.querySelectorAll('#panel .row').forEach((_,i)=>{const b=document.querySelectorAll('#panel .row')[i];if(!b.disabled)b.click()});
-  r.cannotOverspend=spent()<=daylight()&&!!document.querySelector('#panel .row:disabled');r.notEnoughForAll=r.wanted>r.daylight;return r});
+  S.plan.forEach(t=>{const b=document.querySelector(`#panel [data-task="${t.id}"]`);if(b&&!b.disabled)b.click()});
+  r.everyTaskShown=S.plan.every(t=>document.querySelector(`#panel [data-task="${t.id}"]`));
+  r.cannotOverspend=spent()<=daylight()&&!!document.querySelector('#panel [data-task]:disabled');r.notEnoughForAll=r.wanted>r.daylight;return r});
 await reload(p);
 out.morningSurvivesReload=await p.evaluate(()=>S.phase==='morning'&&S.panel==='board'&&S.plan.some(t=>t.picked));
 await p.evaluate(()=>{S.plan.forEach(t=>t.picked=false)});
 out.season=await p.evaluate(()=>{const bad=[],log=[];walked=0;let days=0;
-  while(!S.won&&days<30){days++;const day=S.day,vote=voteToday();bad.push(...playDay().map(x=>'day '+day+': '+x));
+  while(!S.won&&days<30){days++;const day=S.day,vote=voteToday();bad.push(...playDay({cat:true}).map(x=>'day '+day+': '+x));
     log.push({day,money:S.money,owned:S.owned.length,support:support()});
     if(!S.won){nextDay();skip()}}
   return {days,won:S.won,bad,owned:S.owned.length,of:upgrades.length,money:S.money,support:support(),need:M.supportNeeded,drone:S.droneDone,
-    regulars:neighbours.filter(favourite).length,moves:S.moveCount,walkSecondsPerDay:Math.round(walked/C.walk/days),
+    regulars:neighbours.filter(favourite).length,moves:S.moveCount,cat:S.cat.love,stories:finished().length,stamps:S.stamps.join(' '),walkSecondsPerDay:Math.round(walked/C.walk/days),
     firstDays:log.slice(0,4),boughtByDay:log.map(l=>l.owned).join(',')}});
 out.seasonWon=out.season.won&&out.season.days===15&&!out.season.bad.length;
 out.afterWin=await p.evaluate(()=>{nextDay();skip();const r={board:S.panel==='board',noMoves:!S.move};
@@ -135,6 +143,54 @@ out.games=await gm.evaluate(()=>{const r={};openGame('fry',()=>{});r.fryGood=pla
   openGame('sort',()=>{});r.sortGood=playGame(true);openGame('sort',()=>{});r.sortBad=playGame(false);
   openGame('fry',()=>{});const g1=S.game.baskets.length;S.game=null;S.owned.push('fryer');openGame('fry',()=>{});r.extraBasket=S.game.baskets.length===g1+1;S.game=null;closePanel();return r});
 out.gamesPay=out.games.fryGood>0&&out.games.sortGood>0&&out.games.sortBad===0;
+
+// Every game pays for skill, and none can be failed.
+const g2=await open();
+out.allGames=await g2.evaluate(()=>{const r={};S.seen.push(...beats.map(b=>b.id));
+  for(const k of ['fry','sort','cakes','teas','books','quiz']){openGame(k,()=>{});const good=playGame(true);let bad=0;
+    if(k!=='fry'){openGame(k,()=>{});bad=playGame(false)}r[k]=good+'/'+bad;r[k+'Ok']=good>20&&bad<good/3}
+  r.sixShopsSixGames=shops.every(s=>s.game&&shifts.some(h=>h.shop===s.id));
+  r.cluesUnique=[...Array(200)].every(()=>{openGame('books',()=>{});const x=S.game,words=x.clue.split(', ');
+    const n=x.shelf.filter(b=>words.every(w=>Object.values(b).some(v=>(TXT[v]||v)===w))).length;S.game=null;closePanel();return n===1});return r});
+
+// Town life: weather, the cat, stories, hats, the scrapbook and the menu.
+const tl=await open();
+out.town=await tl.evaluate(()=>{const r={};weekOne();toWeekTwo();
+  r.weather=weathers.every(w=>{S.weather=w.id;startDay();draw();return true});
+  S.weather='rain';const wet=takings('stewed');S.weather='clear';r.weatherMovesTakings=wet>takings('stewed');
+  S.day=M.marketDay+1;const fri=takings('cod');S.day=1;r.marketMovesTakings=fri>takings('cod');
+  // the cat: found once a day, adopted, then follows
+  S.phase='day';for(let d=2;d<=9&&!catFriend();d++){S.day=d;newCatSpot();at(S.cat.x,S.cat.y);step(1/30);step(1/30)}
+  r.catAdopted=catFriend()&&S.cat.love===M.catAdopt&&S.stamps.includes('cat');at(700);wait(3);r.catFollows=Math.abs(catPos().x-P.x)<30;
+  // three chats finish a story
+  S.day=1;for(let i=0;i<3;i++){const t={id:'x',kind:'chat',actor:'nan',cost:1,picked:true,done:false};S.plan=[t];S.phase='day';skip();settle();S.evening=0;closePanel();S.phase='day';doOne(t);S.evening=0}
+  r.story=chapters('nan')===3&&finished().length===1&&S.stamps.includes('story');return r});
+await tl.evaluate(()=>{S.money=500;S.day=2;S.plan=[];morning();skip()});
+await tl.locator('#panel .foot button',{hasText:'Book'}).click();
+await tl.locator('#panel [data-hat="bobble"]').click();
+out.hats=await tl.evaluate(()=>{const r={worn:S.hat==='bobble'&&S.hats.includes('bobble'),paid:S.money===500-hats[0].cost};
+  r.crownLocked=document.querySelector('#panel [data-hat="crown"]').disabled;return r});
+await tl.locator('#panel .foot button').click();
+out.bookClosesBackToBoard=await tl.evaluate(()=>S.panel==='board');
+await tl.locator('#panel .foot button',{hasText:'Menu'}).click();
+await tl.locator('#sound').click();
+out.menu=await tl.evaluate(()=>S.panel==='menu'&&S.sound===false&&!!$('music')&&!!$('restart'));
+await reload(tl);
+out.townSurvivesReload=await tl.evaluate(()=>S.hat==='bobble'&&S.cat.love===M.catAdopt&&chapters('nan')===3&&S.stamps.length>2);
+// a save from before this update has none of the new fields
+await tl.evaluate(()=>{removeEventListener('pagehide',save);const d=JSON.parse(localStorage.getItem(store()));for(const k of ['weather','cat','story','hats','hat','stamps'])delete d[k];d.phase='day';localStorage.setItem(store(),JSON.stringify(d))});
+await reload(tl);
+out.olderSaveLoads=await tl.evaluate(()=>{wait(1);draw();return S.cat.love===0&&S.cat.x!==undefined&&S.hat===''});
+
+// Tapping the street walks you there, and tapping a person talks to them.
+const touch={viewport:{width:390,height:780},hasTouch:true,isMobile:true,deviceScaleFactor:2};
+const tp=await open(touch);await tp.evaluate(()=>{skip();S.seen.push(...beats.map(b=>b.id));at(1180)});await tp.waitForTimeout(400);
+const screenAt=(x,y)=>tp.evaluate(([x,y])=>{const r=cv.getBoundingClientRect();return {x:r.left+near01(x,0)*r.width/VW,y:r.top+y*r.height/C.viewH}},[x,y]);
+let pt=await screenAt(1150,185);await tp.touchscreen.tap(pt.x,pt.y);await tp.waitForTimeout(1200);
+out.tapWalks=await tp.evaluate(()=>Math.abs(P.x+9-1150)<6&&!S.goto);
+pt=await screenAt(1194,170);await tp.touchscreen.tap(pt.x,pt.y);await tp.waitForTimeout(1500);
+out.tapTalks=await tp.evaluate(()=>!!S.talk&&S.talk.who==='Jo');
+out.toolbarFits=await tp.evaluate(()=>{skip();hud();return [...document.querySelectorAll('#tools button')].filter(b=>!b.hidden).every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth})});
 
 // 6. A save from the earlier game carries its six shops over.
 const o=await open();
@@ -180,6 +236,13 @@ const shot=async(name,o,fn)=>{const p=await open(o);await p.evaluate(fn);await p
 const board=()=>{weekOne();toWeekTwo();S.move={type:'offer',shop:'spine',age:0};morning();plan();showBoard();$('panel').scrollTop=0};
 const street=x=>`(()=>{weekOne();S.owned.push(...upgrades.map(u=>u.id));toWeekTwo();S.seen.push('drone','won');like('nan','crumbs',9);like('kev','cod',9);like('ash','cod',9);S.stock.stewed=0;S.move={type:'notice',shop:'spine',age:0};closePanel();startDay();settle();$('toast').hidden=true;at(${x});wait(.3)})()`;
 await Promise.all([
+  shot('book-phone.png',phone,()=>{weekOne();toWeekTwo();S.cat.love=2;S.story={nan:3,kev:1};like('nan','crumbs',9);S.money=300;S.hats=['cap'];S.hat='cap';S.stamps=['open','regular','story'];overlay(showBook);$('panel').scrollTop=0}),
+  shot('rain.png',phone,()=>{weekOne();toWeekTwo();S.weather='rain';S.hat='bobble';S.day=M.marketDay+1;closePanel();startDay();settle();$('toast').hidden=true;at(1100);wait(.5)}),
+  shot('snow.png',undefined,()=>{weekOne();toWeekTwo();S.weather='snow';S.cat.love=M.catAdopt;S.hat='party';S.day=M.marketDay+1;closePanel();startDay();settle();$('toast').hidden=true;at(1060);key.left=1;wait(.6);key.left=0}),
+  shot('cakes-phone.png',phone,()=>{weekOne();toWeekTwo();closePanel();openGame('cakes',()=>{});Object.assign(S.game.mine,{base:1,icing:0});cakesDraw(S.game)}),
+  shot('books-phone.png',phone,()=>{weekOne();toWeekTwo();closePanel();openGame('books',()=>{})}),
+  shot('teas-phone.png',phone,()=>{weekOne();toWeekTwo();closePanel();openGame('teas',()=>{});S.game.round=3;teaRound(S.game)}),
+  shot('quiz-wide.png',wide,()=>{weekOne();toWeekTwo();closePanel();openGame('quiz',()=>{})}),
   shot('board.png',undefined,board),shot('board-phone.png',phone,board),shot('board-wide.png',wide,board),
   shot('evening.png',undefined,()=>{weekOne();$('panel').scrollTop=0}),
   shot('street-east.png',undefined,street(1180)),shot('street-west.png',undefined,street(340)),shot('street-mid.png',undefined,street(1010)),

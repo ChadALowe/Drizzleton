@@ -1,14 +1,18 @@
-// The two shop games. Both report what you earned; neither can be failed.
+// The shop games. Each reports what you earned; none can be failed.
+// Frying and sorting are here; the other four are in games2.js.
 function openGame(kind,done){
-  const game=S.game={kind,done,pay:0};
-  (kind==='fry'?fryStart:sortStart)(game);
+  const game=S.game={kind,done,pay:0,perfect:true};
+  GAMES[kind](game);
 }
 function endGame(){
   const game=S.game;S.game=null;closePanel();game.done(game.pay);
 }
 function finishCard(game){
   game.over=true;
-  openPanel('game',TXT[game.kind+'Title'],el('p','fund',fill(TXT.gamePay,{n:game.pay})),button(TXT.gameDone,endGame,'go'));
+  const body=[];
+  if(game.perfect){game.pay+=M.perfectBonus;award('perfect');body.push(el('p','news',fill(TXT.perfect,{n:M.perfectBonus})))}
+  body.push(el('p','fund',fill(TXT.gamePay,{n:game.pay})),button(TXT.gameDone,endGame,'go'));
+  openPanel('game',TXT[game.kind+'Title'],...body);
 }
 
 /* ---------- frying ---------- */
@@ -40,12 +44,12 @@ function liftBasket(i){
   if(s==='empty')return;
   if(s==='cooking'){game.ui.msg.textContent=TXT.notYet;return}
   const kind=b.kind;b.kind=null;b.t=0;
-  if(s==='burnt'){if(game.order)game.order.burnt=true;beep('fail');return}
+  if(s==='burnt'){if(game.order)game.order.burnt=true;game.perfect=false;beep('fail');return}
   const o=game.order;
   if(!o||!o.left[kind]){game.ui.msg.textContent=TXT.notWanted;beep('fail');return}
   o.left[kind]--;game.pay+=FRY.pay;beep('pick');game.ui.msg.textContent='';
   if(!KINDS.some(k=>o.left[k])){
-    if(!o.burnt&&o.wait<=FRY.patience){game.pay+=FRY.tip;game.ui.msg.textContent=TXT.tip;beep('open')}
+    if(!o.burnt&&o.wait<=FRY.patience){game.pay+=FRY.tip;game.ui.msg.textContent=TXT.tip;beep('open')}else game.perfect=false;
     game.served++;game.order=null;game.pause=FRY.gap;
     if(game.served>=FRY.customers)finishCard(game);
   }
@@ -85,7 +89,7 @@ function sortInto(bin){
   if(bin===right){
     game.pay+=SORT.pay+(String(i.treasure)==='true'?SORT.treasurePay:0);game.streak++;game.msg=TXT.right;beep('pick');
     if(game.streak%SORT.streakEvery===0){game.pay+=SORT.streakPay;game.msg=fill(TXT.streak,{n:game.streak});beep('open')}
-  }else{game.streak=0;game.msg=fill(TXT.wrong,{bin:SORT[right]});beep('fail')}
+  }else{game.perfect=false;game.streak=0;game.msg=fill(TXT.wrong,{bin:SORT[right]});beep('fail')}
   if(++game.at>=game.queue.length)finishCard(game);else sortDraw(game);
 }
 function sortDraw(game){
@@ -95,6 +99,7 @@ function sortDraw(game){
   openPanel('game',TXT.sortTitle,el('p',null,TXT.sortHelp),el('p','news',game.rule.text),
     el('p','light',fill(TXT.item,{n:game.at+1,total:game.queue.length})+' · £'+game.pay),show,el('p','order',i.name+'. '+i.note),shelf,el('p','msg',game.msg));
 }
+const GAMES={fry:fryStart,sort:sortStart};
 function stepGame(dt){
   const game=S.game;if(!game||game.over||game.kind!=='fry')return;
   for(const b of game.baskets)if(b.kind)b.t+=dt;

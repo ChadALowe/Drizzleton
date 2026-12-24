@@ -1,5 +1,5 @@
 // Speech boxes, choices and short messages.
-function say(who,text,after,choices){S.talk={who:actors[who].name,list:[...text],i:0,after,choices};key.left=key.right=0;showTalk();beep('talk')}
+function say(who,text,after,choices){S.goto=null;S.talk={who:actors[who].name,list:[...text],i:0,after,choices};key.left=key.right=0;showTalk();beep('talk')}
 function showTalk(){
   const t=S.talk;$('talk').hidden=!t;if(!t)return;
   const last=t.i===t.list.length-1, ask=last&&t.choices;
