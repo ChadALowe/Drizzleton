@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8">
 <title>Save the High Street</title>
-<meta name="claude:search" content="Save the High Street is a cosy retro pixel art side-scrolling platform game set in a British town at dusk. Help shop owners with jobs, climb bins and rooftops, chase a gull and dodge puddle splashes to roll up the shutters and stop the street becoming a car park.">
+<meta name="claude:search" content="Save the High Street is a cosy retro pixel art management game set on a British high street at dusk. Reopen six shops, plan each day, run errands, fry at the chippy, sort charity shop donations, buy upgrades you can see, win regulars and beat a car park developer to the council vote.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap">
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden;background:#38507f;color:#fff4d8;font:500 17px/1.35 "Pixelify Sans",ui-monospace,monospace}
-canvas{position:fixed;left:0;bottom:0;image-rendering:pixelated;touch-action:none;display:block}
+#game{position:fixed;left:0;bottom:0;image-rendering:pixelated;touch-action:none;display:block}
 header{position:fixed;left:16px;top:12px;right:16px;pointer-events:none;text-shadow:0 2px 0 #1d1a2e,2px 0 0 #1d1a2e,-2px 0 0 #1d1a2e,0 -2px 0 #1d1a2e}
 h1{margin:0;font-size:clamp(24px,4vw,38px);line-height:1.05;color:#ffd98a}
 header p{margin:4px 0 0;max-width:36ch}
@@ -20,7 +20,7 @@ button:active{background:#c8313c}button:focus-visible{outline:3px solid #fff;out
 nav{position:fixed;left:16px;right:16px;bottom:8px;display:none;gap:8px}
 nav button{flex:1;height:64px}
 @media(pointer:coarse),(max-width:560px){nav{display:flex}}
-@media(max-width:560px){#tools{top:150px;left:16px;justify-content:flex-end}nav{left:0;right:0;bottom:0;padding:12px;height:88px;background:#1d1a2e}header{right:16px}}
+@media(max-width:560px){#tools{top:150px;left:8px;right:8px;gap:6px;justify-content:flex-end}#tools button{min-width:0;padding:0 8px;font-size:14px}nav{left:0;right:0;bottom:0;padding:12px;height:88px;background:#1d1a2e}header{right:16px}}
 #talk,#toast{position:fixed;left:50%;transform:translateX(-50%);width:min(620px,calc(100% - 32px));background:#fff4d8;color:#1d1a2e;border:3px solid #1d1a2e;box-shadow:0 0 0 3px #ffd98a;padding:12px 16px}
 #talk{top:38%;cursor:pointer}#talk b{display:block;color:#8a2340}#talk small{display:block;text-align:right;font-size:14px}
 #toast{top:27%;text-align:center;width:auto;max-width:calc(100% - 32px);pointer-events:none}
@@ -29,13 +29,49 @@ nav button{flex:1;height:64px}
 #tools{top:8px;right:10px}#tools button{height:32px;font-size:13px;min-width:0;padding:0 8px}
 nav{left:8px;right:8px;bottom:6px;pointer-events:none}nav button{flex:0 0 58px;height:48px;pointer-events:auto;opacity:.82;padding:0}#jump{margin-left:auto}
 #talk{top:18%;padding:8px 12px;font-size:15px}#toast{top:22%}}
+#choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#choices:empty{display:none}
+#panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100% - 20px));max-height:calc(100% - 20px);overflow:auto;z-index:2;
+background:#fff4d8;color:#1d1a2e;border:3px solid #1d1a2e;box-shadow:0 0 0 3px #ffd98a,0 0 0 2000px #1d1a2e66;padding:14px 16px;overscroll-behavior:contain}
+#panel h2{margin:0 0 6px;font-size:24px;color:#8a2340}#panel h3{margin:12px 0 4px;font-size:18px;color:#24415f}
+#panel p{margin:6px 0}#panel small{display:block;font-size:13px;color:#5a5060}
+#panel button{height:auto;min-height:44px}#panel button:disabled{opacity:.45;cursor:default}
+.news{background:#ffe3a8;border-left:5px solid #c8313c;padding:6px 10px}
+.light,.fund{font-weight:700}.fund{font-size:20px;color:#2f6e45}
+#panel .row{display:grid;grid-template-columns:24px 1fr;width:100%;text-align:left;margin:6px 0;padding:6px 10px;background:#2f3349}
+#panel .row .mark{grid-row:span 2;align-self:center;color:#9af07a;font-size:20px}#panel .row small{color:#c9c6e0}
+#panel .row.on{background:#2f6e45}#panel .row.on small{color:#e4f7e8}#panel .row.warn{border-color:#c8313c}#panel .row.done{background:#6b6c7b}
+.foot{display:flex;gap:8px;position:sticky;bottom:-14px;background:#fff4d8;padding:10px 0 14px}.foot button{flex:1}
+#panel .go{background:#c8313c;font-weight:700}
+.takings{list-style:none;margin:0;padding:0;columns:2 200px}.takings li{break-inside:avoid;padding:2px 0}.takings small{display:inline!important}
+.up{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:2px dashed #c9b48a;padding:6px 0}.up button{flex:none}.have{color:#2f6e45;font-weight:700}
+.bar{height:8px;background:#c9b48a;margin:4px 0}.bar i{display:block;height:100%;background:#2f8b5c}
+.icon{image-rendering:pixelated;display:block;margin:0 auto}
+.baskets{display:flex;gap:8px}.basket{flex:1;text-align:center;border:3px solid #1d1a2e;background:#c9d2d8;padding:6px}
+.basket .pic{height:48px;display:flex;align-items:flex-end;justify-content:center}.basket.golden{background:#ffe27a}.basket.burnt{background:#8b7d78}
+.basket .acts{display:flex;flex-direction:column;gap:6px}#panel .basket button{width:100%;padding:0 4px}
+.order{font-size:20px;text-align:center;font-weight:700}.msg{min-height:1.4em;text-align:center}
+.thing{height:100px;display:flex;align-items:center;justify-content:center}.thing.bad .icon{filter:sepia(.7) brightness(.75);transform:rotate(-14deg)}
+.bins{display:flex;flex-wrap:wrap;gap:8px}.bins button{flex:1 1 90px}
+@media(max-height:500px){#panel{padding:8px 12px;font-size:15px}#panel h2{font-size:19px}#panel h3{margin:6px 0 2px;font-size:16px}#panel p{margin:3px 0}
+#panel .row{margin:4px 0;padding:3px 10px;min-height:36px}#panel button{min-height:36px}.foot{bottom:-8px;padding:6px 0 8px}.thing{height:70px}.thing .icon{zoom:.7}.basket .acts{flex-direction:row}.basket .pic{height:40px}}
 [hidden]{display:none!important}
 </style></head><body>
 <canvas id="game" role="img" aria-label="Pixel art British high street, scrolling sideways as your character walks, climbs and talks to shop owners"></canvas>
 <header><h1 id="title">Save the High Street</h1><p id="count"></p><p id="goal"></p><p id="hint"></p></header>
-<div id="tools"><button id="music"></button><button id="sound"></button><button id="restart"></button></div>
-<div id="talk" hidden role="dialog" aria-live="polite"><b id="who"></b><span id="line"></span><small id="more"></small></div>
+<div id="tools"><button id="day" hidden></button><button id="music"></button><button id="sound"></button><button id="restart"></button></div>
+<div id="talk" hidden role="dialog" aria-live="polite"><b id="who"></b><span id="line"></span><div id="choices"></div><small id="more"></small></div>
+<div id="panel" hidden role="dialog" aria-modal="true"></div>
 <div id="toast" hidden aria-live="polite"></div>
 <nav aria-label="Controls"><button id="left" aria-label="Walk left">&#9664;&#xFE0E;</button><button id="right" aria-label="Walk right">&#9654;&#xFE0E;</button><button id="jump">Jump</button><button id="act">Talk</button></nav>
-<script src="game.js"></script>
+<script src="js/core.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/talk.js"></script>
+<script src="js/jobs.js"></script>
+<script src="js/days.js"></script>
+<script src="js/panel.js"></script>
+<script src="js/games.js"></script>
+<script src="js/world.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/street.js"></script>
+<script src="js/main.js"></script>
 </body></html>

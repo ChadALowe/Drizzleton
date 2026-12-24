@@ -30,11 +30,13 @@ Run a struggling high street, one day at a time, and watch it come back to life.
 
 ## Build order
 
-| Stage | You can | Done when |
-|---|---|---|
-| 1. The day | Plan a morning, run errands, count takings | A week is worth playing through |
-| 2. The street | Spend the fund and see the street change | You want one more day to afford something |
-| 3. Shop games | Fry at the chippy, sort at Second Go | Both are fun more than twice |
-| 4. People and rival | Win regulars, answer Flatley | Two players' streets end up different |
+| Stage | You can | Done when | Where it is |
+|---|---|---|---|
+| 1. The day | Plan a morning, run errands, count takings | A week is worth playing through | Built, needs a person to judge |
+| 2. The street | Spend the fund and see the street change | You want one more day to afford something | Built, ten upgrades |
+| 3. Shop games | Fry at the chippy, sort at Second Go | Both are fun more than twice | Built, needs a person to judge |
+| 4. People and rival | Win regulars, answer Flatley | Two players' streets end up different | Built and checked |
 
-Before stage 1, split `game.js` into smaller files.
+## Next
+
+Play it. Things to watch for: whether a day feels long enough (the plan says five minutes), whether the morning choice matters, and whether the vote is too easy.

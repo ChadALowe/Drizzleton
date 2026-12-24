@@ -1,0 +1,60 @@
+// Shared state, data loading and saving. All numbers and words come from game.xml.
+const $=id=>document.getElementById(id), cv=$('game'), g=cv.getContext('2d'), img={};
+const mod=(a,n)=>((a%n)+n)%n;
+const rand=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let C,M,X,TXT,ATLAS,FRY,SORT,jobs,errands,moves,drone,petition,perks,beats,pitches,tracks,devId,actors,neighbours,platforms,zones,spots,shops,upgrades,shifts;
+let spr={},hidden=0,VW=384,cam=0,T=0,last=0;
+const P={x:0,y:0,vy:0,ground:true,left:false,go:0,dist:0,coyote:0,buffer:0,drop:0};
+// Saved between visits.
+const fresh=()=>({done:[],intro:false,seen:[],music:true,sound:true,day:0,phase:'story',money:0,stock:{},affinity:{},owned:[],plan:[],
+  move:null,moveCount:0,droneDone:false,won:false,delay:0,report:null});
+const S=Object.assign(fresh(),{job:null,talk:null,guard:0,dev:null,beatWait:0,stun:0,drive:null,toast:0,opening:{},panel:null,game:null,evening:0,party:0});
+const key={}, birds=[], parts=[], prevVeh={};
+
+const num=v=>v!==null&&v!==''&&!isNaN(v)?+v:v;
+const attrs=e=>Object.fromEntries([...e.attributes].map(a=>[a.name,num(a.value)]));
+const all=(s,r=X)=>[...r.querySelectorAll(s)];
+const one=(s,r=X)=>r.querySelector(s);
+const lines=e=>e?all('l',e).map(l=>l.textContent):[];
+const list=(e,n)=>String(e.getAttribute(n)||'').split(/[ ,]+/).filter(Boolean);
+const fill=(s,o)=>s.replace(/\{(\w+)\}/g,(m,k)=>o[k]);
+
+function read(){
+  C=attrs(one('tuning'));M=attrs(one('management'));
+  TXT=Object.fromEntries([...one('text').attributes].map(a=>[a.name,a.value]));
+  platforms=all('platforms > p').map(attrs);zones=all('zone').map(e=>+e.getAttribute('x'));
+  actors=Object.fromEntries(all('actors > a').map(e=>[e.getAttribute('id'),attrs(e)]));
+  Object.values(actors).forEach(a=>a.home=a.x);
+  neighbours=Object.values(actors).filter(a=>String(a.neighbour)==='true').map(a=>a.id);
+  perks=all('perks > perk').map(attrs);
+  devId=one('beats').getAttribute('who');pitches=lines(one('pitches'));
+  beats=all('beats > beat').map(e=>({...attrs(e),say:lines(e)}));
+  tracks=Object.fromEntries(all('music > track').map(t=>[t.getAttribute('id'),{bpm:+t.getAttribute('bpm'),
+    voices:all('voice',t).map(v=>({...attrs(v),notes:v.textContent.trim().split(/\s+/)}))}]));
+  // A job-like entry: its words, and whichever targets it lists.
+  const job=e=>({...attrs(e),items:all('item',e).map(attrs),perches:all('perch',e).map(attrs),visits:all('visit',e).map(attrs),
+    requires:list(e,'requires'),says:lines(one('say',e)),offer:lines(one('offer',e)),done:lines(one('done',e)),remind:lines(one('remind',e))[0]});
+  jobs=all('jobs > job').map(job);errands=all('errands > errand').map(job);moves=all('moves > move').map(job);
+  drone=job(one('drone'));petition=job(one('petition'));
+  shops=all('shops > shop').map(e=>({...attrs(e),slots:list(e,'slots').map(Number)}));
+  spots=all('spots > s').map(attrs);
+  upgrades=all('upgrades > u').map(e=>({...attrs(e),at:list(e,'at').map(Number),shops:list(e,'shops'),colours:list(e,'colours')}));
+  shifts=all('shifts > shift').map(e=>({...attrs(e),say:lines(e)}));
+  FRY=attrs(one('fry'));
+  const so=one('sorting');
+  SORT={...attrs(so),bins:list(so,'bins'),items:all('item',so).map(attrs),rules:all('rule',so).map(attrs),
+    good:lines(one('good',so)),bad:lines(one('bad',so)),badChance:+one('badChance',so).textContent};
+}
+const store=()=>one('save').getAttribute('key');
+const KEEP=Object.keys(fresh());
+function save(){try{localStorage.setItem(store(),JSON.stringify(Object.fromEntries(KEEP.map(k=>[k,S[k]]))))}catch(e){}}
+function load(){
+  try{
+    const now=localStorage.getItem(store());
+    if(now)return Object.assign(S,JSON.parse(now));
+    // Carry week one over from the earlier, shorter game.
+    const old=JSON.parse(localStorage.getItem(one('save').getAttribute('old'))||'null');
+    if(old){S.done=(old.done||[]).filter(id=>jobs.some(j=>j.id===id));S.intro=!!old.intro;S.seen=old.seen||[];S.sound=old.sound!==false;S.music=old.music!==false}
+  }catch(e){}
+}

@@ -2,21 +2,33 @@
 <game>
   <tuning viewH="216" minViewW="180" phoneW="560" padBar="88" town="1536" ground="180" startX="1100"
     walk="70" jump="-228" gravity="620" jumpCut="0.65" coyote="0.1" jumpBuffer="0.12" talkGuard="0.6" reach="18" stride="6"
-    laneFar="195" laneNear="210" trafficLoop="2100" seeThrough="0.35" shutterSecs="1.6" toastSecs="3.4" daySecs="150"
-    splashHalf="32" splashWarn="90" splashBelow="12" splashCost="3" gullNear="26" gullReach="4"
+    laneFar="195" laneNear="210" trafficLoop="2100" seeThrough="0.35" shutterSecs="1.6" toastSecs="3.4"
+    splashHalf="32" splashWarn="90" splashBelow="12" gullNear="26" gullReach="4"
     cloudDrift="2.2" beatDelay="2.2" leaveSecs="3" leaveSpeed="45" foeSpeed="22" bumpReach="9" bumpHeight="18" bumpCool="4" stunSecs="1.5"
-    diggerX="985" signX="1046" driveSecs="9" driveSpeed="30" clouds="0.05" far="0.15" mid="0.4" basePeds="1" confetti="160" camLead="0.42"
-    mapW="180" mapY="12" ledgeTop="#eccb78" ledgeEdge="#96703a" ledgeShade="#1d1a2e"/>
-  <save key="drizzleton-high-street-1"/>
-  <text title="Save the High Street" shops="{n} of {total} shops open" busy="{n} of {total} shops busy" voteDay="Petition time" won="Vote won"
-    days="Monday,Tuesday,Wednesday,Thursday,Friday" lateDay="Vote put back" talk="Talk" next="Next"
-    restart="Start over" restartSure="Tap again to reset" soundOn="Sound on" soundOff="Sound off" musicOn="Music on" musicOff="Music off" stop="Stop Flatley"
-    noJob="Find someone with a ! over them" early="The High Street is saved, with days to spare. You took {time}."
-    friday="The High Street is saved, just in time. You took {time}." late="The High Street is saved, though the vote had to be put back. You took {time}."
-    spilled="Spilled! Go back to {name} for another." cold="Out of time. Go back to {name} to try again." splash="Splash!"
-    dry="Splash! Good job you have wellies." chilly="Splash! That cost you a few seconds."
+    diggerX="985" signX="1046" driveSecs="9" driveSpeed="30" clouds="0.05" far="0.15" mid="0.4" basePeds="1" confetti="160" burst="40" partySecs="40" camLead="0.42"
+    mapW="180" mapY="12" perchBelow="140" duskAlpha="0.22" duskColour="#141238" ledgeTop="#eccb78" ledgeEdge="#96703a" ledgeShade="#1d1a2e"/>
+  <save key="drizzleton-high-street-2" old="drizzleton-high-street-1"/>
+  <text title="Save the High Street" shops="Week 1 · {n} of {total} shops open" days="Monday,Tuesday,Wednesday,Thursday,Friday"
+    dayLine="Week {week} · {day} · £{money}" talk="Talk" next="Next" which="What'll it be?"
+    restart="Start over" restartSure="Tap again to reset" soundOn="Sound on" soundOff="Sound off" musicOn="Music on" musicOff="Music off" board="Today"
+    noJob="Find someone with a ! over them" planned="{n} left on your list" nothingPicked="Open Today to choose what to do"
+    spilled="Spilled! Go back to {name} for another." splash="Splash!" dry="Splash! Good job you have wellies."
     hintKeys="Arrows walk, hold Space to jump higher, E talks, Down drops" hintTouch="Hold Jump to go higher"
-    left="{n} left" time="{n}s" closedOwner="Not open yet. Come back when you've helped a few others."/>
+    left="{n} left" closedOwner="Not open yet. Come back when you've helped a few others." loadFail="The game did not load. Reload the page to try again."
+    morningTitle="{day}, week {week}" daylight="Daylight used: {used} of {total}" start="Start the day" back="Back to the street" closeUp="Close up for today"
+    errandRow="{name}: {title}" shiftRow="{name}: {title}" chatRow="{name} wants a word" moveRow="Answer Flatley: {title}"
+    shopStock="{shop} {pips}" regulars="{n} regulars" regular1="1 regular" done="Done" cost="{n} daylight" free="No daylight needed"
+    eveningTitle="Closing time" weekOneTitle="Six shutters up!" weekOne="The shops are open. Their takings, plus a whip-round from the neighbours, start the High Street Fund. Spend it on the street."
+    takings="Today's takings" fund="High Street Fund: £{money}" shopTake="{shop}: £{n}" extra="Street: £{n}" whipRound="Whip-round: £{n}" quiet="quiet" shut="notice on the door" rumoured="rumour going round"
+    support="Council support: {n} of {need}" supportWon="The High Street is safe." voteIn="Vote in {n} days" voteToday="Vote today" nextDay="Next day" startWeek="Start week two"
+    buy="Buy · £{cost}" owned="On the street" upgradesTitle="Make the street nicer"
+    newRegular="{name} now shops at {shop}." thanks="{shop} it is, then."
+    gift="Chip in £{cost}" cheer="Remind them why they opened"
+    flatleyNews="Flatley {text}" voteLost="Not enough support yet. The council has put the vote back a week." voteWon="The council binned the car park. The High Street stays. You did that."
+    gameDone="Finish shift" gamePay="You made £{n}"
+    fryTitle="Friday rush at Oh My Cod" fryHelp="Drop fish or chips. Lift them when they turn golden." order="Order: {want}" fish="fish" chips="chips" served="Served {n} of {total}"
+    dropFish="Fish" dropChips="Chips" empty="Empty" cooking="Cooking" golden="Lift it!" burnt="Burnt. Bin it." notWanted="Nobody ordered that." notYet="Not done yet." tip="Perfect order! Tip."
+    sortTitle="Donations at Second Go" sortHelp="Put each thing where it belongs. Broken things go in the bin." right="Right!" wrong="That one was for the {bin}." streak="{n} in a row" item="Item {n} of {total}"/>
   <splashZones><zone x="640"/><zone x="1010"/><zone x="1370"/></splashZones>
 
   <!-- What each reopened shop does for you. "job" is the job that unlocks it. -->
@@ -26,7 +38,7 @@
     <perk id="gull" job="cod" reach="34" text="Chips: gulls let you get closer"/>
     <perk id="wellies" job="secondgo" text="Wellies: puddles cannot hurt you"/>
     <perk id="flask" job="stewed" text="Flask: jump without spilling"/>
-    <perk id="crowd" job="duck" secs="4" text="Regulars: longer on timed jobs"/>
+    <perk id="crowd" job="duck" chats="1" text="Quiz night: one more neighbour wants a word each day"/>
   </perks>
 
   <!-- One-way ledges: left, right, and the height of the surface in art pixels. -->
@@ -49,17 +61,20 @@
     <a id="dot" name="Dot" sprite="dot" x="402" idle="A man's just bought a fondue set. A fondue set!"/>
     <a id="jo" name="Jo" sprite="jo" x="1194" idle="Kettle's on. It's always on now."/>
     <a id="raj" name="Raj" sprite="raj" x="213" idle="Quiz is Thursday. Don't be late."/>
-    <a id="mick" name="Mick" sprite="mick" x="560" idle="Grand brew, that place does."/>
-    <a id="nan" name="Nan" sprite="nan" x="78" idle="I remember when you couldn't move on this street."/>
-    <a id="kev" name="Kev" sprite="kev" x="352" idle="Fancy a trim? You look like a hedge."/>
-    <a id="ash" name="Ash" sprite="ash" x="722" idle="The 42 is late. The 42 is always late."/>
-    <a id="sunil" name="Sunil" sprite="sunil" x="1440" idle="Paper? Crisps? Both? Both."/>
+    <a id="mick" neighbour="true" name="Mick" sprite="mick" x="560" idle="Grand brew, that place does."/>
+    <a id="nan" neighbour="true" name="Nan" sprite="nan" x="78" idle="I remember when you couldn't move on this street."/>
+    <a id="kev" neighbour="true" name="Kev" sprite="kev" x="352" idle="Fancy a trim? You look like a hedge."/>
+    <a id="ash" neighbour="true" name="Ash" sprite="ash" x="722" idle="The 42 is late. The 42 is always late."/>
+    <a id="sunil" neighbour="true" name="Sunil" sprite="sunil" x="1440" idle="Paper? Crisps? Both? Both."/>
+    <a id="lin" neighbour="true" name="Lin" sprite="lin" x="860" idle="I only came out for milk."/>
+    <a id="omar" neighbour="true" name="Omar" sprite="omar" x="990" idle="Lovely evening for it."/>
+    <a id="grace" neighbour="true" name="Grace" sprite="grace" x="140" idle="My mum ran a shop down here."/>
     <a id="flatley" name="Gideon Flatley" sprite="flatley" x="332" hidden="true" idle="Alright. The chips are very good."/>
   </actors>
 
-  <intro who="bev"><l>Oh, you're back! Look at the state of the place. Shutters everywhere.</l><l>On Saturday the council votes on flattening the High Street for a car park.</l><l>That digger is Gideon Flatley's. He has the car park all drawn up already.</l><l>Get six shops open, fill them up, and the council won't dare.</l><l>Anything with a gold edge, you can climb. Priya at Crumbs, just along there, is the one to start with.</l></intro>
+  <intro who="bev"><l>Oh, you're back! Look at the state of the place. Shutters everywhere.</l><l>At the end of next month the council votes on flattening the High Street for a car park.</l><l>That digger is Gideon Flatley's. He has the car park all drawn up already.</l><l>Get six shops open, keep them busy, and the council won't dare.</l><l>Anything with a gold edge, you can climb. Priya at Crumbs, just along there, is the one to start with.</l></intro>
 
-  <!-- type: collect (pick up items), chase (catch the gull), visit (reach people) -->
+  <!-- Week one. type: collect (pick up items), chase (catch the gull), visit (reach people) -->
   <jobs>
     <!-- Week one: get the shutters up. -->
     <job id="crumbs" owner="priya" type="collect" opens="crumbs" back="true" speed="0.65" jumpMul="0.75" title="Fetch Priya's flour from the Market Hall">
@@ -101,116 +116,128 @@
       <remind>Mick's by the zebra crossing.</remind>
       <done><l>Boiler fixed already! Stewed is open.</l><l>Borrow a flask. You can leap about with a brew now.</l></done>
     </job>
-    <job id="duck" block="1220,1360" owner="raj" type="visit" opens="duck" requires="spine cod secondgo stewed" timer="11" carry="chips" title="Get hot chips to the quiz team">
+    <job id="duck" block="1220,1360" owner="raj" type="visit" opens="duck" requires="spine cod secondgo stewed" carry="chips" title="Get hot chips to the quiz team">
       <visit actor="nan" line="Ooh, chips! Tell Raj I'm in."/>
       <visit actor="sunil" line="Still hot. I'll be there."/>
       <visit actor="bev" line="Count me in. I know all the capitals."/>
-      <offer><l>The street's coming back, but nobody's told my quiz team.</l><l>I've three bags of chips fresh in. Get them to Nan, Sunil and Bev. Cold chips convince no one!</l></offer>
-      <remind>Nan, Sunil and Bev, before the chips go cold.</remind>
-      <done><l>All three are coming. The Soggy Duck is open!</l><l>My regulars will help out. You get longer on anything against the clock.</l></done>
-    </job>
-
-    <!-- Week two: get people through the doors. -->
-    <job id="crumbs2" block="150,260" week="2" owner="priya" type="visit" requires="crumbs spine cod secondgo stewed duck" timer="11" carry="sack" back="false" title="Deliver the morning rolls">
-      <visit actor="mick" line="Put me down for two."/>
-      <visit actor="ash" line="Better than the 42."/>
-      <visit actor="kev" line="Crumbs in the clippers. Worth it."/>
-      <visit actor="sunil" line="I will stock these."/>
-      <offer><l>Six shutters up! Now we need customers. Get hot rolls round while they're warm.</l></offer>
-      <remind>Mick, Ash, Kev and Sunil. Quick, while they're warm.</remind>
-      <done><l>Orders for tomorrow already. You're a marvel.</l></done>
-    </job>
-    <job id="spine2" week="2" owner="okafor" type="collect" requires="crumbs spine cod secondgo stewed duck" back="true" title="Bring in six overdue books">
-      <item sprite="book" x="139" y="155"/>
-      <item sprite="book" x="350" y="104"/>
-      <item sprite="book" x="501" y="162"/>
-      <item sprite="book" x="657" y="164"/>
-      <item sprite="book" x="844" y="134"/>
-      <item sprite="book" x="1236" y="112"/>
-      <offer><l>My lending shelf is empty. People leave library books in the strangest places.</l></offer>
-      <remind>Six books. Some are up high.</remind>
-      <done><l>Every one. Story time is back on Saturdays.</l></done>
-    </job>
-    <job id="cod2" week="2" owner="terry" type="chase" requires="crumbs spine cod secondgo stewed duck" back="true" loot="chips" title="Rescue the prize chips from the gull">
-      <perch x="844" y="134"/>
-      <perch x="402" y="94"/>
-      <perch x="1236" y="86"/>
-      <offer><l>It's back! That gull's had my competition chips.</l></offer>
-      <remind>After it!</remind>
-      <done><l>Still edible. Don't tell the judges.</l></done>
-    </job>
-    <job id="secondgo2" week="2" owner="dot" type="collect" requires="crumbs spine cod secondgo stewed duck" back="true" title="Put up five sale posters">
-      <item sprite="flyer" x="300" y="133"/>
-      <item sprite="flyer" x="450" y="102"/>
-      <item sprite="flyer" x="771" y="146"/>
-      <item sprite="flyer" x="1193" y="145"/>
-      <item sprite="flyer" x="1395" y="164"/>
-      <offer><l>Big sale Saturday. Get posters up where folk will see them.</l></offer>
-      <remind>Five spots. Follow the arrow.</remind>
-      <done><l>There'll be a queue. There'll actually be a queue.</l></done>
-    </job>
-    <job id="stewed2" week="2" owner="jo" type="collect" requires="crumbs spine cod secondgo stewed duck" back="true" title="Gather Jo's five missing cups">
-      <item sprite="cup" x="25" y="155"/>
-      <item sprite="cup" x="402" y="133"/>
-      <item sprite="cup" x="733" y="144"/>
-      <item sprite="cup" x="1280" y="86"/>
-      <item sprite="cup" x="1329" y="137"/>
-      <offer><l>Folk keep walking off with my cups. Fetch them home, would you?</l></offer>
-      <remind>Five cups, left all over.</remind>
-      <done><l>A full set. Sit down, have a scone.</l></done>
-    </job>
-    <job id="duck2" block="560,660" week="2" owner="raj" type="visit" requires="crumbs spine cod secondgo stewed duck" timer="13" title="Tell everyone it is quiz night">
-      <visit actor="nan" line="I'll bring my glasses."/>
-      <visit actor="kev" line="Only if there is a hair round."/>
-      <visit actor="terry" line="I'll close early."/>
-      <visit actor="dot" line="Put me with Nan."/>
-      <visit actor="ash" line="If the bus lets me."/>
-      <offer><l>Quiz night's on. Tell the lot of them before they make other plans.</l></offer>
-      <remind>Nan, Kev, Terry, Dot and Ash.</remind>
-      <done><l>Full house. First time since the smoking ban.</l></done>
-    </job>
-
-    <!-- Flatley fights back. -->
-    <job id="notices" owner="bev" type="collect" needShops="4" back="true" title="Tear down Flatley's notices">
-      <item sprite="notice" x="213" y="180"/><item sprite="notice" x="300" y="133"/><item sprite="notice" x="402" y="180"/><item sprite="notice" x="1193" y="145"/><item sprite="notice" x="1280" y="180"/>
-      <offer><l>He's stuck closing notices on our doors. The cheek of it.</l><l>Pull every one down and bring them here.</l></offer>
-      <remind>Five notices. Follow the arrow.</remind>
-      <done><l>Not one of them signed by the council. All bluff. Straight in the recycling.</l></done>
-    </job>
-    <job id="plans" owner="bev" type="chase" flyer="drone" loot="plans" requires="crumbs2 spine2 cod2 secondgo2 stewed2 duck2" back="true" title="Catch the drone with Flatley's plans">
-      <perch x="844" y="134"/><perch x="450" y="102"/><perch x="1236" y="112"/>
-      <offer><l>His drone's making off with a roll of paperwork, and he looked worried.</l><l>Catch it!</l></offer>
-      <remind>Climb up to the drone. Follow the arrow.</remind>
-      <done><l>Well, well. He booked the diggers a month before any vote.</l><l>The council will love this. Now all we need is the petition.</l></done>
-    </job>
-
-    <!-- Vote day. -->
-    <job id="vote" owner="bev" type="visit" requires="crumbs2 spine2 cod2 secondgo2 stewed2 duck2 notices plans" back="true" quick="true" final="true" title="Get everyone's name on the petition">
-      <visit actor="priya" line="Signed, with a floury thumb."/>
-      <visit actor="okafor" line="With my best pen."/>
-      <visit actor="terry" line="Signed. Smells of vinegar now."/>
-      <visit actor="dot" line="Two signatures. One is the dog."/>
-      <visit actor="jo" line="Sign here? Done."/>
-      <visit actor="raj" line="The whole quiz team too."/>
-      <visit actor="mick" line="Aye, go on."/>
-      <visit actor="nan" line="I was signing these before you were born."/>
-      <visit actor="kev" line="Signed. Still want that trim?"/>
-      <visit actor="ash" line="Signed while waiting."/>
-      <visit actor="sunil" line="Signed. Crisps?"/>
-      <offer><l>Every shop's busy. But the council still meets on Saturday.</l><l>One last thing: a petition. I want every name on this street.</l></offer>
-      <remind>Everyone on the street. Follow the arrow, then back to me.</remind>
-      <done><l>Every single name! Look at it.</l><l>The council took one look and binned the car park. The High Street stays. You did that.</l></done>
+      <offer><l>The street's coming back, but nobody's told my quiz team.</l><l>I've three bags of chips fresh in. Get them to Nan, Sunil and Bev. Cold chips convince no one.</l></offer>
+      <remind>Nan, Sunil and Bev.</remind>
+      <done><l>All three are coming. The Soggy Duck is open!</l><l>My quiz team will spread the word. More neighbours will want a word with you.</l></done>
     </job>
   </jobs>
 
-  <!-- Flatley turns up. "shops" is how many must be open, "after" is jobs that must be done. -->
+  <!-- The managed days. All the numbers that tune them are here. -->
+  <management weekLength="5" voteWeek="4" daylight="6" errandCost="2" shiftCost="2" chatCost="1" answerCost="2" offerCost="1"
+    tip="8" maxStock="5" startStock="3" decay="1" errandStock="3" shiftStock="2" quietAt="0"
+    base="4" perStock="2" perRegular="5" rumourCut="0.5" chats="2" regularAt="2" chatAffinity="2" errandAffinity="1"
+    supportNeeded="50" supportRegular="3" supportStock="1" supportUpgrade="2" supportDrone="10" droneDay="7"
+    moveFrom="2" moveEvery="2" moveLasts="2" giftCost="40" giftStock="4" cheerStock="2" eveningDelay="1.5" wonBonus="100" openingGift="40"/>
+
+  <shops>
+    <shop id="cod" name="Oh My Cod" owner="terry" slots="318,262,340" game="fry"/>
+    <shop id="secondgo" name="Second Go" owner="dot" slots="422,440,384" game="sort"/>
+    <shop id="duck" name="The Soggy Duck" owner="raj" slots="186,240,258"/>
+    <shop id="stewed" name="Stewed" owner="jo" slots="1178,1160,1144"/>
+    <shop id="spine" name="Spine" owner="okafor" slots="1214,1250,1100"/>
+    <shop id="crumbs" name="Crumbs" owner="priya" slots="1262,1298,1316"/>
+  </shops>
+
+  <!-- Places things can be left. Anything with y under the ground is a climb. -->
+  <spots>
+    <s x="60" y="180"/><s x="213" y="180"/><s x="330" y="180"/><s x="470" y="180"/><s x="610" y="180"/><s x="700" y="180"/>
+    <s x="905" y="180"/><s x="960" y="180"/><s x="1085" y="180"/><s x="1350" y="180"/><s x="1460" y="180"/>
+    <s x="25" y="155"/><s x="139" y="155"/><s x="300" y="133"/><s x="350" y="104"/><s x="402" y="94"/><s x="402" y="133"/>
+    <s x="450" y="102"/><s x="501" y="162"/><s x="657" y="164"/><s x="733" y="144"/><s x="771" y="146"/><s x="844" y="134"/>
+    <s x="1193" y="86"/><s x="1193" y="145"/><s x="1236" y="86"/><s x="1236" y="112"/><s x="1280" y="86"/><s x="1329" y="137"/><s x="1395" y="164"/>
+  </spots>
+
+  <!-- Daily errands, two or more per shop. climb="true" hides things up high. -->
+  <errands>
+    <errand shop="crumbs" type="collect" sprite="sack" count="2" title="Fetch today's flour"><offer><l>Out of flour again. The delivery van just chucks it anywhere.</l></offer><remind>Follow the arrow.</remind><done><l>Smashing. Ovens on.</l></done></errand>
+    <errand shop="crumbs" type="visit" count="3" carry="sack" title="Take the morning rolls round" back="true"><say><l>Put me down for two.</l><l>Still warm. Lovely.</l><l>Crumbs in the bed tonight.</l></say><offer><l>Rolls are out. Run them round, would you?</l></offer><remind>Follow the arrow.</remind><done><l>Orders for tomorrow already.</l></done></errand>
+    <errand shop="spine" type="collect" sprite="book" count="4" climb="true" title="Bring in overdue books"><offer><l>People leave library books in the strangest places.</l></offer><remind>Some are up high.</remind><done><l>Every one. Story time is back on.</l></done></errand>
+    <errand shop="spine" type="visit" count="3" carry="book" title="Drop ordered books round" back="true"><say><l>Oh, the one with the dragon!</l><l>About time. Ta.</l><l>I'll read it on the 42.</l></say><offer><l>Three orders came in and my knees say no.</l></offer><remind>Follow the arrow.</remind><done><l>You're a good sort.</l></done></errand>
+    <errand shop="cod" type="chase" loot="chips" count="3" title="Get the chips off that gull"><offer><l>It's back! That gull's had a whole portion.</l></offer><remind>After it!</remind><done><l>Still edible. Don't tell anyone.</l></done></errand>
+    <errand shop="cod" type="collect" sprite="sack" count="3" title="Bring in the potato sacks"><offer><l>Spuds have been dropped all along the street.</l></offer><remind>Follow the arrow.</remind><done><l>Champion. Peeler's ready.</l></done></errand>
+    <errand shop="secondgo" type="visit" count="3" title="Collect donations" back="true"><say><l>Have this lamp.</l><l>Box of jumpers. Don't ask.</l><l>A teapot, only slightly leaky.</l></say><offer><l>Shelves are looking bare, duck.</l></offer><remind>Follow the arrow.</remind><done><l>What a haul.</l></done></errand>
+    <errand shop="secondgo" type="collect" sprite="flyer" count="4" climb="true" title="Put up sale posters"><offer><l>Big sale coming. Get posters up where folk will see them.</l></offer><remind>Follow the arrow.</remind><done><l>There'll be a queue.</l></done></errand>
+    <errand shop="stewed" type="collect" sprite="cup" count="4" climb="true" title="Gather the missing cups"><offer><l>Folk keep walking off with my cups.</l></offer><remind>Follow the arrow.</remind><done><l>A full set. Sit down, have a scone.</l></done></errand>
+    <errand shop="stewed" type="visit" count="1" carry="cup" fragile="true" back="false" title="Carry a tea without spilling it"><say><l>Ta. Just what I needed.</l></say><offer><l>A tea to go. No jumping with it.</l></offer><remind>Follow the arrow.</remind><done><l>Not a drop lost.</l></done></errand>
+    <errand shop="duck" type="visit" count="4" block="560,660" title="Round up the quiz team" back="true"><say><l>I'll bring my glasses.</l><l>Only if there's a music round.</l><l>Count me in.</l></say><offer><l>Quiz night. Tell them before they make other plans.</l></offer><remind>Follow the arrow.</remind><done><l>Full house!</l></done></errand>
+    <errand shop="duck" type="collect" sprite="cup" count="4" title="Round up the empty glasses"><offer><l>Half my glasses are out on the street.</l></offer><remind>Follow the arrow.</remind><done><l>That's the lot. Cheers.</l></done></errand>
+  </errands>
+
+  <!-- What Flatley does at night. He picks on your busiest shop. -->
+  <moves>
+    <move type="notice" news="stuck a closing notice on {shop}." title="tear down the notices at {shop}" sprite="notice" count="4" back="true">
+      <offer><l>He's stuck closing notices all over. Nobody'll come in while they're up.</l></offer><remind>Follow the arrow.</remind><done><l>Binned. Not one was signed by the council.</l></done></move>
+    <move type="rumour" news="is telling people there are mice at {shop}." title="put the rumour about {shop} to rest" count="3" back="true">
+      <say><l>Mice? I did wonder. All right.</l><l>Didn't believe a word of it.</l><l>He told me it was rats.</l></say>
+      <offer><l>People are talking. Go and set them straight.</l></offer><remind>Follow the arrow.</remind><done><l>Mice indeed. Thank you, love.</l></done></move>
+    <move type="offer" news="has made an offer to buy out {shop}." title="talk {shop} out of selling">
+      <offer><l>He's offered good money. I'm not saying I'm tempted. I'm a bit tempted.</l></offer><done><l>No. You're right. I'm staying put.</l></done></move>
+  </moves>
+
+  <drone title="Catch the drone with Flatley's plans" owner="bev" type="chase" flyer="drone" loot="plans" count="3">
+    <offer><l>His drone's making off with a roll of paperwork, and he looked worried.</l><l>Catch it!</l></offer>
+    <remind>Climb up to the drone. Follow the arrow.</remind>
+    <done><l>Well, well. He booked the diggers a month before any vote.</l><l>The council will love this.</l></done>
+  </drone>
+
+  <petition title="Get everyone's name on the petition" owner="bev" type="visit" quick="true" back="true">
+    <say><l>Signed, with a floury thumb.</l><l>With my best pen.</l><l>Two signatures. One is the dog.</l><l>Aye, go on.</l><l>Signed. Still want that trim?</l><l>Signed while waiting.</l><l>I was signing these before you were born.</l></say>
+    <offer><l>It's vote day. I want every name on this street.</l></offer>
+    <remind>Everyone on the street. Follow the arrow, then back to me.</remind>
+    <done><l>Every single name! Right. Off to the council I go.</l></done>
+  </petition>
+
+  <weektwo who="bev"><l>Six shutters up. Now comes the hard bit: keeping them that way.</l><l>Each morning, pick what you'll do. There's never daylight for everything.</l><l>Look after a shop or it goes quiet. Send neighbours somewhere and they'll keep going.</l><l>The vote's at the end of week four. Make them love this street.</l></weektwo>
+  <chats><ask><l>I'm after somewhere to spend a tenner. Where should I go?</l><l>Haven't been out in weeks. What's good round here?</l><l>Where would you go, then?</l></ask></chats>
+  <shifts>
+    <shift shop="cod" title="work the fryers"><l>Queue's out the door. Get behind that fryer!</l></shift>
+    <shift shop="secondgo" title="sort the donations"><l>Bags and bags of it. Help me sort?</l></shift>
+  </shifts>
+
+  <!-- Stage 2: what the fund buys. "at" is where it stands on the street. -->
+  <upgrades>
+    <u id="planters" name="Planters" cost="80" street="6" kind="planter" at="560,615,1055,1345" text="Flowers by the crossings."/>
+    <u id="bunting" name="Bunting" cost="100" support="4" kind="bunting" at="990,1160" text="Flags by the Market Hall. The council likes flags."/>
+    <u id="baskets" name="Hanging baskets" cost="120" street="10" kind="baskets" shops="stewed,spine,crumbs" text="Baskets outside Stewed, Spine and Crumbs."/>
+    <u id="awningcod" name="Chippy awning" cost="130" shop="cod" bonus="9" kind="awning" colours="#23609a,#f4efe8" text="Oh My Cod takes more, rain or shine."/>
+    <u id="awningsecondgo" name="Charity shop awning" cost="130" shop="secondgo" bonus="9" kind="awning" colours="#2f7f74,#ffd98a" text="Second Go takes more."/>
+    <u id="awningduck" name="Pub awning" cost="160" shop="duck" bonus="11" kind="awning" colours="#3f6e55,#f4efe8" text="The Soggy Duck takes more."/>
+    <u id="bench" name="Benches" cost="180" perRegular="2" kind="bench" at="112,650,1130" text="Somewhere to sit. Regulars spend more."/>
+    <u id="fryer" name="Second fryer" cost="190" baskets="1" kind="steam" at="308" text="One more basket in the chippy rush."/>
+    <u id="tree" name="Street trees" cost="220" street="14" kind="tree" at="490,1062,1420" text="Green, at last."/>
+    <u id="lights" name="String lights" cost="280" daylight="1" kind="lights" at="268,478,1172,1301" text="Evenings stretch: one more daylight each day."/>
+  </upgrades>
+
+  <!-- Stage 3: the two shop games. -->
+  <fry baskets="3" customers="7" fishSecs="5" chipsSecs="3" goldenSecs="3.5" gap="1.2" patience="18" pay="2" tip="3" maxFish="2" maxChips="2"/>
+  <sorting count="12" pay="2" streakEvery="4" streakPay="4" treasurePay="5" bins="rail,shelf,books,window,bin"
+    rail="Clothes rail" shelf="Shelf" books="Books" window="Window" bin="Bin">
+    <item sprite="jumper_red" name="Red jumper" bin="rail" colour="red"/><item sprite="jumper_blue" name="Blue jumper" bin="rail"/>
+    <item sprite="scarf" name="Scarf" bin="rail" colour="red"/><item sprite="boot" name="Wellington boot" bin="rail"/>
+    <item sprite="teapot" name="Teapot" bin="shelf"/><item sprite="lamp" name="Lamp" bin="shelf"/><item sprite="vase" name="Vase" bin="shelf"/>
+    <item sprite="toaster" name="Toaster" bin="shelf" colour="red"/><item sprite="book" name="Paperback" bin="books" colour="red" kind="book"/>
+    <item sprite="atlas_book" name="Road atlas" bin="books" kind="book"/><item sprite="clock" name="Antique clock" bin="window" treasure="true"/>
+    <item sprite="record" name="Rare record" bin="window" treasure="true"/>
+    <good><l>Good as new.</l><l>Barely used.</l><l>Lovely condition.</l><l>Still tagged.</l></good>
+    <bad><l>Snapped clean in two.</l><l>Chewed by a dog.</l><l>Covered in something.</l><l>Missing half of it.</l></bad>
+    <badChance>0.22</badChance>
+    <rule text="Today: anything red goes in the window." colour="red" bin="window"/>
+    <rule text="Today: it's book week. Books go in the window." kind="book" bin="window"/>
+    <rule text="Today: no special rules." bin=""/>
+  </sorting>
+
+  <!-- Flatley turns up. "shops" counts shops opened in week one; "on" is a later moment. -->
   <beats who="flatley">
-    <beat id="hello" shops="0"><l>Ah. A volunteer. Gideon Flatley, Flatley Parking.</l><l>Four hundred spaces, right where you're standing. Saturday comes round quickly.</l></beat>
+    <beat id="hello" shops="0"><l>Ah. A volunteer. Gideon Flatley, Flatley Parking.</l><l>Four hundred spaces, right where you're standing.</l></beat>
     <beat id="two" shops="2"><l>Two shutters up. Sweet.</l><l>People don't want bread and books. They want somewhere to leave the car while they're elsewhere.</l></beat>
-    <beat id="four" shops="4"><l>Four? I've had a quiet word with my printer.</l><l>You may notice some paperwork on your doors. Bev certainly has.</l></beat>
-    <beat id="six" shops="6"><l>All six. Fine. A shop with nobody in it soon shuts again. I can wait.</l><l>I might take a stroll. Do stop for a chat.</l></beat>
-    <beat id="drone" after="crumbs2 spine2 cod2 secondgo2 stewed2 duck2"><l>Busy, isn't it? Shame about my paperwork. Which you will never see.</l><l>Drone, away!</l></beat>
-    <beat id="won" after="vote"><l>Refused. Refused! Have you any idea what the parking is like round here?</l><l>...Is that chippy still open?</l></beat>
+    <beat id="four" shops="4"><l>Four? Opening a shop is easy.</l><l>Keeping one open. That's the thing.</l></beat>
+    <beat id="six" shops="6"><l>All six. Fine. A shop with nobody in it soon shuts again.</l><l>And I can help with the nobody part.</l></beat>
+    <beat id="drone" on="drone"><l>Busy, isn't it? Shame about my paperwork. Which you will never see.</l><l>Drone, away!</l></beat>
+    <beat id="won" on="won"><l>Refused. Refused! Have you any idea what the parking is like round here?</l><l>...Is that chippy still open?</l></beat>
   </beats>
   <pitches><l>Flatley: "Have you considered the joy of parking?"</l><l>Flatley: "A moment of your time? Or twelve?"</l><l>Flatley: "Let me show you a brochure!"</l></pitches>
 

@@ -83,11 +83,56 @@ S['drone0']=drone(0); S['drone1']=drone(1)
 def notice(l): l.r(0,0,9,11,'#1d1a2e'); l.r(1,1,7,9,'#ffd24a'); l.r(2,2,5,2,'#1d1a2e'); l.r(2,5,5,1,'#8a2340'); l.r(2,7,5,1,'#8a2340')
 def plans(l): l.r(0,0,13,8,'#1d1a2e'); l.r(1,1,11,6,'#3a63b8'); l.frame(3,2,7,4,'#cfe0ff'); l.r(6,2,1,4,'#cfe0ff')
 S.update({'notice':item(9,11,notice),'plans':item(13,8,plans)})
-x=y=rh=0; M={}; sh=Image.new('RGBA',(512,400))
+# ---- the managed days: new neighbours, shop-game pieces and street furniture
+S.update({'lin':idle('#e0a37e','#2a2236','#d8713c','#33405a',1,'shop'),'omar':idle('#8a5a48','#22202f','#2b8f8c','#22202f',0),
+ 'grace':idle('#f0c39c','#d8a24a','#8a4a78','#2f3349',3)})
+K=INK; W='#f4efe8'; RD='#c8313c'; BL='#3a63b8'
+def jumper(c):
+    def d(l): l.r(3,1,8,11,c); l.r(0,2,3,7,c); l.r(11,2,3,7,c); l.r(5,0,4,2,mix(c,K,.35)); l.r(3,10,8,2,mix(c,'#ffffff',.3)); l.r(5,4,4,1,mix(c,'#ffffff',.4))
+    return item(14,12,d)
+def scarf(l): l.r(1,1,12,3,RD); l.r(9,3,3,9,RD); [l.r(a,1,1,3,W) for a in (3,6)]; l.r(9,8,3,1,W); [l.r(a,12,1,2,RD) for a in (9,11)]
+def boot(l): l.r(2,0,6,10,'#3f6e55'); l.r(2,9,10,4,'#3f6e55'); l.r(2,0,6,2,'#2f5240'); l.r(2,12,10,1,K); l.r(4,2,1,7,'#7fc39a')
+def teapot(l): l.el(3,3,10,9,'#3a63b8'); l.r(6,1,4,2,'#3a63b8'); l.r(7,0,2,1,W); l.ln((12,7),(15,3),'#3a63b8'); l.frame(0,5,4,5,'#3a63b8'); l.r(5,6,6,1,W)
+def lamp(l): l.poly([(3,0),(10,0),(13,6),(0,6)],'#ffd24a'); l.r(6,6,2,7,'#8b6a48'); l.r(3,13,8,2,'#6e4a34'); l.r(3,5,8,1,'#f07a3c')
+def vase(l): l.r(4,0,4,2,'#2b8f8c'); l.r(5,2,2,3,'#2b8f8c'); l.el(1,4,10,10,'#2b8f8c'); l.r(3,8,6,1,W); l.r(3,6,1,4,'#9fe0d8')
+def toaster(l): l.r(1,3,13,8,RD); l.r(2,2,11,1,'#ee6a55'); l.r(4,1,3,2,'#d8a24a'); l.r(9,1,3,2,'#d8a24a'); l.r(14,5,1,3,K); l.r(2,11,2,1,K); l.r(11,11,2,1,K); l.r(3,5,6,1,'#ee6a55')
+def atlas_book(l): l.r(0,0,12,14,'#2f7f74'); l.r(1,1,10,1,'#5fb0a4'); l.r(1,12,10,1,W); l.el(3,3,7,7,'#cfe0ff'); l.r(5,4,3,2,'#5f8547'); l.r(7,7,2,2,'#5f8547')
+def clock(l): l.r(2,0,10,3,'#8b6a48'); l.r(1,2,12,13,'#8b6a48'); l.el(3,3,9,9,W); l.r(7,5,1,3,K); l.r(7,7,3,1,K); l.r(2,15,3,1,K); l.r(9,15,3,1,K); l.r(6,13,3,1,'#ffd24a')
+def record(l): l.el(0,0,14,14,K); l.el(3,3,8,8,'#2b2a3a'); l.el(5,5,4,4,'#ffd24a'); l.px(7,7,K); l.ln((3,4),(5,2),'#7b7787')
+def basket_(food):
+    def d(l):
+        l.r(11,0,7,2,'#8b8aa5'); l.r(11,1,2,6,'#8b8aa5')
+        if food=='fish': l.el(1,3,11,7,'#f4efe8' if 0 else col); l.poly([(10,6),(14,3),(14,10)],col); l.px(3,5,K)
+        if food=='chips': [l.r(1+i*2,3+(i%3),1,6,col) for i in range(6)]
+        for i in range(0,15,2): l.r(i,8,1,5,'#8b8aa5')
+        l.r(0,7,15,1,'#5a5b6e'); l.r(0,12,15,1,'#5a5b6e')
+    return d
+S.update({'jumper_red':jumper(RD),'jumper_blue':jumper(BL),'scarf':item(14,15,scarf),'boot':item(13,14,boot),'teapot':item(16,13,teapot),'lamp':item(14,15,lamp),
+ 'vase':item(12,14,vase),'toaster':item(15,12,toaster),'atlas_book':item(12,14,atlas_book),'clock':item(14,16,clock),'record':item(14,14,record)})
+S['basket']=item(18,13,basket_(None))
+for state,col in (('raw','#f4e2b0'),('gold','#f0a429'),('burnt','#4a2e24')):
+    for food in ('fish','chips'): S[f'{food}_{state}']=item(18,13,basket_(food))
+def planter(l):
+    l.r(1,7,16,7,'#8b6a48'); l.r(1,7,16,1,'#b79a78'); l.r(3,14,2,2,K); l.r(13,14,2,2,K)
+    for i,c in enumerate([RD,'#ffd24a','#ff9ab0',W,RD]): l.r(2+i*3,3+i%2,3,3,c); l.r(3+i*3,5+i%2,1,3,'#3a5f45')
+    l.r(2,6,14,2,'#5f8547')
+def bench(l):
+    for y in (0,4,8): l.r(0,y,26,3,'#8b6a48'); l.r(0,y,26,1,'#b79a78')
+    for x in (2,22): l.r(x,0,2,16,K)
+def tree_(l):
+    l.r(12,22,4,16,'#5a4038'); l.r(12,22,1,16,'#6e5044')
+    for x,y,w,h,c in ((2,6,22,18,'#26403f'),(5,2,18,15,'#3a5f45'),(8,4,12,9,'#5f8547'),(10,5,6,4,'#9aae55')): l.el(x,y,w,h,c)
+def flowers(l):
+    l.r(4,0,1,3,K); l.ln((4,2),(1,6),K); l.ln((4,2),(7,6),K); l.r(1,6,7,3,'#6e4a34')
+    for i,c in enumerate([RD,'#ffd24a','#ff9ab0']): l.r(1+i*2,4+i%2,3,2,c)
+    l.r(1,8,1,3,'#5f8547'); l.r(7,8,1,2,'#5f8547')
+def zz(l): l.r(0,0,13,9,'#1d1a2e'); l.r(1,1,11,7,'#cfe0ff'); l.t(2,2,'Z',K); l.t(7,1,'Z',K); l.r(5,9,3,1,K)
+S.update({'planter':item(18,16,planter),'bench':item(26,16,bench),'tree':item(28,38,tree_),'basket_flowers':item(9,11,flowers),'zz':item(13,10,zz)})
+x=y=rh=0; M={}; sh=Image.new('RGBA',(512,600))
 for k,o in sorted(S.items(),key=lambda q:-q[1].h):
     if x+o.w>512: x=0;y+=rh+1;rh=0
     sh.paste(o.im,(x,y)); M[k]=[x,y,o.w,o.h]; x+=o.w+1; rh=max(rh,o.h)
 sh.crop((0,0,512,y+rh)).save(ROOT/'game/sprites.png',optimize=True)
-json.dump({'sprites':M,'closed':cm},open(ROOT/'game/atlas.json','w'),separators=(',',':'))
+json.dump({'sprites':M,'closed':cm,'line':G},open(ROOT/'game/atlas.json','w'),separators=(',',':'))
 for n in ('sky','clouds','far','mid'): shutil.copy(ROOT/f'scene/{n}.png',ROOT/f'game/{n}.png')
 NOCAR.save(ROOT/'game/main.png',optimize=True)
