@@ -1,28 +1,40 @@
-# Plan
+# Plan: a cosy management game
 
-For fun, for now. The aim is a short, cosy browser game for phone and desktop, finished in one sitting of 20 to 30 minutes.
+Run a struggling high street, one day at a time, and watch it come back to life.
 
-**Core idea:** jobs reopen shops, and each reopened shop helps with what comes next.
+## A day (about five minutes of play)
 
-| Stage | What we do | Done when |
+1. **Morning:** see which shops need what, and choose. There isn't daylight for everything.
+2. **Daytime:** walk the street making supply runs, helping behind counters and chatting to neighbours.
+3. **Evening:** count the takings, buy something for the street, and hear what Flatley is up to.
+
+## What you manage
+
+- **Shops:** each has stock and regulars. Neglect one and it goes quiet; visit and it recovers.
+- **Money:** takings fill a High Street fund.
+- **Upgrades:** new awnings, a second fryer, benches, planters, lights. Each one shows on the street.
+- **Neighbours:** the people you help start shopping where you helped.
+
+## Rules of thumb
+
+- Cosy: no game over, and nothing is lost for good.
+- No tight timers. Climbing is for occasional errands.
+- Numbers and words live in `game.xml`.
+
+## What happens to the current game
+
+- The six reopening jobs become the first week, which teaches the street.
+- The other jobs become daily errands.
+- The council vote moves to the end of week four, then play carries on.
+- Flatley makes a small move some nights: a notice, a rumour, an offer to an owner.
+
+## Build order
+
+| Stage | You can | Done when |
 |---|---|---|
-| 0. Secure it | Code and art scripts in this repo; move the remaining hard-coded values into XML | It can be rebuilt from scratch |
-| 1. Make it feel good | Playtest, tune walking and jumping, cut dull backtracking, add music | Testers finish without help and want more |
-| 2. Give it depth | Countdown from Monday to Saturday's vote, shop perks, a developer who wants the car park | The order you save shops in matters |
-| 3. Add variety | Small games inside shops, night and snow, one new area | No two jobs feel the same |
-| 4. Release | Title screen, settings, controller support, somewhere to host it | A stranger can pick it up and play |
+| 1. The day | Plan a morning, run errands, count takings | A week is worth playing through |
+| 2. The street | Spend the fund and see the street change | You want one more day to afford something |
+| 3. Shop games | Fry at the chippy, sort at Second Go | Both are fun more than twice |
+| 4. People and rival | Win regulars, answer Flatley | Two players' streets end up different |
 
-## Shop perks (ideas)
-
-- Crumbs: a bun makes you faster for a while.
-- Oh My Cod: throw a chip to distract gulls.
-- Spine: a town map.
-- Second Go: wellies, so splashes don't matter.
-- Stewed: a flask, so you can jump without spilling.
-- The Soggy Duck: locals gather to help with the final job.
-
-## Where we are
-
-- Stage 0: code saved. Traffic, pedestrians and the train are still set in `game.js`, not `game.xml`.
-- Stage 1: first round of fixes and music done. Still to do: playtesting with real people.
-- Stage 2: started. Shop perks, a Monday-to-Friday countdown, a second job per shop, Gideon Flatley the car park developer and a vote-day petition are in.
+Before stage 1, split `game.js` into smaller files.
