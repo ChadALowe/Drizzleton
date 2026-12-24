@@ -17,7 +17,8 @@ function things(){
       thing('village',places.village.stand,TXT.cabButton,()=>ride('village')),
       thing('seaside',places.seaside.stand,TXT.planeButton,()=>ride('seaside')),
       thing('city',places.city.stand,TXT.trainButton,()=>ride('city')),
-      thing('airport',places.airport.stand,TXT.busButton,()=>ride('airport'))];
+      thing('airport',places.airport.stand,TXT.busButton,()=>ride('airport')),
+      ...(festive()?[thing('tree',FEST.tree,presentWaiting()?TXT.openWord:TXT.look,openPresent)]:[])];
   }
   if(S.where==='home')return homeThings();
   const p=here();
@@ -118,7 +119,8 @@ function visit(q){
   const offer=q.shop?{label:TXT.shopWord,pick:()=>{S.stall=q;overlay(showStall)}}
     :q.treat?{label:fill(TXT.buyTreat,{name:q.offer,n:q.treat}),pick:()=>treat(q)}
     :q.arcade?{label:fill(TXT.play,{n:M.clawCost}),pick:playClaw}:null;
-  say(q.id,[chat],null,offer&&[offer,no]);
+  const offers=[...parcelOffers(q),...(offer?[offer]:[])];
+  say(q.id,[chat],null,offers.length?[...offers,no]:null);
 }
 function treat(q){
   if(S.money<q.treat)return toast(fill(TXT.needMoney,{n:q.treat}));

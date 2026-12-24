@@ -57,7 +57,7 @@ function draw(){
   tile(img.clouds,cam*C.clouds+T*C.cloudDrift);tile(img.far,cam*C.far);tile(img.mid,cam*C.mid);
   const tr=ATLAS.sprites.train,run=mod(T*95+330,900);
   for(let o=near01(1301,300);o<VW;o+=C.town){g.save();g.beginPath();g.rect(Math.round(o),0,111,109);g.clip();put('train',o-tr[2]+run,105);g.restore()}
-  tile(img.main,cam);shutters();ledges();snowCaps();upgradesDraw();marketDraw();townSigns();shopSigns();
+  tile(img.main,cam);shutters();ledges();snowCaps();upgradesDraw();marketDraw();festiveTown();townSigns();shopSigns();
   if(!S.won||!S.seen.includes('won')){put('digger'+Math.floor(T*1.2)%2,near01(C.diggerX-32,80),C.ground);put('board',near01(C.signX-25,60),C.ground)}
   else if(S.drive!==null&&S.drive<C.driveSecs)put('digger0',near01(C.diggerX-32-S.drive*C.driveSpeed,80),C.ground);
   const count=S.won||marketDay()?peds.length:Math.min(peds.length,C.basePeds+S.done.length+neighbours.filter(favourite).length);
@@ -96,11 +96,12 @@ function draw(){
   if(vehicles(true).some(v=>zones.some(z=>{const d=near01(z,200)-v.centre;return d>0&&d<C.splashWarn&&Math.abs(gap(z,P.x+9))<80}))){
     for(const z of zones){const x=near01(z,200);if(Math.floor(T*8)%2)put('bang',x-4,194)}
   }
-  weatherDraw();heartsDraw();gotoDraw();
+  festiveLights();weatherDraw();heartsDraw();gotoDraw();
   for(const p of parts){g.fillStyle=p.c;g.fillRect(Math.round(p.x-cam),Math.round(p.y),2,2)}
   const bob=Math.round(Math.sin(T*5)),list=targets();
   if(perk('map'))townMap(list);
   for(const t of list){const x=near01(t.x-4,40);put('bang',x,t.y-2+bob)}
+  parcelMarks(list,bob);
   const a=near();if(a&&!S.talk&&!list.some(t=>t.a===a.id))put('chat',near01(a.x-6,40),C.ground-26+bob);
   if(list.length){
     const t=list.map(t=>({d:gap(t.x,P.x+9),t})).sort((a,b)=>Math.abs(a.d)-Math.abs(b.d))[0],sx=t.d+P.x+9-cam;

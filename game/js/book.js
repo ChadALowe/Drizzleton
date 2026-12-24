@@ -30,7 +30,7 @@ function showBook(){
   const about=el('div');about.append(el('small','hearts',heartsFor(Math.min(S.cat.love,M.catAdopt),M.catAdopt)),el('small',null,fill(catFriend()?TXT.catYours:TXT.catStray,{name:catName})));
   cat.append(about);body.push(cat);
 
-  body.push(el('h3',null,TXT.hatsHead),el('p','fund',fill(TXT.fund,{money:S.money})));
+  body.push(...parcelPage(),el('h3',null,TXT.hatsHead),el('p','fund',fill(TXT.fund,{money:S.money})));
   const wardrobe=el('div','grid');
   for(const h of hats.filter(h=>!h.where||S.hats.includes(h.id))){
     const card=el('div','card'+(S.hat===h.id?' on':'')),has_=S.hats.includes(h.id),words=el('div');

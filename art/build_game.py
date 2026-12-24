@@ -338,6 +338,29 @@ for k,(w,h,f) in {'eiffel':(19,32,eiffel),'toyboat':(24,11,toyboat),'mask':(16,1
 def gondolier(l): l.r(2,0,9,3,'#f6e4b8'); l.r(2,3,9,1,'#c8313c'); l.r(0,4,13,2,'#f6e4b8'); l.r(11,3,2,4,'#c8313c')
 def hachimaki(l): l.r(0,2,11,2,W); l.r(4,2,3,2,'#c8313c'); l.r(0,3,2,4,W)
 S.update({'hat_gondolier':item(13,7,gondolier),'hat_hachimaki':item(11,7,hachimaki)})
+# ---- parcels and Christmas
+def parcel(l): l.r(0,1,11,9,K); l.r(1,2,9,7,'#c9a070'); l.r(5,2,1,7,RD); l.r(1,5,9,1,RD); l.px(4,0,RD); l.px(6,0,RD); l.px(5,1,RD)
+S['parcel']=item(11,10,parcel)
+def present(l): l.r(0,3,12,9,'#2b9f9a'); l.r(0,3,12,2,'#3fc0b8'); l.r(5,3,2,9,'#ffd24a'); l.el(2,0,5,4,'#ffd24a'); l.el(6,0,5,4,'#ffd24a')
+S['present']=item(12,12,present)
+def xmastree(l):
+    l.r(19,62,6,10,'#4b3440')
+    for top,bot,half in ((8,28,11),(19,42,16),(31,55,20),(42,66,22)):
+        l.poly([(22,top),(22-half,bot),(22+half,bot)],'#2f5f45'); l.poly([(22,top),(22-half,bot),(22-half//3,bot-3)],'#3f7e55')
+        for i in range(22-half,22+half,6): l.r(i,bot-1,3,2,'#f4f8ff')
+    for dx,dy in ((0,-4),(0,4),(-4,0),(4,0),(0,0)): l.r(21+dx//2,4+dy//2,3,3,'#ffd24a')
+    l.r(21,1,3,9,'#ffd24a'); l.r(17,4,11,3,'#ffd24a')
+S['xmastree']=item(44,72,xmastree)
+for i,(sk,hair,coat) in enumerate((('#f0c39c','#7c4b34','#c8313c'),('#6b4236','#22202f','#2f5f45'),('#e0a37e','#b9b4b6','#24609a'))):
+    im=idle(sk,hair,coat,'#22202f',i%2); d=im.d
+    d.rectangle([11,13,15,17],fill=C('#f4efe8')); d.line([12,15,14,15],fill=C('#24415f')); d.ellipse([8,0,11,2],fill=C('#f4efe8'))
+    S[f'carol{i}']=im
+def santa(l): l.poly([(2,7),(6,1),(10,3),(9,7)],RD); l.r(1,7,10,2,'#f4f8ff'); l.el(9,2,4,4,'#f4f8ff')
+S['hat_santa']=item(13,10,santa)
+def minitree(l): l.r(4,19,6,3,'#8d5a3e'); l.poly([(7,3),(1,11),(13,11)],'#2f5f45'); l.poly([(7,7),(0,19),(14,19)],'#2f5f45'); l.r(6,0,3,3,'#ffd24a'); [l.px(x,y,c) for x,y,c in ((6,8,RD),(9,10,'#6af0e0'),(4,14,'#ffd24a'),(10,15,RD),(7,17,'#6af0e0'))]
+def stocking(l): l.r(2,0,7,3,'#f4efe8'); l.r(2,3,7,9,RD); l.r(0,10,9,6,RD); l.r(0,13,3,3,'#f4efe8'); l.r(4,5,2,2,'#ffd24a')
+def snowman(l): l.el(1,12,16,14,'#f4f8ff'); l.el(4,4,10,10,'#f4f8ff'); l.r(5,0,8,5,K); l.r(3,5,12,1,K); l.px(7,8,K); l.px(11,8,K); l.r(9,9,5,1,'#e4872e'); l.r(5,13,9,2,RD); l.r(11,14,3,6,RD); l.px(9,18,K); l.px(9,21,K)
+S.update({'f_minitree':item(15,22,minitree),'f_stocking':item(10,16,stocking),'f_snowman':item(18,26,snowman)})
 x=y=rh=0; M={}; sh=Image.new('RGBA',(512,800))
 for k,o in sorted(S.items(),key=lambda q:-q[1].h):
     if x+o.w>512: x=0;y+=rh+1;rh=0

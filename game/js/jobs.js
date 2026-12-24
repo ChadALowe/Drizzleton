@@ -96,8 +96,11 @@ function interact(){
     if(j)return say(a.id,j.offer,()=>start(j));
     return say(a.id,[jobs.some(j=>j.owner===a.id&&j.opens&&!has(j.id))?TXT.closedOwner:a.idle]);
   }
+  const parcel=parcelFor(a.id);
+  if(parcel&&S.parcels[parcel.id]==='got')return deliver(parcel);
   const ts=waiting().filter(t=>t.actor===a.id);
   if(ts.length>1)return say(a.id,[TXT.which],null,ts.map(t=>({label:rowText(t),pick:()=>doTask(t)})));
   if(ts.length)return doTask(ts[0]);
+  if(parcel)return askParcel(parcel);
   say(a.id,[a.idle]);
 }

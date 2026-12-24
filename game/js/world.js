@@ -53,7 +53,7 @@ function step(dt){
     }
   }else if(S.evening>0&&free&&!S.dev&&(S.evening-=dt)<=0)evening();
   // Older saves hear about the house and the trips out.
-  const fresh_=S.intro&&free&&!S.talk&&!S.dev&&(S.phase==='day'||S.phase==='story')&&news.find(n=>!S.seen.includes(n.id));
+  const fresh_=S.intro&&free&&!S.talk&&!S.dev&&(S.phase==='day'||S.phase==='story')&&news.find(n=>!S.seen.includes(n.id)&&(!n.phase||n.phase===S.phase)&&(!n.season||festive()));
   if(fresh_){S.seen.push(fresh_.id);say(fresh_.who,fresh_.l);save()}
   move(dt);
   cam=P.x-VW*C.camLead;

@@ -1,5 +1,6 @@
 // Plays the game end to end in a real browser: week one, the managed weeks, every shop game,
-// the vote, the house and the trips to the village, sea, city and abroad, then checks saves, controls, reachable places and takes pictures.
+// the vote, the house and the trips to the village, sea, city and abroad,
+// parcels and Christmas, then checks saves, controls, reachable places and takes pictures.
 const {chromium}=require('playwright');
 const http=require('http'),fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..','game'),OUT=path.join(__dirname,'..','build');
@@ -72,6 +73,7 @@ const URL0='http://localhost:'+server.address().port+'/';
 const b=await chromium.launch(),errs=[];
 const ready=p=>p.waitForFunction(()=>window.ready_);
 const open=async(o={viewport:{width:1280,height:720}})=>{const c=await b.newContext(o),p=await c.newPage();
+  await p.clock.setFixedTime(new Date('2026-06-12T12:00'));
   p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()=='error'&&errs.push(m.text()));
   await p.goto(URL0);await ready(p);await p.evaluate(helpers);return p};
 const reload=async p=>{await p.reload();await ready(p);await p.evaluate(helpers)};
@@ -200,7 +202,7 @@ await reload(o);
 out.oldSaveCarriesOn=await o.evaluate(()=>{const n=opened();settle();return n===6&&S.phase==='evening'});
 
 // 7. Controls: tap to hop, hold to jump higher, arrows walk, Flatley stops walkers only, music plays.
-const k=await open();await k.evaluate(()=>{skip();S.seen.push(...beats.map(b=>b.id));S.guard=0;at(900)});
+const k=await open();await k.evaluate(()=>{skip();S.seen.push(...beats.map(b=>b.id),...news.map(n=>n.id));S.guard=0;at(900)});
 const peak=async ms=>{await k.evaluate(()=>{window.top1=C.ground;window.rec=1;const f=()=>{top1=Math.min(top1,P.y);if(rec)requestAnimationFrame(f)};f()});
   await k.keyboard.down('Space');await k.waitForTimeout(ms);await k.keyboard.up('Space');await k.waitForTimeout(900);return k.evaluate(()=>{rec=0;return Math.round(C.ground-top1)})};
 const tap=await peak(20),hold=await peak(600);out.keyTapAndHold=[tap,hold];out.keysJumpHigherWhenHeld=hold>tap+8;
@@ -231,7 +233,7 @@ out.unreachable=await r.evaluate(()=>{S.talk=null;S.guard=0;
 
 // 9. Your own house: going in, decorating by touch, changing clothes and sleeping.
 const hp=await open(touch);
-await hp.evaluate(()=>{skip();S.seen.push(...beats.map(b=>b.id),'moved');weekOne();toWeekTwo();startDay();skip();settle();S.money=2000;$('toast').hidden=true;at(places.home.door)});
+await hp.evaluate(()=>{skip();S.seen.push(...beats.map(b=>b.id),...news.map(n=>n.id));weekOne();toWeekTwo();startDay();skip();settle();S.money=2000;$('toast').hidden=true;at(places.home.door)});
 const house=out.house={};
 const inPage=(fn,a)=>hp.evaluate(fn,a);
 // Where a point in the current place is on the glass.
@@ -444,7 +446,51 @@ await reload(ap);
 hols.survivesReload=await go(k=>JSON.stringify([S.ticket,S.photos,S.home,S.hats,S.stamps,S.where])===k&&S.ticket==='paris',carried);
 hols.skintCannotFly=await go(()=>{S.ticket='';S.money=0;at(personOf('pat').x);checkIn(personOf('pat'));skip();S.talk.choices[0].pick();return !S.ticket&&S.money===0});
 
-// 13. Pictures.
+// 13. Parcels for the neighbours.
+const pp=await open(touch),par=out.parcels={};
+const pq=(fn,a)=>pp.evaluate(fn,a);
+par.noneInWeekOne=await pq(()=>{skip();return openParcels().length===0});
+await pq(()=>{S.seen.push(...beats.map(b=>b.id),...news.map(n=>n.id));weekOne();toWeekTwo();startDay();skip();settle();S.money=3000;S.plan.forEach(t=>t.done=true);$('toast').hidden=true});
+par.fourAtATime=await pq(()=>openParcels().length===M.parcelsOpen);
+par.everyParcelCanBeGot=await pq(()=>parcels.every(p=>actors[p.who]&&shown(actors[p.who])&&personOf(p.from)&&sellerPlace(p)&&p.ask.length&&p.thanks.length));
+par.everyOneWorthTheTrip=await pq(()=>parcels.every(p=>{const pl=sellerPlace(p),bus=pl.from?places[pl.from].fare:0;return p.reward>p.cost+pl.fare+bus}));
+par.asked=await pq(()=>{talkTo('nan');return S.parcels.rock==='asked'});
+par.listedInScrapbook=await pq(()=>{skip();S.talk=null;showTalk();showBook();const t=$('panel').textContent;closeOverlay();return t.includes(TXT.parcelsHead)&&t.includes('Gullhaven rock')});
+par.nudges=await pq(()=>{at(actors.nan.x);interact();const ok=S.talk.list[0].includes('Dev');skip();S.talk=null;showTalk();return ok});
+await pq(()=>{travel('seaside','plane');wait(C.tripSecs+.2);at(personOf('dev').x);visit(personOf('dev'));skip()});
+let cash0=await pq(()=>S.money);await pp.locator('#choices button').first().click();
+par.bought=await pq(m=>S.parcels.rock==='got'&&S.money===m-3,cash0);
+par.notSoldTwice=await pq(()=>parcelOffers(personOf('dev')).length===0);
+await reload(pp);
+par.survivesReload=await pq(()=>S.parcels.rock==='got');
+cash0=await pq(()=>{skip();S.talk=null;showTalk();goTown();S.plan.forEach(t=>t.done=true);return S.money});
+par.delivered=await pq(m=>{talkTo('nan');return S.parcels.rock==='done'&&S.money===m+parcels.find(p=>p.id==='rock').reward&&S.stamps.includes('postie')},cash0);
+par.nextOneOpens=await pq(()=>openParcels().length===M.parcelsOpen&&!openParcels().some(p=>p.id==='rock'));
+par.bestNeighbour=await pq(()=>{skip();S.talk=null;showTalk();for(const p of parcels){if(S.parcels[p.id]!=='done'){S.parcels[p.id]='got';deliver(p)}}return S.stamps.includes('neighbourly')&&openParcels().length===0});
+
+// 14. Christmas, with the clock set to Christmas Eve.
+const xc=await b.newContext(touch),xp=await xc.newPage(),xmas=out.christmas={};
+xp.on('pageerror',e=>errs.push(e.message));
+await xp.clock.setFixedTime(new Date('2026-12-24T12:00'));await xp.goto(URL0);await ready(xp);await xp.evaluate(helpers);
+const x=(fn,a)=>xp.evaluate(fn,a);
+await x(()=>{skip();S.seen.push(...beats.map(b=>b.id),...news.filter(n=>!n.season).map(n=>n.id));weekOne();toWeekTwo();startDay();skip();settle();$('toast').hidden=true});
+xmas.on=await x(()=>festive()&&trackNow()==='carols');
+xmas.bevSaysSo=await x(()=>{S.plan.forEach(t=>t.done=true);wait(1);const ok=S.seen.includes('festive');skip();S.talk=null;showTalk();return ok});
+await x(()=>{$('toast').hidden=true;S.money=100;at(FEST.tree);hud()});
+xmas.treeOffersPresent=await x(()=>$('act').textContent===TXT.openWord);
+await xp.click('#act');
+xmas.santaHat=await x(()=>S.hat==='santa'&&S.hats.includes('santa')&&S.stamps.includes('christmas'));
+xmas.oneADay=await x(()=>{const n=S.presents;openPresent();return S.presents===n&&$('toast').textContent===TXT.presentHad});
+const nextDay_=async d=>{await xp.clock.setFixedTime(new Date(d));await x(()=>openPresent())};
+for(const d of ['2026-12-25','2026-12-26','2026-12-27'])await nextDay_(d+'T12:00');
+xmas.decorations=await x(()=>['minitree','stocking','snowman'].every(i=>S.home.stash[i]===1));
+cash0=await x(()=>S.money);await nextDay_('2026-12-28T12:00');xmas.thenMoney=await x(m=>S.money===m+10,cash0);
+xmas.musicFileOk=await x(()=>tracks.carols.voices.every(v=>v.notes.every(n=>n==='.'||n==='-'||(v.wave==='drum'?'kh'.includes(n):Number.isFinite(pitch(n))))));
+await xp.clock.setFixedTime(new Date('2027-01-05T12:00'));xmas.stillOnTwelfthNight=await x(()=>festive());
+await xp.clock.setFixedTime(new Date('2027-01-06T12:00'));
+xmas.goneInJanuary=await x(()=>{wait(.2);return !festive()&&!things().some(t=>t.id==='tree')&&trackNow()==='street'});
+
+// 15. Pictures.
 const phone={viewport:{width:390,height:780},hasTouch:true,isMobile:true,deviceScaleFactor:2};
 const wide={viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:2};
 const shot=async(name,o,fn)=>{const p=await open(o);await p.evaluate(fn);await p.waitForTimeout(600);await p.screenshot({path:path.join(OUT,name)})};

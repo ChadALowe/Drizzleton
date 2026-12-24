@@ -17,7 +17,8 @@
     stampsHead="Stamps" forecast="Weather: {text}" market="Market day. Stalls are up and every till is busier." story="{name} gave you {what}."
     noJob="Find someone with a ! over them" planned="{n} left on your list" nothingPicked="Open Today to choose what to do"
     spilled="Spilled! Go back to {name} for another." splash="Splash!" dry="Splash! Good job you have wellies."
-    goIn="Go in" cabButton="Taxi" planeButton="Fly" trainButton="Train" busButton="Bus" jetButton="Fly home" flyTo="{name} · £{n}" ticket="Ticket to {place}. Gate 4, far end." hasTicket="You've already got a ticket to {place}. Gate 4." noTicket="No ticket yet. Try check-in." boardWord="Board" photoWord="Photo" photoNew="Click! It'll be waiting at home." photoHad="You've already got that one." wishWord="Wish" homeButton="Go home" decorate="Decorate" decoHint="Drag things about" flip="Flip" putAway="Put away" shopWord="Shop" decoDone="Done"
+    goIn="Go in" cabButton="Taxi" planeButton="Fly" trainButton="Train" openWord="Open" presentHad="Come back tomorrow for another present." presentMoney="A card with £{n} in it!" presentThing="{name}! Merry Christmas."
+    parcelBuy="Buy {item} · £{n}" parcelGot="Got the {item}. Take it to {name}." parcelPaid="{name} pays you £{reward}." parcelRemind="Don't forget the {item}! Ask {seller}, in {place}." parcelsHead="Parcels" parcelRow="{item}, from {seller} in {place} · £{reward}" parcelNew="Go and see {name}" parcelFind="Go and get it" parcelBack="Take it to {name}" busButton="Bus" jetButton="Fly home" flyTo="{name} · £{n}" ticket="Ticket to {place}. Gate 4, far end." hasTicket="You've already got a ticket to {place}. Gate 4." noTicket="No ticket yet. Try check-in." boardWord="Board" photoWord="Photo" photoNew="Click! It'll be waiting at home." photoHad="You've already got that one." wishWord="Wish" homeButton="Go home" decorate="Decorate" decoHint="Drag things about" flip="Flip" putAway="Put away" shopWord="Shop" decoDone="Done"
     homeName="Home" gratis="Free" leave="Go out" sleep="Sleep" change="Change" listen="Radio" brew="Cuppa" pet="Pet" look="Look" cast="Cast" reel="Reel in!" plant="Plant" harvest="Pick" check="Look" feed="Feed" sell="Sell shells · £{n}" noShells="No shells yet. Try the sand."
     busy="Finish what you're doing first." needMoney="You need £{n} for that." sleepAsk="Call it a night?" sleepYes="Sleep till morning" notYet_="Not yet" notTired="Not tired yet. There are shutters to open." cuppaDone="Lovely cuppa. There's a spring in your step." cuppaHad="One's enough for today."
     goAsk="Return trip to {place}: £{n}." goYes="Let's go" goNo="Not today" tripTo="Off to {place}" tripHome="Heading home"
@@ -150,7 +151,7 @@
     base="4" perStock="2" perRegular="5" rumourCut="0.5" chats="3" regularAt="2" chatAffinity="2" errandAffinity="1"
     supportNeeded="70" supportStory="3" chapters="3" catAdopt="4" catGift="12" marketDay="4" marketBonus="5" perfectBonus="10" supportRegular="3" supportStock="1" supportUpgrade="2" supportDrone="10" droneDay="7"
     moveFrom="2" moveEvery="2" moveLasts="2" giftCost="40" giftStock="4" cheerStock="2" eveningDelay="1.5" wonBonus="100" openingGift="40"
-    cosyGoal="30" cosyDaylight="1" shellPrice="3" clawCost="5" wishCost="1" duckBread="1" castsPerDay="3"/>
+    cosyGoal="30" cosyDaylight="1" shellPrice="3" clawCost="5" parcelsOpen="4" wishCost="1" duckBread="1" castsPerDay="3"/>
 
   <shops>
     <shop id="cod" name="Oh My Cod" owner="terry" slots="318,262,340" game="fry"/>
@@ -250,6 +251,9 @@
     <f id="dogbed" name="Dog bed" cost="25" cosy="3" at="floor" where="paws" act="dog"/>
     <f id="plushbear" name="Claw bear" cost="0" cosy="3" at="small" where="claw"/>
     <f id="plushduck" name="Claw duck" cost="0" cosy="3" at="small" where="claw"/>
+    <f id="minitree" name="Little Christmas tree" cost="0" cosy="6" at="floor" glow="true" where="present"/>
+    <f id="stocking" name="Stocking" cost="0" cosy="4" at="wall" where="present" act="say"><l>There's a satsuma in the toe. Always a satsuma.</l></f>
+    <f id="snowman" name="Snowman" cost="0" cosy="5" at="floor" where="present" act="say"><l>He's holding up well, considering the heating.</l></f>
     <f id="plushgull" name="Claw gull" cost="0" cosy="3" at="small" where="claw"/>
     <f id="suitcase" name="Old suitcase" cost="30" cosy="3" at="floor" surf="14" where="dutyfree" act="say"><l>Still smells faintly of sun cream.</l></f>
     <f id="modelplane" name="Model plane" cost="25" cosy="3" at="small" where="dutyfree"/>
@@ -304,6 +308,29 @@
   <fortunes><l>Great luck: a queue will move quickly.</l><l>Good luck: you will find a pound in an old coat.</l><l>Some luck: it will rain, but only on Mr Flatley.</l><l>Small luck: your next cuppa will be perfect.</l><l>Great luck: someone will put the kettle on for you.</l></fortunes>
   <claw speed="78" reach="10" secs="1.3"><prize id="plushbear" x="40"/><prize id="plushduck" x="100"/><prize id="plushgull" x="160"/></claw>
 
+  <!-- Parcels: what the neighbours would love from somewhere else. The first few not yet delivered are open. -->
+  <parcels>
+    <p id="eggs" who="jo" from="rupert" item="half a dozen eggs" cost="4" reward="35"><ask><l>I'd kill for some proper eggs. The ones from Little Puddling.</l></ask><thanks><l>Look at them! Still got feathers on.</l></thanks></p>
+    <p id="rock" who="nan" from="dev" item="Gullhaven rock" cost="3" reward="45"><ask><l>When I was a girl we had rock from Gullhaven. Would you?</l></ask><thanks><l>All my fillings are at risk. Lovely.</l></thanks></p>
+    <p id="wax" who="kev" from="coco" item="hair wax" cost="8" reward="48"><ask><l>Stitch in Pouringham does a hair wax. I need it. My fringe needs it.</l></ask><thanks><l>Now that is hold. Look. It isn't moving.</l></thanks></p>
+    <p id="scarf" who="bev" from="amelie" item="silk scarf" cost="14" reward="115"><ask><l>A scarf from Paris. From the woman at the café, she knows her scarves.</l></ask><thanks><l>Oh, get me. Très me.</l></thanks></p>
+    <p id="poems" who="okafor" from="hettie" item="old poetry book" cost="8" reward="40"><ask><l>Hettie has a poetry book I've been after for years. She won't post it.</l></ask><thanks><l>First edition. Well. Second. I may weep.</l></thanks></p>
+    <p id="salt" who="terry" from="marge" item="sea salt" cost="5" reward="48"><ask><l>Real sea salt from Gullhaven. My chips deserve it.</l></ask><thanks><l>Now that's a chip. That's a CHIP.</l></thanks></p>
+    <p id="chilli" who="mick" from="yan" item="chilli oil" cost="6" reward="42"><ask><l>That noodle place in the city does a chilli oil. Fetch us a jar?</l></ask><thanks><l>Blimey. Can't feel me face. Perfect.</l></thanks></p>
+    <p id="flour" who="priya" from="gino" item="Italian flour" cost="9" reward="130"><ask><l>Gino in Venice knows a miller. Proper flour. I'd do things for it.</l></ask><thanks><l>This will make bread that sings. First loaf's yours.</l></thanks></p>
+    <p id="mustard" who="raj" from="louis" item="French mustard" cost="8" reward="105"><ask><l>Quiz night needs a prize. French mustard, from Paris. Classy.</l></ask><thanks><l>The regulars will fight for this. Good.</l></thanks></p>
+    <p id="train" who="ash" from="mina" item="tin train" cost="12" reward="52"><ask><l>Hartleys has a little tin train. At least that one'll be on time.</l></ask><thanks><l>It runs! Better than the 42.</l></thanks></p>
+    <p id="tea" who="lin" from="ken" item="green tea" cost="10" reward="170"><ask><l>My gran drank green tea from Kyoto. I'd love to try it.</l></ask><thanks><l>It smells just like her kitchen. Thank you.</l></thanks></p>
+    <p id="buttons" who="dot" from="rosa" item="glass buttons" cost="12" reward="135"><ask><l>Venetian glass buttons. Rosa sells them. Think of the cardigans.</l></ask><thanks><l>Oh! Too good for cardigans. Nearly.</l></thanks></p>
+  </parcels>
+
+  <!-- Christmas: on between these dates (month-day). One present a day, the things first, then money. -->
+  <festive from="12-01" to="01-05" tree="900" span="48" lightY="118" droop="5" flakes="70" colours="#ff5a5a,#ffd24a,#6af0e0,#9af07a,#ff9ad0">
+    <singer sprite="carol0" x="875"/><singer sprite="carol1" x="930"/><singer sprite="carol2" x="944"/>
+    <present hat="santa"/><present item="minitree"/><present item="stocking"/><present item="snowman"/>
+    <present money="10"/><present money="20"/><present money="15"/>
+  </festive>
+
   <crops>
     <c id="carrot" name="Carrots" seed="5" sell="16" days="1" colour="#e4872e"/>
     <c id="berry" name="Strawberries" seed="10" sell="32" days="2" colour="#d8313c"/>
@@ -357,6 +384,8 @@
     <n id="moved" who="bev"><l>Big news! Your house keys came through. First door on Marmalade Row, under the little house sign.</l><l>Make yourself at home. And there's a taxi stand and an airfield sign past the church, if you fancy a day out.</l></n>
     <n id="station" who="bev"><l>Heard? The station's open again, down by the railway arches.</l><l>The train goes to Pouringham. Proper shops, love. Six of them on one street.</l></n>
     <n id="airport" who="bev"><l>Your passport still in date? The 42 goes to the airport now.</l><l>Paris, Venice, Kyoto. Bring me something back. Nothing with a dome on it.</l></n>
+    <n id="parcels" who="nan" phase="day"><l>Are you off gallivanting? Some of us can't. Me knees.</l><l>See a little parcel over someone? They want something fetching. It pays, and it's all in your scrapbook.</l></n>
+    <n id="festive" who="bev" season="true"><l>It's Christmas on the High Street! Look at them lights.</l><l>There's a tree up by Nip In, with a present under it. One a day, mind. No shaking.</l></n>
   </news>
 
   <weektwo who="bev"><l>Six shutters up. Now comes the hard bit: keeping them that way.</l><l>Each morning, pick what you'll do. There's never daylight for everything.</l><l>Look after a shop or it goes quiet. Send neighbours somewhere and they'll keep going.</l><l>The vote's at the end of week four. Make them love this street.</l></weektwo>
@@ -460,6 +489,7 @@
     <hat id="flowers" name="Flower crown" cost="60" where="village"/><hat id="sunhat" name="Sun hat" cost="50" where="seaside"/><hat id="captain" name="Captain's cap" cost="110" where="seaside"/>
   <hat id="beret" name="Beret" cost="45" where="stitch"/><hat id="tophat" name="Top hat" cost="120" where="stitch"/>
   <hat id="gondolier" name="Gondolier hat" cost="30" where="venice"/><hat id="hachimaki" name="Headband" cost="15" where="kyoto"/>
+  <hat id="santa" name="Santa hat" cost="0" where="present"/>
   </hats>
 
   <stamps>
@@ -469,6 +499,7 @@
     <stamp id="outfit" name="New look"/><stamp id="home" name="Cosy home"/><stamp id="village" name="Little Puddling"/><stamp id="seaside" name="Gullhaven"/><stamp id="harvest" name="Green fingers"/><stamp id="fish" name="Catch of the day"/>
   <stamp id="city" name="Pouringham"/><stamp id="dog" name="Best friend"/><stamp id="claw" name="Claw champion"/>
   <stamp id="airport" name="Jet set"/><stamp id="paris" name="Paris"/><stamp id="venice" name="Venice"/><stamp id="kyoto" name="Kyoto"/><stamp id="globetrotter" name="Globetrotter"/>
+  <stamp id="postie" name="Special delivery"/><stamp id="neighbourly" name="Best neighbour"/><stamp id="christmas" name="Merry Christmas"/>
   </stamps>
 
   <!-- Games at the other four shops. -->
@@ -571,6 +602,12 @@
       <voice wave="triangle" gain="0.05" from="0">D3 - - - A2 - - - A#2 - - - A2 - - -</voice>
       <voice wave="square" gain="0.014" from="0">A4 - A#4 D5 - - A#4 A4 D4 - D#4 G4 A4 - - .</voice>
       <voice wave="drum" gain="0.02" from="0">k . . . . . . . . . . . h . . .</voice>
+    </track>
+  <!-- Jingle Bells, which is old enough to belong to everyone. -->
+  <track id="carols" bpm="112">
+      <voice wave="square" gain="0.017" from="0">E5 . E5 . E5 - - . E5 . E5 . E5 - - . E5 . G5 . C5 - D5 . E5 - - - - - . . F5 . F5 . F5 - F5 . F5 . E5 . E5 - E5 E5 E5 . D5 . D5 . E5 . D5 - - . G5 - - .</voice>
+      <voice wave="triangle" gain="0.06" from="0">C3 - G3 - C3 - G3 - C3 - G3 - C3 - G3 - C3 - G3 - C3 - G3 - C3 - G3 - C3 - E3 - F2 - C3 - F2 - C3 - C3 - G3 - C3 - G3 - D3 - A3 - D3 - A3 - G2 - D3 - G2 - B2 -</voice>
+      <voice wave="drum" gain="0.022" from="0">h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h h</voice>
     </track>
   </music>
 

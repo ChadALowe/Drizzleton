@@ -76,7 +76,7 @@ function bind(){
 function resume(){
   if(away()){if(places[S.where])stand(entry());else S.where='town'}
   if(S.day>0&&S.cat.x===undefined)newCatSpot();
-  if(!S.intro){const i=one('intro');return say(i.getAttribute('who'),lines(i),()=>{S.intro=true;S.seen.push(...news.map(n=>n.id));save()})}
+  if(!S.intro){const i=one('intro');return say(i.getAttribute('who'),lines(i),()=>{S.intro=true;S.seen.push(...news.filter(n=>!n.phase&&!n.season).map(n=>n.id));save()})}
   if(S.phase==='story'){if(opened()===storyShops().length)S.evening=M.eveningDelay;return}
   if(S.phase==='morning'){if(S.plan.length)showBoard();else morning();return}
   if(S.phase==='evening'&&S.report)return showEvening();
